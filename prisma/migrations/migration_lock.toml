@@ -1,0 +1,2 @@
+# This file is checked by Prisma to determine database provider migrations.
+provider = "postgresql"

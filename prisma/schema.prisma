@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Locale {
+  bn
+  en
+  hi
+}
+
+enum HoroscopePeriod {
+  daily
+  weekly
+  monthly
+  yearly
+}
+
+enum HoroscopeStatus {
+  draft
+  published
+  archived
+}
+
+enum ApiPlan {
+  free
+  pro
+}
+
+enum SubscriptionType {
+  push
+  email
+}
+
+model Sign {
+  id             String              @id @default(cuid())
+  slug           String              @unique
+  symbol         String
+  element        String
+  ruler          String
+  gem            String
+  startMonth     Int
+  startDay       Int
+  endMonth       Int
+  endDay         Int
+  translations   SignTranslation[]
+  horoscopes     Horoscope[]
+  charts         Chart[]
+  compatibilityA CompatibilityPair[] @relation("CompatibilityA")
+  compatibilityB CompatibilityPair[] @relation("CompatibilityB")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([element])
+}
+
+model SignTranslation {
+  id     String @id @default(cuid())
+  signId String
+  locale Locale
+  name   String
+  dates  String
+  traits Json
+  sign   Sign   @relation(fields: [signId], references: [id], onDelete: Cascade)
+
+  @@unique([signId, locale])
+  @@index([locale])
+}
+
+model SkySnapshot {
+  id         String   @id @default(cuid())
+  date       DateTime @db.Date
+  tithi      Int
+  nakshatra  Int
+  moonSign   String
+  planets    Json
+  sunrise    String
+  sunset     String
+  rahuKal    String
+  banglaDate String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([date])
+  @@index([moonSign])
+}
+
+model Horoscope {
+  id          String          @id @default(cuid())
+  signId      String
+  period      HoroscopePeriod
+  locale      Locale
+  startDate   DateTime        @db.Date
+  summary     String
+  love        String
+  career      String
+  money       String
+  health      String
+  family      String
+  luckyNumber Int
+  luckyColor  String
+  ratings     Json
+  status      HoroscopeStatus @default(draft)
+  model       String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  sign        Sign            @relation(fields: [signId], references: [id], onDelete: Cascade)
+
+  @@unique([signId, period, startDate, locale])
+  @@index([period, startDate])
+  @@index([locale, status])
+  @@index([signId])
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  name          String?
+  locale        Locale         @default(bn)
+  deletedAt     DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  charts        Chart[]
+  subscriptions Subscription[]
+  apiKeys       ApiKey[]
+}
+
+model Chart {
+  id             String   @id @default(cuid())
+  userId         String?
+  name           String?
+  dob            DateTime
+  tob            String
+  latitude       Float
+  longitude      Float
+  timezone       String
+  birthEncrypted Bytes?
+  chartData      Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  signId         String?
+  sign           Sign?    @relation(fields: [signId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([signId])
+}
+
+model Subscription {
+  id        String           @id @default(cuid())
+  userId    String
+  type      SubscriptionType
+  endpoint  String?
+  email     String?
+  p256dh    String?
+  auth      String?
+  active    Boolean          @default(true)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, endpoint])
+  @@index([active, type])
+}
+
+model ApiKey {
+  id         String   @id @default(cuid())
+  keyHash    String   @unique
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  plan       ApiPlan  @default(free)
+  dailyLimit Int
+  usage      Int      @default(0)
+  resetAt    DateTime
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  @@index([ownerId])
+  @@index([active, resetAt])
+}
+
+model Dream {
+  id           String             @id @default(cuid())
+  slug         String             @unique
+  category     String
+  keywords     String[]
+  translations DreamTranslation[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([category])
+}
+
+model DreamTranslation {
+  id      String @id @default(cuid())
+  dreamId String
+  locale  Locale
+  title   String
+  meaning String
+  dream   Dream  @relation(fields: [dreamId], references: [id], onDelete: Cascade)
+
+  @@unique([dreamId, locale])
+  @@index([locale])
+}
+
+model Term {
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  category     String
+  translations TermTranslation[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([category])
+}
+
+model TermTranslation {
+  id         String @id @default(cuid())
+  termId     String
+  locale     Locale
+  name       String
+  definition String
+  term       Term   @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@unique([termId, locale])
+  @@index([locale])
+}
+
+model Faq {
+  id           String           @id @default(cuid())
+  slug         String           @unique
+  sortOrder    Int              @default(0)
+  translations FaqTranslation[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([sortOrder])
+}
+
+model FaqTranslation {
+  id       String @id @default(cuid())
+  faqId    String
+  locale   Locale
+  question String
+  answer   String
+  faq      Faq    @relation(fields: [faqId], references: [id], onDelete: Cascade)
+
+  @@unique([faqId, locale])
+  @@index([locale])
+}
+
+model CompatibilityPair {
+  id         String @id @default(cuid())
+  signAId    String
+  signBId    String
+  signA      Sign   @relation("CompatibilityA", fields: [signAId], references: [id], onDelete: Cascade)
+  signB      Sign   @relation("CompatibilityB", fields: [signBId], references: [id], onDelete: Cascade)
+  score      Int
+  love       Json
+  friendship Json
+  work       Json
+
+  @@unique([signAId, signBId])
+  @@index([signAId])
+  @@index([signBId])
+}
+
+model GenerationLog {
+  id        String   @id @default(cuid())
+  kind      String
+  locale    Locale
+  model     String
+  tokens    Int
+  retries   Int      @default(0)
+  status    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+  @@index([status])
+  @@index([locale])
+}
