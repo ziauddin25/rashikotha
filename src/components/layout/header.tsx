@@ -2,11 +2,13 @@
 
 import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Link } from "@/src/i18n/navigation";
 import { LanguageSwitcher } from "@/src/components/common/language-switcher";
 import { ThemeToggle } from "@/src/components/common/theme-toggle";
 
 export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const t = useTranslations("nav");
   const c = useTranslations("common");
 
@@ -65,12 +67,38 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
           <button
             type="button"
             className="grid size-11 place-items-center rounded-xl md:hidden"
-            aria-label={c("openMenu")}
+            aria-label={menuOpen ? c("closeMenu") : c("openMenu")}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-primary-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
           >
             <Menu className="size-5" />
           </button>
         </div>
       </div>
+      <nav
+        id="mobile-primary-navigation"
+        hidden={!menuOpen}
+        className="absolute inset-x-0 top-full border-b border-border bg-background/95 p-3 shadow-card backdrop-blur md:hidden"
+        aria-label="Primary navigation"
+      >
+        {[
+          { href: "/", label: t("home") },
+          { href: "/zodiac", label: t("zodiac") },
+          { href: "/compatibility", label: t("compatibility") },
+          { href: "/kundli", label: t("kundli") },
+        ].map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            locale={locale}
+            className="block rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+            onClick={() => setMenuOpen(false)}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

@@ -13,6 +13,12 @@ export function SignCard({
   readMore: string;
 }) {
   const name = locale === "bn" ? sign.bn : locale === "hi" ? sign.hi : sign.en;
+  const dates =
+    locale === "bn"
+      ? sign.dates
+      : locale === "hi"
+        ? sign.datesHi
+        : sign.datesEn;
 
   return (
     <Link
@@ -28,12 +34,12 @@ export function SignCard({
         >
           {sign.symbol}
         </span>
-        <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize">
+        <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
           {sign.element}
         </span>
       </div>
       <h3 className="mt-4 text-h3">{name}</h3>
-      <p className="mt-1 text-small text-muted-foreground">{sign.dates}</p>
+      <p className="mt-1 text-small text-muted-foreground">{dates}</p>
       <p className="mt-4 text-small font-semibold text-primary">{readMore} →</p>
     </Link>
   );

@@ -7,6 +7,8 @@ export const zodiacSigns = [
     symbol: "♈",
     element: "fire",
     dates: "মার্চ ২১ - এপ্রিল ১৯",
+    datesEn: "Mar 21 - Apr 19",
+    datesHi: "21 मार्च - 19 अप्रैल",
   },
   {
     slug: "taurus",
@@ -16,6 +18,8 @@ export const zodiacSigns = [
     symbol: "♉",
     element: "earth",
     dates: "এপ্রিল ২০ - মে ২০",
+    datesEn: "Apr 20 - May 20",
+    datesHi: "20 अप्रैल - 20 मई",
   },
   {
     slug: "gemini",
@@ -25,6 +29,8 @@ export const zodiacSigns = [
     symbol: "♊",
     element: "air",
     dates: "মে ২১ - জুন ২০",
+    datesEn: "May 21 - Jun 20",
+    datesHi: "21 मई - 20 जून",
   },
   {
     slug: "cancer",
@@ -34,6 +40,8 @@ export const zodiacSigns = [
     symbol: "♋",
     element: "water",
     dates: "জুন ২১ - জুলাই ২২",
+    datesEn: "Jun 21 - Jul 22",
+    datesHi: "21 जून - 22 जुलाई",
   },
   {
     slug: "leo",
@@ -43,6 +51,8 @@ export const zodiacSigns = [
     symbol: "♌",
     element: "fire",
     dates: "জুলাই ২৩ - আগস্ট ২২",
+    datesEn: "Jul 23 - Aug 22",
+    datesHi: "23 जुलाई - 22 अगस्त",
   },
   {
     slug: "virgo",
@@ -52,6 +62,8 @@ export const zodiacSigns = [
     symbol: "♍",
     element: "earth",
     dates: "আগস্ট ২৩ - সেপ্টেম্বর ২২",
+    datesEn: "Aug 23 - Sep 22",
+    datesHi: "23 अगस्त - 22 सितंबर",
   },
   {
     slug: "libra",
@@ -61,6 +73,8 @@ export const zodiacSigns = [
     symbol: "♎",
     element: "air",
     dates: "সেপ্টেম্বর ২৩ - অক্টোবর ২২",
+    datesEn: "Sep 23 - Oct 22",
+    datesHi: "23 सितंबर - 22 अक्टूबर",
   },
   {
     slug: "scorpio",
@@ -70,6 +84,8 @@ export const zodiacSigns = [
     symbol: "♏",
     element: "water",
     dates: "অক্টোবর ২৩ - নভেম্বর ২১",
+    datesEn: "Oct 23 - Nov 21",
+    datesHi: "23 अक्टूबर - 21 नवंबर",
   },
   {
     slug: "sagittarius",
@@ -79,6 +95,8 @@ export const zodiacSigns = [
     symbol: "♐",
     element: "fire",
     dates: "নভেম্বর ২২ - ডিসেম্বর ২১",
+    datesEn: "Nov 22 - Dec 21",
+    datesHi: "22 नवंबर - 21 दिसंबर",
   },
   {
     slug: "capricorn",
@@ -88,6 +106,8 @@ export const zodiacSigns = [
     symbol: "♑",
     element: "earth",
     dates: "ডিসেম্বর ২২ - জানুয়ারি ১৯",
+    datesEn: "Dec 22 - Jan 19",
+    datesHi: "22 दिसंबर - 19 जनवरी",
   },
   {
     slug: "aquarius",
@@ -97,6 +117,8 @@ export const zodiacSigns = [
     symbol: "♒",
     element: "air",
     dates: "জানুয়ারি ২০ - ফেব্রুয়ারি ১৮",
+    datesEn: "Jan 20 - Feb 18",
+    datesHi: "20 जनवरी - 18 फ़रवरी",
   },
   {
     slug: "pisces",
@@ -106,6 +128,8 @@ export const zodiacSigns = [
     symbol: "♓",
     element: "water",
     dates: "ফেব্রুয়ারি ১৯ - মার্চ ২০",
+    datesEn: "Feb 19 - Mar 20",
+    datesHi: "19 फ़रवरी - 20 मार्च",
   },
 ] as const;
 

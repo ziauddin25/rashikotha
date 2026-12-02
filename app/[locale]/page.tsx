@@ -1,12 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { connection } from "next/server";
 import { SignCard } from "@/src/components/horoscope/sign-card";
+import { LuckyHighlights } from "@/src/components/horoscope/lucky-highlights";
 import { zodiacSigns } from "@/src/constants/signs";
-import {
-  formatDate,
-  formatNumber,
-  type AppLocale,
-} from "@/src/lib/i18n-format";
+import { formatDate, type AppLocale } from "@/src/lib/i18n-format";
 import { Link } from "@/src/i18n/navigation";
 import { ArrowRight, MoonStar, Sparkles } from "lucide-react";
 
@@ -127,25 +124,13 @@ export default async function HomePage({
 
           <aside className="rounded-2xl border border-border bg-card p-5 shadow-card">
             <h2 className="text-h3 font-semibold">{t("luckyTitle")}</h2>
-            <div className="mt-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <span className="text-small text-muted-foreground">
-                  {t("luckyNumber")}
-                </span>
-                <span className="text-h2 font-bold text-primary">
-                  {formatNumber(8, appLocale)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-small text-muted-foreground">
-                  {t("luckyColor")}
-                </span>
-                <span
-                  className="size-8 rounded-full border-4 border-card bg-accent shadow-card"
-                  aria-label="gold"
-                />
-              </div>
-            </div>
+            <LuckyHighlights
+              locale={appLocale}
+              labels={{
+                loading: t("luckyLoading"),
+                unavailable: t("luckyUnavailable"),
+              }}
+            />
           </aside>
         </section>
 

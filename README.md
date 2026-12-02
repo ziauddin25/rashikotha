@@ -43,6 +43,10 @@ The Bangla-first REST API is available at `/api/v1`; localized developer documen
 
 The default limits are 60 requests per IP per minute, 100 requests per free API key per day, and 20 Jyotishi chat requests per account per day. Account notification subscription records are stored for later delivery integration.
 
+## Astrology pages
+
+The localized web app includes zodiac and daily-horoscope pages, compatibility matching, a date-selectable Dhaka panjika and moon view, and a birth-chart calculator. Published horoscope, compatibility, and lucky details require the PostgreSQL database to be migrated and seeded; the Kundli calculator and sky pages use the local astronomy calculations.
+
 ## Database
 
 ```bash
