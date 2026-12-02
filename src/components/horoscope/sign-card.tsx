@@ -18,11 +18,12 @@ export function SignCard({
     <Link
       href={`/daily/${sign.slug}`}
       locale={locale}
-      className="group rounded-2xl border border-border bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30"
+      className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_12px_28px_-12px_rgba(91,47,160,.42)]"
     >
+      <div className="absolute inset-x-0 top-0 h-1 gold-gradient opacity-0 transition-opacity group-hover:opacity-100" />
       <div className="flex items-center justify-between">
         <span
-          className="grid size-12 place-items-center rounded-full bg-secondary text-2xl"
+          className="grid size-12 place-items-center rounded-full border border-primary/10 bg-secondary text-2xl text-primary transition-transform duration-200 group-hover:scale-105"
           aria-hidden="true"
         >
           {sign.symbol}

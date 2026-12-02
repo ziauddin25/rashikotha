@@ -8,6 +8,7 @@ import {
   type AppLocale,
 } from "@/src/lib/i18n-format";
 import { Link } from "@/src/i18n/navigation";
+import { ArrowRight, MoonStar, Sparkles } from "lucide-react";
 
 export const instant = false;
 
@@ -35,27 +36,45 @@ export default async function HomePage({
 
   return (
     <>
-      <section className="hero-gradient text-white">
-        <div className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:py-20 lg:px-8">
-          <p className="text-small font-semibold text-amber-200">
-            {t("eyebrow")}
-          </p>
-          <h1 className="mt-3 max-w-3xl text-display font-bold leading-[1.25]">
-            {t("title")}
-          </h1>
-          <p className="mt-5 max-w-2xl text-body-lg text-white/85">
-            {t("subtitle")}
-          </p>
-          <p className="mt-6 text-small text-white/75">
-            {formatDate(now, appLocale)}
-          </p>
-          <Link
-            href="/zodiac"
-            locale={appLocale}
-            className="mt-7 inline-flex min-h-11 items-center rounded-xl bg-accent px-5 text-button font-semibold text-accent-foreground"
+      <section className="hero-gradient relative isolate overflow-hidden text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,currentColor_1px,transparent_1px)] [background-size:24px_24px]" />
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1fr_280px] lg:px-8">
+          <div className="relative z-10">
+            <p className="flex items-center gap-2 text-small font-semibold text-amber-200">
+              <Sparkles className="size-4" aria-hidden="true" />
+              {t("eyebrow")}
+            </p>
+            <h1 className="mt-4 max-w-3xl text-display font-bold leading-[1.18]">
+              {t("title")}
+            </h1>
+            <p className="mt-5 max-w-2xl text-body-lg text-white/85">
+              {t("subtitle")}
+            </p>
+            <p className="mt-6 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-small text-white/85 backdrop-blur">
+              {formatDate(now, appLocale)}
+            </p>
+            <Link
+              href="/zodiac"
+              locale={appLocale}
+              className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-button font-semibold text-accent-foreground shadow-lg shadow-amber-950/20 transition-transform hover:-translate-y-0.5"
+            >
+              {nav("zodiac")}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div
+            className="relative hidden aspect-square place-items-center lg:grid"
+            aria-hidden="true"
           >
-            {nav("zodiac")} →
-          </Link>
+            <div className="absolute inset-2 rounded-full border border-white/20" />
+            <div className="absolute inset-8 rounded-full border border-dashed border-amber-200/40" />
+            <div className="absolute size-36 rounded-full bg-white/10 blur-xl" />
+            <MoonStar
+              className="relative size-24 text-amber-200 drop-shadow-[0_8px_20px_rgba(232,172,20,.35)]"
+              strokeWidth={1.2}
+            />
+          </div>
         </div>
       </section>
 
@@ -79,10 +98,10 @@ export default async function HomePage({
         </section>
 
         <section
-          className="mt-12 grid gap-4 md:grid-cols-[1fr_320px]"
+          className="mt-12 grid gap-5 md:grid-cols-[1fr_320px]"
           aria-label={t("toolsTitle")}
         >
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-card md:p-6">
             <h2 className="text-h2 font-semibold">{t("toolsTitle")}</h2>
             <div className="mt-5 grid grid-cols-2 gap-3">
               {tools.map((tool) => (
@@ -90,9 +109,9 @@ export default async function HomePage({
                   key={tool.key}
                   href={tool.href}
                   locale={appLocale}
-                  className="flex min-h-24 items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted"
+                  className="group flex min-h-24 items-center gap-3 rounded-xl border border-border/80 bg-background/40 p-4 transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:bg-secondary/70"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-xl">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full border border-primary/10 bg-secondary text-xl text-primary">
                     {tool.icon}
                   </span>
                   <span className="text-small font-semibold">

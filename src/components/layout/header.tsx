@@ -19,7 +19,7 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
           locale={locale}
           aria-label="Rashikotha"
         >
-          <span className="grid size-9 place-items-center rounded-full bg-primary text-lg text-primary-foreground">
+          <span className="grid size-9 place-items-center rounded-full bg-primary text-lg text-primary-foreground shadow-[0_6px_18px_-8px_rgba(91,47,160,.8)]">
             র
           </span>
           <span className="font-bold text-h3">রাশিকথা</span>

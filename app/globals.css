@@ -102,6 +102,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 12% 8%,
+      rgba(232, 172, 20, 0.07),
+      transparent 24rem
+    ),
+    radial-gradient(
+      circle at 88% 24%,
+      rgba(91, 47, 160, 0.06),
+      transparent 28rem
+    );
+}
+
 html:lang(en) body {
   font-family: var(--font-en), sans-serif;
   line-height: 1.65;
@@ -125,7 +144,18 @@ select {
 }
 
 .hero-gradient {
-  background: linear-gradient(135deg, #3b1d78 0%, #5b2fa0 55%, #8a4fd0 100%);
+  background:
+    radial-gradient(
+      circle at 86% 20%,
+      rgba(245, 208, 106, 0.24),
+      transparent 14rem
+    ),
+    radial-gradient(
+      circle at 72% 100%,
+      rgba(155, 123, 238, 0.28),
+      transparent 18rem
+    ),
+    linear-gradient(135deg, #30205f 0%, #4d2586 52%, #76509f 100%);
 }
 
 .gold-gradient {

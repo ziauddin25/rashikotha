@@ -2,33 +2,47 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/src/i18n/navigation";
+import { MoonStar } from "lucide-react";
 
 export function Footer({ locale }: { locale: "bn" | "en" | "hi" }) {
   const t = useTranslations("footer");
 
   return (
-    <footer className="border-t border-border bg-card">
-      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 md:flex-row md:items-center md:justify-between md:px-6 lg:px-8">
-        <div>
-          <div className="font-bold">{t("about")}</div>
-          <p className="mt-2 max-w-xl text-small text-muted-foreground">
+    <footer className="border-t border-border/80 bg-[#16112a] text-slate-100">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1fr_auto] md:px-6 lg:px-8">
+        <div className="max-w-xl">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-full bg-accent text-accent-foreground">
+              <MoonStar className="size-5" aria-hidden="true" />
+            </span>
+            <div className="text-h3 font-bold">{t("about")}</div>
+          </div>
+          <p className="mt-4 text-small leading-6 text-slate-300">
             {t("disclaimer")}
           </p>
         </div>
         <nav
-          className="flex flex-wrap gap-x-5 gap-y-2 text-small"
+          className="grid grid-cols-2 gap-x-8 gap-y-3 text-small md:grid-cols-1"
           aria-label="Footer navigation"
         >
-          <Link href="/privacy" locale={locale} className="hover:text-primary">
+          <Link
+            href="/privacy"
+            locale={locale}
+            className="text-slate-300 transition-colors hover:text-amber-300"
+          >
             {t("privacy")}
           </Link>
-          <Link href="/terms" locale={locale} className="hover:text-primary">
+          <Link
+            href="/terms"
+            locale={locale}
+            className="text-slate-300 transition-colors hover:text-amber-300"
+          >
             {t("terms")}
           </Link>
           <Link
             href="/developers"
             locale={locale}
-            className="hover:text-primary"
+            className="text-slate-300 transition-colors hover:text-amber-300"
           >
             {t("developers")}
           </Link>
