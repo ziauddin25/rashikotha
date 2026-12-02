@@ -1,0 +1,60 @@
+{
+  "metadata": {
+    "title": "Rashikotha",
+    "description": "Daily horoscopes, panjika, and practical astrological guidance"
+  },
+  "nav": {
+    "home": "Home",
+    "daily": "Today's horoscope",
+    "zodiac": "Zodiac",
+    "kundli": "Kundli",
+    "chat": "Ask Jyotishi",
+    "compatibility": "Compatibility",
+    "dreams": "Dreams",
+    "glossary": "Glossary"
+  },
+  "home": {
+    "eyebrow": "Your day, in the light of the sky",
+    "title": "What does the sky hold for you today?",
+    "subtitle": "Read daily horoscopes, panjika, and practical guidance in your language.",
+    "todaySigns": "Today's horoscopes",
+    "toolsTitle": "Astrology tools",
+    "compatibility": "Sign compatibility",
+    "panjika": "Panjika",
+    "moon": "Moon position",
+    "kundli": "Create kundli",
+    "luckyTitle": "Your luck today",
+    "luckyNumber": "Lucky number",
+    "luckyColor": "Lucky color",
+    "aboutTitle": "What is Rashikotha?",
+    "aboutText": "Rashikotha combines sky calculations with thoughtful, practical guidance in clear language. It is for reflection and entertainment, not a promise of future events.",
+    "disclaimer": "For guidance and entertainment only"
+  },
+  "common": {
+    "readMore": "Read more",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "openMenu": "Open menu",
+    "changeTheme": "Change theme",
+    "changeLanguage": "Change language"
+  },
+  "footer": {
+    "about": "Rashikotha",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "developers": "Developers",
+    "disclaimer": "This horoscope is for guidance and entertainment. Consult qualified professionals for important decisions."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "We could not load this page. Please try again.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for may have moved.",
+    "back": "Back home"
+  }
+}

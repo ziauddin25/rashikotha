@@ -1,0 +1,10 @@
+{
+  "name": "রাশিকথা",
+  "short_name": "Rashikotha",
+  "description": "Daily horoscopes and astrology guidance",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#5B2FA0",
+  "icons": []
+}
