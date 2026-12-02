@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Observer } from "astronomy-engine";
 import {
   bengaliCalendarDate,
+  calculateBirthChart,
   calculateNakshatra,
   calculateRahuKal,
   calculateSkyFacts,
@@ -33,6 +34,20 @@ describe("zodiac and sidereal conversions", () => {
     expect(
       lahiriAyanamsa(new Date("2024-01-01T00:00:00.000Z")),
     ).toBeGreaterThan(24);
+  });
+
+  it("numbers Kundli houses from the sidereal ascendant", () => {
+    const chart = calculateBirthChart({
+      dateOfBirth: "1990-04-14",
+      timeOfBirth: "12:00",
+      latitude: 23.8103,
+      longitude: 90.4125,
+      timeZone: "Asia/Dhaka",
+    });
+    expect(chart.houses[chart.ascendant.sign]).toBe(1);
+    expect(Object.values(chart.houses).sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 12 }, (_, index) => index + 1),
+    );
   });
 });
 

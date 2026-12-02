@@ -30,6 +30,19 @@ corepack pnpm build
 
 Copy `.env.example` and configure the database, Redis, AI, authentication, notification, geocoding, and public site settings before enabling integrations.
 
+## REST API
+
+The Bangla-first REST API is available at `/api/v1`; localized developer documentation is at `/{locale}/developers`, and the OpenAPI 3.1 document is at `/api/v1/openapi.json`.
+
+- Public endpoints include signs, horoscopes, panjika, sky facts, dreams, glossary, compatibility, and birth-chart calculations.
+- Add `?lang=bn`, `?lang=en`, or `?lang=hi` to select a response language. Bangla is the default.
+- Public callers may use an `X-API-Key`; create keys from an authenticated account. Keys are stored as hashes and shown only once.
+- Account and Jyotishi chat endpoints use an HttpOnly session cookie. Set `AUTH_SECRET` to a random secret of at least 32 characters.
+- Upstash Redis is required in production for shared API rate limits and public response caching. Local development uses in-memory rate limits and skips Redis caching when Redis is not configured.
+- The Kundli endpoint calculates from the submitted birth details without storing them. Jyotishi chat requires `ANTHROPIC_API_KEY`.
+
+The default limits are 60 requests per IP per minute, 100 requests per free API key per day, and 20 Jyotishi chat requests per account per day. Account notification subscription records are stored for later delivery integration.
+
 ## Database
 
 ```bash

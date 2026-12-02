@@ -1,4 +1,5 @@
 export { lahiriAyanamsa } from "./ayanamsa";
+export { calculateBirthChart } from "./birth-chart";
 export { wholeSignHouses } from "./houses";
 export {
   bengaliCalendarDate,
