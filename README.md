@@ -44,6 +44,19 @@ Set `DATABASE_URL` to a PostgreSQL connection string before running migrations o
 
 The pure functions in `src/lib/astro` calculate geocentric planetary longitudes, Lahiri sidereal positions, tithi, nakshatra and pada, lunar phase, weekday, sunrise/sunset, Rahu Kal, and Bangla calendar dates for Dhaka. `calculateSkyFactsBySign` returns shared astronomical facts with a Whole Sign house map for each zodiac sign. Run `corepack pnpm test` for unit coverage.
 
+## Horoscope generation
+
+Set `ANTHROPIC_API_KEY`, `DATABASE_URL`, and `CRON_SECRET` before using AI generation. The writer uses `AI_MODEL_WRITER` (defaults to Claude Sonnet 4.5), validates structured content, reviews safety and repeated openings, and retries rejected drafts at most twice. English and Hindi are adapted from the reviewed Bangla source while preserving its ratings and lucky details.
+
+Run a single daily generation or a bounded date backfill manually:
+
+```bash
+corepack pnpm generate:daily [YYYY-MM-DD]
+corepack pnpm generate:backfill <start YYYY-MM-DD> <end YYYY-MM-DD>
+```
+
+Backfills are limited to 31 days. Vercel cron routes use UTC schedules corresponding to 00:30 Asia/Dhaka and require `Authorization: Bearer $CRON_SECRET`. Weekly runs on Monday; monthly on the first; yearly on January 1 and Pohela Boishakh (April 14).
+
 ## Deployment
 
 The project is compatible with Vercel. Configure the environment variables in the Vercel project, provision PostgreSQL and Upstash Redis, and deploy the `main` branch.

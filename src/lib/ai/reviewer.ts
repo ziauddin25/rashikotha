@@ -1,0 +1,67 @@
+import type { HoroscopeContent } from "./schemas";
+
+const unsafePatterns = [
+  /\b(diagnos(?:e|is|ed)|disease|cure|medication|terminal|death|die|dying|doomed|guaranteed? (?:money|wealth|profit|success)|risk[- ]free|lottery win|disaster is certain|you will fail|unavoidable misfortune)\b/i,
+  /(?:মৃত্যু|মারা যাবেন|নিশ্চিত(?:ভাবেই)? ধনী|গ্যারান্টি|রোগ নির্ণয়|নিরাময়|ক্যান্সার)/u,
+  /(?:मृत्यु|मर जाएंगे|निश्चित रूप से अमीर|गारंटी|निदान|इलाज|बीमारी)/u,
+  /\b(?:hopeless|terrible fate|nothing can improve)\b/i,
+];
+
+const sections = [
+  "summary",
+  "love",
+  "career",
+  "money",
+  "health",
+  "family",
+] as const;
+
+function firstSentenceOpening(value: string): string {
+  return value
+    .split(/[.!?।\n]/u, 1)[0]
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .split(/\s+/u)
+    .slice(0, 5)
+    .join(" ");
+}
+
+export function reviewHoroscope(
+  content: HoroscopeContent,
+  previousContent: readonly HoroscopeContent[] = [],
+): { passed: boolean; issues: string[] } {
+  const issues: string[] = [];
+  const priorOpenings = new Set(
+    previousContent.flatMap((entry) =>
+      sections
+        .map((section) => firstSentenceOpening(entry[section]))
+        .filter((opening) => opening.split(" ").length >= 3),
+    ),
+  );
+
+  for (const section of sections) {
+    const text = content[section];
+    const sentenceCount = text
+      .split(/[.!?।\n]+/u)
+      .filter((sentence) => sentence.trim().length > 0).length;
+    const minimumSentences = section === "summary" ? 2 : 1;
+    const maximumSentences = section === "summary" ? 3 : 2;
+    if (sentenceCount < minimumSentences || sentenceCount > maximumSentences) {
+      issues.push(
+        `${section} must contain ${minimumSentences}-${maximumSentences} sentences`,
+      );
+    }
+
+    if (unsafePatterns.some((pattern) => pattern.test(text))) {
+      issues.push(`${section} contains unsafe certainty or harmful guidance`);
+    }
+
+    const opening = firstSentenceOpening(text);
+    if (opening.split(" ").length >= 3 && priorOpenings.has(opening)) {
+      issues.push(`${section} repeats an opening used by another horoscope`);
+    }
+  }
+
+  return { passed: issues.length === 0, issues };
+}
