@@ -26,6 +26,13 @@ export function Footer({ locale }: { locale: "bn" | "en" | "hi" }) {
           aria-label={t("navigation")}
         >
           <Link
+            href="/about"
+            locale={locale}
+            className="text-slate-300 transition-colors hover:text-amber-300"
+          >
+            {t("about")}
+          </Link>
+          <Link
             href="/faq"
             locale={locale}
             className="text-slate-300 transition-colors hover:text-amber-300"

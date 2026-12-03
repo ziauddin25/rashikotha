@@ -11,6 +11,9 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const t = useTranslations("nav");
   const c = useTranslations("common");
+  const h = useTranslations("home");
+  const k = useTranslations("kundli");
+  const f = useTranslations("footer");
 
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-background/85 backdrop-blur-xl">
@@ -44,6 +47,27 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
             className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
           >
             {t("zodiac")}
+          </Link>
+          <Link
+            href="/weekly"
+            locale={locale}
+            className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+          >
+            {c("weekly")}
+          </Link>
+          <Link
+            href="/monthly"
+            locale={locale}
+            className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+          >
+            {c("monthly")}
+          </Link>
+          <Link
+            href="/yearly"
+            locale={locale}
+            className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+          >
+            {c("yearly")}
           </Link>
           <Link
             href="/dreams"
@@ -113,6 +137,12 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
         {[
           { href: "/", label: t("home") },
           { href: "/zodiac", label: t("zodiac") },
+          { href: "/weekly", label: c("weekly") },
+          { href: "/monthly", label: c("monthly") },
+          { href: "/yearly", label: c("yearly") },
+          { href: "/lucky", label: h("luckyTitle") },
+          { href: "/planets", label: k("planets") },
+          { href: "/about", label: f("about") },
           { href: "/dreams", label: t("dreams") },
           { href: "/glossary", label: t("glossary") },
           { href: "/compatibility", label: t("compatibility") },

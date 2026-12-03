@@ -38,10 +38,12 @@ const categoryKeys = ["love", "career", "money", "health", "family"] as const;
 export function DailyHoroscope({
   slug,
   locale,
+  period = "daily",
   labels,
 }: {
   slug: string;
   locale: AppLocale;
+  period?: "daily" | "weekly" | "monthly" | "yearly";
   labels: {
     loading: string;
     unavailable: string;
@@ -52,7 +54,7 @@ export function DailyHoroscope({
     ratings: string;
   };
 }) {
-  const requestKey = `${locale}:${slug}`;
+  const requestKey = `${locale}:${period}:${slug}`;
   const [result, setResult] = useState<{
     key: string;
     horoscope: z.output<typeof horoscopeSchema> | null;
@@ -62,7 +64,7 @@ export function DailyHoroscope({
   useEffect(() => {
     const controller = new AbortController();
     getApi(
-      `/api/v1/horoscope/daily/${slug}`,
+      `/api/v1/horoscope/${period}/${slug}`,
       horoscopeSchema,
       locale,
       controller.signal,
@@ -83,7 +85,7 @@ export function DailyHoroscope({
       });
 
     return () => controller.abort();
-  }, [labels.unavailable, locale, requestKey, slug]);
+  }, [labels.unavailable, locale, period, requestKey, slug]);
 
   const currentResult = result?.key === requestKey ? result : null;
   const horoscope = currentResult?.horoscope ?? null;

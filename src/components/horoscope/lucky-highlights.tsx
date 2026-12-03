@@ -18,9 +18,11 @@ const luckySchema = z.array(
 export function LuckyHighlights({
   locale,
   labels,
+  limit = 3,
 }: {
   locale: AppLocale;
   labels: { loading: string; unavailable: string };
+  limit?: number;
 }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export function LuckyHighlights({
       />
       {items.length ? (
         <ul className="mt-4 space-y-3">
-          {items.slice(0, 3).map((item) => (
+          {items.slice(0, limit).map((item) => (
             <li
               key={item.sign}
               className="flex items-center justify-between gap-3 border-b border-border pb-3 last:border-0"
