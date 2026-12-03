@@ -1,7 +1,7 @@
 # Rashikotha — Original Project Prompt and Current Status
 
-Status snapshot: 2026-12-03  
-Current branch: `feat/saved-kundli-charts`  
+Status snapshot: 2026-12-03
+Current branch: `feat/saved-kundli-charts`
 Latest commit: `e2b6a20`
 
 ## Original project prompt

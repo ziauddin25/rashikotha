@@ -1,7 +1,13 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { HoroscopePeriod } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
-import { generateHoroscopesForDate, getPeriodStartDate } from "./generate";
+import { generateHoroscopesForDate } from "./generate";
+import {
+  addDateDays,
+  getDhakaDateKey,
+  resolveHoroscopeDateRange,
+  type HoroscopePeriod as PagePeriod,
+} from "@/src/lib/horoscope/dates";
 
 const cronPeriods = {
   daily: HoroscopePeriod.daily,
@@ -87,9 +93,28 @@ export async function handleCronRequest(
   }
 
   try {
-    const startDate = getPeriodStartDate(period, now);
-    const result = await generateHoroscopesForDate(period, startDate);
-    return NextResponse.json({ success: true, data: result });
+    const pagePeriod = key as PagePeriod;
+    const today = getDhakaDateKey(now);
+    const current = resolveHoroscopeDateRange(pagePeriod, undefined, now);
+    const starts = [current.start];
+    if (key === "daily") {
+      starts.push(addDateDays(today, 1), addDateDays(today, 2));
+    } else if (key === "weekly") {
+      starts.push(addDateDays(current.start, 7));
+    } else if (key === "monthly") {
+      const month = Number(current.start.slice(5, 7));
+      const year = Number(current.start.slice(0, 4)) + (month === 12 ? 1 : 0);
+      starts.push(
+        `${year}-${String(month === 12 ? 1 : month + 1).padStart(2, "0")}-01`,
+      );
+    } else {
+      starts.push(`${Number(current.start.slice(0, 4)) + 1}-01-01`);
+    }
+    const results = [];
+    for (const startDate of starts) {
+      results.push(await generateHoroscopesForDate(period, startDate));
+    }
+    return NextResponse.json({ success: true, data: results });
   } catch (error) {
     console.error(`Cron generation failed for ${key}:`, error);
     return NextResponse.json(

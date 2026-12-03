@@ -1,4 +1,4 @@
-import { HoroscopePeriod, HoroscopeStatus } from "@prisma/client";
+import { HoroscopePeriod, HoroscopeStatus, Prisma } from "@prisma/client";
 import { zodiacSigns } from "@/src/constants/signs";
 import {
   calculateSkyFactsBySign,
@@ -11,6 +11,7 @@ import type { AppLocale } from "@/src/lib/i18n-format";
 import { generateHoroscope, translateHoroscope } from "./writer";
 import { getWriterModel } from "./client";
 import type { HoroscopeContent } from "./schemas";
+import { calculateHoroscopeRatings } from "@/src/lib/horoscope/ratings";
 
 const localeOrder = ["bn", "en", "hi"] as const satisfies readonly AppLocale[];
 const zodiacNameBySlug: Record<string, ZodiacSignName> = {
@@ -27,6 +28,49 @@ const zodiacNameBySlug: Record<string, ZodiacSignName> = {
   aquarius: "Aquarius",
   pisces: "Pisces",
 };
+
+function buildStoredContent(
+  signGem: string,
+  content: HoroscopeContent,
+  ratings: ReturnType<typeof calculateHoroscopeRatings>,
+): Prisma.InputJsonObject {
+  const luckyDays = content.weekly
+    ? content.weekly.days.filter((day) => day.mood >= 4).map((day) => day.date)
+    : content.monthly
+      ? content.monthly.bestDates
+      : content.yearly
+        ? content.yearly.keyMonths.map((item) => String(item.month))
+        : [];
+  return {
+    reading: [
+      content.summary,
+      content.love,
+      content.career,
+      content.money,
+      content.health,
+      content.family,
+    ].join(" "),
+    ratings: {
+      money: ratings.money,
+      family: ratings.family,
+      relationship: ratings.love,
+      career: ratings.career,
+      health: ratings.health,
+    },
+    lucky: {
+      number: content.luckyNumber,
+      color: { name: content.luckyColor, hex: content.luckyColorHex },
+      direction: content.luckyDirection,
+      gem: signGem,
+      days: luckyDays,
+    },
+    remedies: content.advice,
+    caution: content.caution,
+    ...(content.weekly ? { weekly: content.weekly } : {}),
+    ...(content.monthly ? { monthly: content.monthly } : {}),
+    ...(content.yearly ? { yearly: content.yearly } : {}),
+  } as Prisma.InputJsonObject;
+}
 
 function isDateString(value: string): boolean {
   return (
@@ -92,6 +136,8 @@ export async function generateHoroscopesForDate(
     );
 
     for (const result of results) {
+      const facts = factsBySign[zodiacNameBySlug[result.sign.slug]];
+      const ratings = calculateHoroscopeRatings(facts, period);
       for (const locale of localeOrder) {
         const content = result.contents[locale];
         previousByLocale[locale].push(content);
@@ -113,7 +159,12 @@ export async function generateHoroscopesForDate(
             family: content.family,
             luckyNumber: content.luckyNumber,
             luckyColor: content.luckyColor,
-            ratings: content.ratings,
+            luckyColorHex: content.luckyColorHex,
+            luckyDirection: content.luckyDirection,
+            advice: content.advice,
+            caution: content.caution,
+            ratings: { ...ratings },
+            content: buildStoredContent(result.sign.gem, content, ratings),
             status: HoroscopeStatus.published,
             model: writerModel,
           },
@@ -130,7 +181,12 @@ export async function generateHoroscopesForDate(
             family: content.family,
             luckyNumber: content.luckyNumber,
             luckyColor: content.luckyColor,
-            ratings: content.ratings,
+            luckyColorHex: content.luckyColorHex,
+            luckyDirection: content.luckyDirection,
+            advice: content.advice,
+            caution: content.caution,
+            ratings: { ...ratings },
+            content: buildStoredContent(result.sign.gem, content, ratings),
             status: HoroscopeStatus.published,
             model: writerModel,
           },
