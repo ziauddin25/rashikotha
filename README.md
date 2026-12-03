@@ -47,6 +47,8 @@ The default limits are 60 requests per IP per minute, 100 requests per free API 
 
 The localized web app includes zodiac and daily-horoscope pages, compatibility matching, a date-selectable Dhaka panjika and moon view, and a birth-chart calculator. Published horoscope, compatibility, and lucky details require the PostgreSQL database to be migrated and seeded; the Kundli calculator and sky pages use the local astronomy calculations.
 
+Account pages support registration, sign-in, account deletion, and one-time API-key creation. Jyotishi chat streams AI responses for signed-in users and requires `ANTHROPIC_API_KEY`; conversations are not stored.
+
 ## Database
 
 ```bash

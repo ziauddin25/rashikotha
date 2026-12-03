@@ -59,6 +59,20 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
           >
             {t("kundli")}
           </Link>
+          <Link
+            href="/chat"
+            locale={locale}
+            className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+          >
+            {t("chat")}
+          </Link>
+          <Link
+            href="/account"
+            locale={locale}
+            className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+          >
+            {t("account")}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1">
@@ -87,6 +101,8 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
           { href: "/zodiac", label: t("zodiac") },
           { href: "/compatibility", label: t("compatibility") },
           { href: "/kundli", label: t("kundli") },
+          { href: "/chat", label: t("chat") },
+          { href: "/account", label: t("account") },
         ].map((item) => (
           <Link
             key={item.href}
