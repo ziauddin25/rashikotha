@@ -297,6 +297,41 @@ export const openApiDocument = {
         security: [{ SessionCookie: [] }],
       },
     },
+    "/account/charts": {
+      get: {
+        ...apiOperation("List birth charts saved to the current account"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+      },
+      post: {
+        ...apiOperation("Calculate and save an encrypted birth chart"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+        requestBody: jsonRequest,
+        responses: {
+          "201": successResponse,
+          "400": errorResponse,
+          "401": errorResponse,
+          "503": errorResponse,
+        },
+      },
+    },
+    "/account/charts/{id}": {
+      delete: {
+        ...apiOperation("Delete a birth chart owned by the current account"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+        parameters: [
+          ...apiOperation("").parameters,
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string" },
+          },
+        ],
+      },
+    },
     "/account/subscriptions": {
       post: {
         ...apiOperation("Create or update a notification subscription"),

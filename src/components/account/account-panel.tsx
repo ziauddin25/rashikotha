@@ -11,6 +11,7 @@ import {
 } from "@/src/lib/api/client";
 import { type AppLocale } from "@/src/lib/i18n-format";
 import { ApiFeedback } from "@/src/components/astrology/api-feedback";
+import { SavedCharts } from "@/src/components/account/saved-charts";
 
 const userSchema = z.object({
   id: z.string(),
@@ -75,6 +76,17 @@ export function AccountPanel({
     delete: string;
     cancel: string;
     apiLink: string;
+    savedCharts: {
+      title: string;
+      loading: string;
+      empty: string;
+      unavailable: string;
+      unnamed: string;
+      signUnknown: string;
+      remove: string;
+      confirmRemove: string;
+      cancel: string;
+    };
   };
 }) {
   const [user, setUser] = useState<User | null>(null);
@@ -396,6 +408,8 @@ export function AccountPanel({
               )}
             </div>
           </div>
+
+          <SavedCharts locale={locale} labels={labels.savedCharts} />
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
             <Link

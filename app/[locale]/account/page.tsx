@@ -53,6 +53,17 @@ export default async function AccountPage({
           delete: t("delete"),
           cancel: t("cancel"),
           apiLink: t("apiLink"),
+          savedCharts: {
+            title: t("savedChartsTitle"),
+            loading: t("savedChartsLoading"),
+            empty: t("savedChartsEmpty"),
+            unavailable: t("savedChartsUnavailable"),
+            unnamed: t("savedChartUnnamed"),
+            signUnknown: t("savedChartSignUnknown"),
+            remove: t("savedChartRemove"),
+            confirmRemove: t("savedChartConfirmRemove"),
+            cancel: t("cancel"),
+          },
         }}
       />
     </article>

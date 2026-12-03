@@ -7,6 +7,7 @@ const endpointKeys = [
   "kundli",
   "compatibility",
   "account",
+  "savedCharts",
   "personalHoroscope",
   "chat",
   "apiKeys",

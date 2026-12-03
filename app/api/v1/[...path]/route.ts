@@ -11,6 +11,11 @@ import {
   subscribeNotifications,
   updateProfile,
 } from "@/src/lib/api/account";
+import {
+  createSavedChart,
+  deleteSavedChart,
+  listSavedCharts,
+} from "@/src/lib/api/charts";
 import { getApiLocale, handleApiError } from "@/src/lib/api/http";
 import { handlePublicApi } from "@/src/lib/api/public";
 import {
@@ -56,6 +61,18 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (path.length === 2 && path[0] === "account" && path[1] === "api-keys") {
     if (request.method === "GET") return listApiKeys(request, locale);
     if (request.method === "POST") return createApiKey(request, locale);
+  }
+  if (path.length === 2 && path[0] === "account" && path[1] === "charts") {
+    if (request.method === "GET") return listSavedCharts(request, locale);
+    if (request.method === "POST") return createSavedChart(request, locale);
+  }
+  if (
+    path.length === 3 &&
+    path[0] === "account" &&
+    path[1] === "charts" &&
+    request.method === "DELETE"
+  ) {
+    return deleteSavedChart(request, path[2], locale);
   }
   if (
     path.length === 3 &&

@@ -5,6 +5,11 @@ import { calculateBirthChart } from "@/src/lib/astro";
 import { db } from "@/src/lib/db";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import { getPeriodStartDate } from "@/src/lib/ai/generate";
+import {
+  assertBirthDateNotFuture,
+  birthChartInputSchema,
+  currentDhakaDate,
+} from "./birth-chart-input";
 import { getAuthenticatedUser } from "./auth";
 import {
   ApiError,
@@ -14,27 +19,6 @@ import {
 } from "./http";
 import { enforceChatDailyLimit } from "./rate-limit";
 import type { NextRequest } from "next/server";
-
-const kundliSchema = z
-  .object({
-    dob: z.iso.date(),
-    tob: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
-    lat: z.number().min(-90).max(90),
-    lng: z.number().min(-180).max(180),
-    tz: z
-      .string()
-      .min(1)
-      .max(64)
-      .refine((value) => {
-        try {
-          new Intl.DateTimeFormat("en-US", { timeZone: value });
-          return true;
-        } catch {
-          return false;
-        }
-      }, "tz must be a valid IANA timezone."),
-  })
-  .strict();
 
 const personalSchema = z
   .object({ chartId: z.string().min(1).max(64) })
@@ -59,23 +43,9 @@ const chatSchema = z
     message: "The final chat message must be from the user.",
   });
 
-function currentDhakaDate(): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Dhaka",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((part) => part.type === type)?.value;
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
-
 export async function createKundli(request: NextRequest, locale: AppLocale) {
-  const input = await readJsonBody(request, kundliSchema);
-  if (input.dob > currentDhakaDate()) {
-    throw new ApiError("dob cannot be in the future.", "VALIDATION_ERROR", 400);
-  }
+  const input = await readJsonBody(request, birthChartInputSchema);
+  assertBirthDateNotFuture(input.dob);
 
   let chart: ReturnType<typeof calculateBirthChart>;
   try {

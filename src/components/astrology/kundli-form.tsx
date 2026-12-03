@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { InputHTMLAttributes } from "react";
 import { z } from "zod";
+import { Link } from "@/src/i18n/navigation";
 import { ApiClientError, postApi } from "@/src/lib/api/client";
 import {
   formatNumber,
@@ -36,6 +37,23 @@ const chartSchema = z.object({
     pada: z.number(),
   }),
 });
+const savedChartSchema = z.object({
+  chart: z.object({
+    id: z.string(),
+    name: z.string().nullable(),
+    createdAt: z.string(),
+    sign: z.string(),
+  }),
+});
+
+type BirthChartInput = {
+  dob: string;
+  tob: string;
+  lat: number;
+  lng: number;
+  tz: string;
+  name?: string;
+};
 
 const planetOrder = [
   "Sun",
@@ -64,6 +82,13 @@ export function KundliForm({
     loading: string;
     privacy: string;
     unavailable: string;
+    chartName: string;
+    saveChart: string;
+    savingChart: string;
+    chartSaved: string;
+    signInToSave: string;
+    accountLink: string;
+    saveUnavailable: string;
     ascendant: string;
     moonSign: string;
     tithi: string;
@@ -78,28 +103,71 @@ export function KundliForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chart, setChart] = useState<z.output<typeof chartSchema> | null>(null);
+  const [birthInput, setBirthInput] = useState<BirthChartInput | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [signInRequired, setSignInRequired] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("chartName") ?? "").trim();
+    const input: BirthChartInput = {
+      dob: String(formData.get("dob")),
+      tob: String(formData.get("tob")),
+      lat: Number(formData.get("lat")),
+      lng: Number(formData.get("lng")),
+      tz: String(formData.get("tz")),
+      ...(name ? { name } : {}),
+    };
     setLoading(true);
     setError(null);
+    setSaveError(null);
+    setSaved(false);
+    setSignInRequired(false);
     setChart(null);
+    setBirthInput(null);
     try {
       const data = await postApi("/api/v1/kundli", chartSchema, locale, {
-        dob: String(formData.get("dob")),
-        tob: String(formData.get("tob")),
-        lat: Number(formData.get("lat")),
-        lng: Number(formData.get("lng")),
-        tz: String(formData.get("tz")),
+        dob: input.dob,
+        tob: input.tob,
+        lat: input.lat,
+        lng: input.lng,
+        tz: input.tz,
       });
       setChart(data);
+      setBirthInput(input);
     } catch (cause) {
       setError(
         cause instanceof ApiClientError ? cause.message : labels.unavailable,
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleSave() {
+    if (!birthInput) return;
+    setSaving(true);
+    setSaveError(null);
+    setSignInRequired(false);
+    try {
+      await postApi(
+        "/api/v1/account/charts",
+        savedChartSchema,
+        locale,
+        birthInput,
+      );
+      setSaved(true);
+    } catch (cause) {
+      if (cause instanceof ApiClientError && cause.status === 401) {
+        setSignInRequired(true);
+      } else {
+        setSaveError(labels.saveUnavailable);
+      }
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -154,6 +222,13 @@ export function KundliForm({
           defaultValue="Asia/Dhaka"
           required
         />
+        <Field
+          id="kundli-chart-name"
+          name="chartName"
+          label={labels.chartName}
+          type="text"
+          maxLength={80}
+        />
         <button
           className="inline-flex min-h-11 items-center justify-center self-end rounded-xl bg-primary px-5 text-button font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           type="submit"
@@ -171,6 +246,33 @@ export function KundliForm({
 
       {chart ? (
         <section className="mt-6 space-y-5" aria-live="polite">
+          <div className="rounded-2xl border border-border bg-card p-5 md:p-7">
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              disabled={saving || saved}
+              className="min-h-11 rounded-xl bg-primary px-5 text-button font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            >
+              {saving
+                ? labels.savingChart
+                : saved
+                  ? labels.chartSaved
+                  : labels.saveChart}
+            </button>
+            {signInRequired ? (
+              <p className="mt-3 text-small text-muted-foreground">
+                {labels.signInToSave}{" "}
+                <Link
+                  href="/account"
+                  locale={locale}
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  {labels.accountLink}
+                </Link>
+              </p>
+            ) : null}
+            <ApiFeedback error={saveError} />
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <ResultCard
               label={labels.ascendant}

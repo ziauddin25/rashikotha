@@ -131,21 +131,21 @@ model User {
 }
 
 model Chart {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   userId         String?
   name           String?
-  dob            DateTime
-  tob            String
-  latitude       Float
-  longitude      Float
-  timezone       String
+  dob            DateTime?
+  tob            String?
+  latitude       Float?
+  longitude      Float?
+  timezone       String?
   birthEncrypted Bytes?
   chartData      Json
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   signId         String?
-  sign           Sign?    @relation(fields: [signId], references: [id], onDelete: SetNull)
+  sign           Sign?     @relation(fields: [signId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([signId])
