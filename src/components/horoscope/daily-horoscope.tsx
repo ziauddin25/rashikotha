@@ -13,6 +13,8 @@ const horoscopeSchema = z.object({
     name: z.string(),
     dates: z.string(),
     element: z.string(),
+    ruler: z.string(),
+    gem: z.string(),
   }),
   period: z.string(),
   startDate: z.string(),
@@ -24,6 +26,9 @@ const horoscopeSchema = z.object({
   family: z.string(),
   luckyNumber: z.number(),
   luckyColor: z.string(),
+  luckyDirection: z.string().optional(),
+  advice: z.array(z.string()).optional(),
+  caution: z.string().optional(),
   ratings: z.object({
     love: z.number(),
     career: z.number(),
@@ -39,22 +44,29 @@ export function DailyHoroscope({
   slug,
   locale,
   period = "daily",
+  date,
   labels,
 }: {
   slug: string;
   locale: AppLocale;
   period?: "daily" | "weekly" | "monthly" | "yearly";
+  date?: string;
   labels: {
     loading: string;
     unavailable: string;
     summary: string;
     luckyNumber: string;
     luckyColor: string;
+    luckyDirection?: string;
+    advice?: string;
+    caution?: string;
+    ruler?: string;
+    gemstone?: string;
     categories: Record<(typeof categoryKeys)[number], string>;
     ratings: string;
   };
 }) {
-  const requestKey = `${locale}:${period}:${slug}`;
+  const requestKey = `${locale}:${period}:${slug}:${date ?? "today"}`;
   const [result, setResult] = useState<{
     key: string;
     horoscope: z.output<typeof horoscopeSchema> | null;
@@ -64,7 +76,7 @@ export function DailyHoroscope({
   useEffect(() => {
     const controller = new AbortController();
     getApi(
-      `/api/v1/horoscope/${period}/${slug}`,
+      `/api/v1/horoscope/${period}/${slug}${date ? `?date=${encodeURIComponent(date)}` : ""}`,
       horoscopeSchema,
       locale,
       controller.signal,
@@ -85,7 +97,7 @@ export function DailyHoroscope({
       });
 
     return () => controller.abort();
-  }, [labels.unavailable, locale, period, requestKey, slug]);
+  }, [date, labels.unavailable, locale, period, requestKey, slug]);
 
   const currentResult = result?.key === requestKey ? result : null;
   const horoscope = currentResult?.horoscope ?? null;
@@ -113,6 +125,21 @@ export function DailyHoroscope({
               <span className="rounded-full bg-card px-4 py-2">
                 {labels.luckyColor}: {horoscope.luckyColor}
               </span>
+              {labels.luckyDirection && horoscope.luckyDirection ? (
+                <span className="rounded-full bg-card px-4 py-2">
+                  {labels.luckyDirection}: {horoscope.luckyDirection}
+                </span>
+              ) : null}
+              {labels.ruler ? (
+                <span className="rounded-full bg-card px-4 py-2">
+                  {labels.ruler}: {horoscope.sign.ruler}
+                </span>
+              ) : null}
+              {labels.gemstone ? (
+                <span className="rounded-full bg-card px-4 py-2">
+                  {labels.gemstone}: {horoscope.sign.gem}
+                </span>
+              ) : null}
             </div>
           </div>
 
@@ -139,6 +166,32 @@ export function DailyHoroscope({
               </article>
             ))}
           </div>
+          {labels.advice && horoscope.advice?.length ? (
+            <section className="rounded-2xl border border-border bg-card p-5 md:p-7">
+              <h2 className="text-h2 font-semibold">{labels.advice}</h2>
+              <ul className="mt-4 space-y-3">
+                {horoscope.advice.map((item, index) => (
+                  <li
+                    key={`${index}-${item}`}
+                    className="flex gap-3 text-small text-muted-foreground"
+                  >
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-primary">
+                      {index + 1}
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {labels.caution && horoscope.caution ? (
+            <aside className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5 md:p-6">
+              <h2 className="text-h3 font-semibold">{labels.caution}</h2>
+              <p className="mt-2 text-small text-muted-foreground">
+                {horoscope.caution}
+              </p>
+            </aside>
+          ) : null}
         </div>
       ) : null}
     </section>

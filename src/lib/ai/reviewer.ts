@@ -15,6 +15,7 @@ const sections = [
   "health",
   "family",
 ] as const;
+const guidanceSections = ["advice", "caution"] as const;
 
 function firstSentenceOpening(value: string): string {
   return value
@@ -60,6 +61,15 @@ export function reviewHoroscope(
     const opening = firstSentenceOpening(text);
     if (opening.split(" ").length >= 3 && priorOpenings.has(opening)) {
       issues.push(`${section} repeats an opening used by another horoscope`);
+    }
+  }
+
+  for (const section of guidanceSections) {
+    const texts = section === "advice" ? content.advice : [content.caution];
+    if (
+      texts.some((text) => unsafePatterns.some((pattern) => pattern.test(text)))
+    ) {
+      issues.push(`${section} contains unsafe certainty or harmful guidance`);
     }
   }
 

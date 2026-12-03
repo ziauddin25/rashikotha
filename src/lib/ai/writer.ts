@@ -186,6 +186,9 @@ export async function translateHoroscope(
       if (translated.luckyColor !== source.luckyColor) {
         issues.push("translation changed the source lucky color");
       }
+      if (translated.luckyDirection !== source.luckyDirection) {
+        issues.push("translation changed the source lucky direction");
+      }
       if (
         (["love", "career", "money", "health", "family"] as const).some(
           (section) => translated.ratings[section] !== source.ratings[section],

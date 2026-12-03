@@ -90,25 +90,28 @@ model SkySnapshot {
 }
 
 model Horoscope {
-  id          String          @id @default(cuid())
-  signId      String
-  period      HoroscopePeriod
-  locale      Locale
-  startDate   DateTime        @db.Date
-  summary     String
-  love        String
-  career      String
-  money       String
-  health      String
-  family      String
-  luckyNumber Int
-  luckyColor  String
-  ratings     Json
-  status      HoroscopeStatus @default(draft)
-  model       String?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  sign        Sign            @relation(fields: [signId], references: [id], onDelete: Cascade)
+  id             String          @id @default(cuid())
+  signId         String
+  period         HoroscopePeriod
+  locale         Locale
+  startDate      DateTime        @db.Date
+  summary        String
+  love           String
+  career         String
+  money          String
+  health         String
+  family         String
+  luckyNumber    Int
+  luckyColor     String
+  luckyDirection String          @default("")
+  advice         String[]        @default([])
+  caution        String          @default("")
+  ratings        Json
+  status         HoroscopeStatus @default(draft)
+  model          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sign           Sign            @relation(fields: [signId], references: [id], onDelete: Cascade)
 
   @@unique([signId, period, startDate, locale])
   @@index([period, startDate])
