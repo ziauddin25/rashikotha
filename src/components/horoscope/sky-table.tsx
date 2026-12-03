@@ -25,6 +25,39 @@ const weekdayRulers: Record<string, SkyPlanetName> = {
   Saturday: "Saturn",
 };
 
+function formatHouse(house: number, locale: AppLocale, unit: string) {
+  const number = formatNumber(house, locale);
+  if (locale === "bn") {
+    const suffixes = [
+      "ম",
+      "য়",
+      "য়",
+      "র্থ",
+      "ম",
+      "ষ্ঠ",
+      "ম",
+      "ম",
+      "ম",
+      "ম",
+      "তম",
+      "তম",
+    ];
+    return `${number}${suffixes[house - 1] ?? "তম"} ${unit}`;
+  }
+  if (locale === "hi") return `${number}वाँ ${unit}`;
+  const suffix =
+    house % 100 >= 11 && house % 100 <= 13
+      ? "th"
+      : house % 10 === 1
+        ? "st"
+        : house % 10 === 2
+          ? "nd"
+          : house % 10 === 3
+            ? "rd"
+            : "th";
+  return `${number}${suffix} ${unit}`;
+}
+
 const aspects = [
   { name: "conjunction", angle: 0, orb: 8 },
   { name: "sextile", angle: 60, orb: 5 },
@@ -127,7 +160,7 @@ export function SkyTable({
     },
     {
       label: labels.moon,
-      value: `${localizeZodiacSign(facts.moonSign, locale)}, ${formatNumber(facts.houses[facts.moonSign], locale)} ${labels.house}`,
+      value: `${localizeZodiacSign(facts.moonSign, locale)}, ${formatHouse(facts.houses[facts.moonSign], locale, labels.house)}`,
     },
     {
       label: labels.phase,
@@ -138,13 +171,13 @@ export function SkyTable({
       const position = facts.planets[planet];
       return {
         label: `${labels.planetNames[planet]}${position.retrograde ? ` (${labels.retrograde})` : ""}`,
-        value: `${localizeZodiacSign(position.sign, locale)}, ${formatNumber(facts.houses[position.sign], locale)} ${labels.house}`,
+        value: `${localizeZodiacSign(position.sign, locale)}, ${formatHouse(facts.houses[position.sign], locale, labels.house)}`,
       };
     }),
   ];
 
   return (
-    <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-secondary/40">
+    <div className="mt-5 overflow-hidden rounded-2xl border border-primary/10 bg-card shadow-card">
       <table className="w-full border-collapse text-left text-body">
         <caption className="sr-only">{labels.caption}</caption>
         <thead className="sr-only">
@@ -157,11 +190,11 @@ export function SkyTable({
           {rows.map((row) => (
             <tr
               key={row.label}
-              className="border-t border-border/70 first:border-t-0"
+              className="border-t border-border/70 first:border-t-0 even:bg-secondary/40 transition-colors hover:bg-primary/5"
             >
               <th
                 scope="row"
-                className="w-1/3 p-4 font-normal text-muted-foreground sm:px-7 sm:py-5"
+                className="w-1/3 p-4 font-medium text-muted-foreground sm:px-7 sm:py-5"
               >
                 {row.label}
               </th>
