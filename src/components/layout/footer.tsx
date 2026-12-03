@@ -33,6 +33,13 @@ export function Footer({ locale }: { locale: "bn" | "en" | "hi" }) {
             {t("faq")}
           </Link>
           <Link
+            href="/settings"
+            locale={locale}
+            className="text-slate-300 transition-colors hover:text-amber-300"
+          >
+            {t("settings")}
+          </Link>
+          <Link
             href="/privacy"
             locale={locale}
             className="text-slate-300 transition-colors hover:text-amber-300"

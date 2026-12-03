@@ -239,6 +239,7 @@
     "terms": "Terms",
     "developers": "Developers",
     "faq": "FAQ",
+    "settings": "Profile settings",
     "disclaimer": "This horoscope is for guidance and entertainment. Consult qualified professionals for important decisions."
   },
   "dreams": {
@@ -298,6 +299,25 @@
     "availabilityBody": "Parts of the service may change, be suspended, or be discontinued. Continuous availability is not guaranteed.",
     "changesTitle": "Changes to these terms",
     "changesBody": "These terms may be updated as the service changes. Continued use after an update means the revised terms apply."
+  },
+  "profileSettings": {
+    "eyebrow": "Account preferences",
+    "title": "Profile settings",
+    "description": "Update your display name and preferred language.",
+    "loading": "Loading your profile…",
+    "signInRequired": "Sign in to view and update your profile settings.",
+    "signInLink": "Sign in to your account",
+    "unavailable": "Your profile could not be loaded or saved. Please try again.",
+    "name": "Display name",
+    "nameHint": "Leave the name blank to use your email on the account.",
+    "email": "Email",
+    "language": "Preferred language",
+    "languageBangla": "Bangla",
+    "languageEnglish": "English",
+    "languageHindi": "Hindi",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Profile updated."
   },
   "error": {
     "title": "Something went wrong",
