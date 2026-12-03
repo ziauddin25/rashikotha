@@ -310,191 +310,651 @@ async function main() {
   }
 
   const dreamSeeds = [
-    ["জল", "Water"],
-    ["আকাশ", "Sky"],
-    ["বাড়ি", "House"],
-    ["ফুল", "Flowers"],
-    ["বই", "Book"],
-    ["চাবি", "Key"],
-    ["সাপ", "Snake"],
-    ["পাখি", "Bird"],
-    ["সূর্য", "Sun"],
-    ["চাঁদ", "Moon"],
-  ];
-  for (let i = 0; i < 60; i++) {
-    const [bnBase, enBase] = dreamSeeds[i % dreamSeeds.length];
-    const category = ["স্বাভাবিক", "প্রাকৃতিক", "যাপন", "পরিচিতি"][i % 4];
+    {
+      slug: "dream-1",
+      keywords: ["জল", "water", "पानी"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে জল দেখা",
+          meaning:
+            "জলকে অনেক সময় অনুভূতি ও পরিবর্তনের প্রতীক হিসেবে দেখা হয়। স্বপ্নের পরিবেশ এবং আপনার অনুভূতির সঙ্গে মিলিয়ে এর অর্থ ভাবুন।",
+        },
+        en: {
+          title: "Dreaming of water",
+          meaning:
+            "Water is often treated as a symbol of feelings and change. Consider the setting and how you felt in the dream.",
+        },
+        hi: {
+          title: "सपने में पानी देखना",
+          meaning:
+            "पानी को अक्सर भावनाओं और बदलाव का प्रतीक माना जाता है। सपने के माहौल और उसमें महसूस हुई भावना के संदर्भ में इसका अर्थ सोचें।",
+        },
+      },
+    },
+    {
+      slug: "dream-2",
+      keywords: ["আকাশ", "sky", "आकाश"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে আকাশ দেখা",
+          meaning:
+            "খোলা আকাশ নতুন সম্ভাবনা বা বিস্তৃত দৃষ্টিভঙ্গির কথা মনে করাতে পারে। স্বপ্নে আকাশটি কেমন ছিল, সেটিও বিবেচনা করুন।",
+        },
+        en: {
+          title: "Dreaming of the sky",
+          meaning:
+            "An open sky may bring to mind possibility or a wider perspective. The sky's appearance in the dream can add personal context.",
+        },
+        hi: {
+          title: "सपने में आकाश देखना",
+          meaning:
+            "खुला आकाश नई संभावनाओं या व्यापक दृष्टिकोण की याद दिला सकता है। सपने में आकाश कैसा था, इसे भी ध्यान में रखें।",
+        },
+      },
+    },
+    {
+      slug: "dream-3",
+      keywords: ["বাড়ি", "house", "घर"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে বাড়ি দেখা",
+          meaning:
+            "বাড়ি পরিচিতি, নিরাপত্তা বা ব্যক্তিগত জীবনের অনুভূতির সঙ্গে যুক্ত হতে পারে। বাড়ির কোন অংশটি স্বপ্নে গুরুত্বপূর্ণ ছিল, তা ভাবুন।",
+        },
+        en: {
+          title: "Dreaming of a house",
+          meaning:
+            "A house may connect with familiarity, safety, or your personal life. Reflect on which part of the house stood out to you.",
+        },
+        hi: {
+          title: "सपने में घर देखना",
+          meaning:
+            "घर परिचय, सुरक्षा या निजी जीवन की भावनाओं से जुड़ सकता है। सोचें कि सपने में घर का कौन-सा हिस्सा खास था।",
+        },
+      },
+    },
+    {
+      slug: "dream-4",
+      keywords: ["ফুল", "flower", "फूल"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে ফুল দেখা",
+          meaning:
+            "ফুল সৌন্দর্য, যত্ন বা কোনো কিছুর বিকাশের কথা মনে করাতে পারে। ফুলের রং ও আপনার অনুভূতি ব্যক্তিগত ব্যাখ্যায় ভূমিকা রাখতে পারে।",
+        },
+        en: {
+          title: "Dreaming of flowers",
+          meaning:
+            "Flowers may suggest beauty, care, or something developing. Their appearance and your feelings can shape a personal interpretation.",
+        },
+        hi: {
+          title: "सपने में फूल देखना",
+          meaning:
+            "फूल सुंदरता, देखभाल या किसी चीज़ के बढ़ने का संकेत दे सकते हैं। उनका रूप और आपकी भावना निजी अर्थ को प्रभावित कर सकती है।",
+        },
+      },
+    },
+    {
+      slug: "dream-5",
+      keywords: ["বই", "book", "किताब"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে বই দেখা",
+          meaning:
+            "বই শেখা, স্মৃতি বা নতুন তথ্যের প্রতি আগ্রহের প্রতীক হতে পারে। বইটি পরিচিত ছিল কি না, তা ভেবে দেখুন।",
+        },
+        en: {
+          title: "Dreaming of a book",
+          meaning:
+            "A book can represent learning, memory, or curiosity about new information. Consider whether the book felt familiar.",
+        },
+        hi: {
+          title: "सपने में किताब देखना",
+          meaning:
+            "किताब सीखने, स्मृति या नई जानकारी की जिज्ञासा का प्रतीक हो सकती है। सोचें कि वह किताब जानी-पहचानी लगी या नहीं।",
+        },
+      },
+    },
+    {
+      slug: "dream-6",
+      keywords: ["চাবি", "key", "चाबी"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে চাবি দেখা",
+          meaning:
+            "চাবি কোনো সুযোগ, সমাধান বা ব্যক্তিগত সীমার কথা মনে করাতে পারে। স্বপ্নে চাবিটি কী খুলছিল বা বন্ধ করছিল, তা বিবেচনা করুন।",
+        },
+        en: {
+          title: "Dreaming of a key",
+          meaning:
+            "A key may bring to mind an opportunity, a solution, or a personal boundary. Think about what it opened or closed in the dream.",
+        },
+        hi: {
+          title: "सपने में चाबी देखना",
+          meaning:
+            "चाबी किसी अवसर, समाधान या निजी सीमा की याद दिला सकती है। सपने में उससे क्या खुला या बंद हुआ, इस पर विचार करें।",
+        },
+      },
+    },
+    {
+      slug: "dream-7",
+      keywords: ["সাপ", "snake", "साँप"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে সাপ দেখা",
+          meaning:
+            "সাপের স্বপ্নের অর্থ সংস্কৃতি ও ব্যক্তিগত অভিজ্ঞতা অনুযায়ী বদলায়; এটি ভয়, সতর্কতা বা পরিবর্তনের অনুভূতির সঙ্গে যুক্ত হতে পারে।",
+        },
+        en: {
+          title: "Dreaming of a snake",
+          meaning:
+            "Snake dreams have different meanings across cultures and experiences; they may connect with fear, caution, or a sense of change.",
+        },
+        hi: {
+          title: "सपने में साँप देखना",
+          meaning:
+            "साँप के सपने का अर्थ संस्कृति और निजी अनुभव के अनुसार बदलता है; यह डर, सावधानी या बदलाव की भावना से जुड़ सकता है।",
+        },
+      },
+    },
+    {
+      slug: "dream-8",
+      keywords: ["পাখি", "bird", "पक्षी"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে পাখি দেখা",
+          meaning:
+            "পাখি স্বাধীনতা, দূরত্ব বা যোগাযোগের ভাবনা জাগাতে পারে। পাখিটি উড়ছিল, বসেছিল, নাকি ডাকছিল—সেটি মনে করুন।",
+        },
+        en: {
+          title: "Dreaming of a bird",
+          meaning:
+            "A bird may bring up ideas of freedom, distance, or communication. Recall whether it was flying, resting, or calling.",
+        },
+        hi: {
+          title: "सपने में पक्षी देखना",
+          meaning:
+            "पक्षी स्वतंत्रता, दूरी या संवाद के विचार जगा सकता है। याद करें कि वह उड़ रहा था, बैठा था या आवाज़ कर रहा था।",
+        },
+      },
+    },
+    {
+      slug: "dream-9",
+      keywords: ["সূর্য", "sun", "सूरज"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে সূর্য দেখা",
+          meaning:
+            "সূর্য আলো, শক্তি বা স্পষ্টতার প্রতীক হতে পারে। স্বপ্নে সূর্যের আলো উষ্ণ, তীব্র, নাকি আড়াল করা ছিল, তা ভাবুন।",
+        },
+        en: {
+          title: "Dreaming of the sun",
+          meaning:
+            "The sun may symbolize light, energy, or clarity. Consider whether its light felt warm, intense, or obscured in the dream.",
+        },
+        hi: {
+          title: "सपने में सूरज देखना",
+          meaning:
+            "सूरज प्रकाश, ऊर्जा या स्पष्टता का प्रतीक हो सकता है। सोचें कि उसकी रोशनी गर्म, तेज़ या छिपी हुई महसूस हुई।",
+        },
+      },
+    },
+    {
+      slug: "dream-10",
+      keywords: ["চাঁদ", "moon", "चाँद"],
+      translations: {
+        bn: {
+          title: "স্বপ্নে চাঁদ দেখা",
+          meaning:
+            "চাঁদকে অনেক সময় আবেগ, বিশ্রাম বা পরিবর্তনশীল ছন্দের সঙ্গে যুক্ত করা হয়। স্বপ্নের পর্যায় ও অনুভূতিকে নিজের অভিজ্ঞতার সঙ্গে মিলিয়ে দেখুন।",
+        },
+        en: {
+          title: "Dreaming of the moon",
+          meaning:
+            "The moon is often associated with emotion, rest, or changing rhythms. Relate its phase and the dream's mood to your own experience.",
+        },
+        hi: {
+          title: "सपने में चाँद देखना",
+          meaning:
+            "चाँद को अक्सर भावनाओं, विश्राम या बदलती लय से जोड़ा जाता है। उसकी अवस्था और सपने के भाव को अपने अनुभव से जोड़कर देखें।",
+        },
+      },
+    },
+  ] as const;
+  await db.dream.deleteMany({
+    where: {
+      slug: {
+        in: Array.from({ length: 50 }, (_, index) => `dream-${index + 11}`),
+      },
+    },
+  });
+  for (const seed of dreamSeeds) {
     const dream = await db.dream.upsert({
-      where: { slug: `dream-${i + 1}` },
-      update: { category, keywords: [bnBase, enBase.toLowerCase()] },
+      where: { slug: seed.slug },
+      update: { category: "প্রতীক", keywords: [...seed.keywords] },
       create: {
-        slug: `dream-${i + 1}`,
-        category,
-        keywords: [bnBase, enBase.toLowerCase()],
+        slug: seed.slug,
+        category: "প্রতীক",
+        keywords: [...seed.keywords],
       },
     });
-    await Promise.all([
-      db.dreamTranslation.upsert({
-        where: { dreamId_locale: { dreamId: dream.id, locale: Locale.bn } },
-        update: {
-          title: `${bnBase} দেখা`,
-          meaning: `স্বপ্নে ${bnBase} দেখলে চেতনার মধ্যে একটি নতুন সূচনার ইঙ্গিত পাওয়া যায়। নিজ অনুভূতি ও বর্তমান অবস্থার সঙ্গে যুক্ত করে বিষয়টি বুঝুন।`,
-        },
+    for (const locale of [Locale.bn, Locale.en, Locale.hi]) {
+      await db.dreamTranslation.upsert({
+        where: { dreamId_locale: { dreamId: dream.id, locale } },
+        update: seed.translations[locale],
         create: {
           dreamId: dream.id,
-          locale: Locale.bn,
-          title: `${bnBase} দেখা`,
-          meaning: `স্বপ্নে ${bnBase} দেখলে চেতনার মধ্যে একটি নতুন সূচনার ইঙ্গিত পাওয়া যায়। নিজ অনুভূতি ও বর্তমান অবস্থার সঙ্গে যুক্ত করে বিষয়টি বুঝুন।`,
+          locale,
+          ...seed.translations[locale],
         },
-      }),
-      db.dreamTranslation.upsert({
-        where: { dreamId_locale: { dreamId: dream.id, locale: Locale.en } },
-        update: {
-          title: `Seeing ${enBase}`,
-          meaning: `Seeing ${enBase.toLowerCase()} in a dream can reflect a message from your inner awareness. Consider it alongside your current thoughts and circumstances.`,
-        },
-        create: {
-          dreamId: dream.id,
-          locale: Locale.en,
-          title: `Seeing ${enBase}`,
-          meaning: `Seeing ${enBase.toLowerCase()} in a dream can reflect a message from your inner awareness. Consider it alongside your current thoughts and circumstances.`,
-        },
-      }),
-      db.dreamTranslation.upsert({
-        where: { dreamId_locale: { dreamId: dream.id, locale: Locale.hi } },
-        update: {
-          title: `${enBase} का सपना`,
-          meaning: `सपने में ${enBase} को देखना आपके भीतर चल रही भावनाओं का संकेत हो सकता है। इसे अपनी वर्तमान स्थिति और विचारों से जोड़कर समझें।`,
-        },
-        create: {
-          dreamId: dream.id,
-          locale: Locale.hi,
-          title: `${enBase} का सपना`,
-          meaning: `सपने में ${enBase} को देखना आपके भीतर चल रही भावनाओं का संकेत हो सकता है। इसे अपनी वर्तमान स्थिति और विचारों से जोड़कर समझें।`,
-        },
-      }),
-    ]);
+      });
+    }
   }
 
-  const termNames = [
-    "অয়নাংশ",
-    "কেন্দ্র",
-    "ত্রিকোণ",
-    "কুণ্ডলী",
-    "নবাংশ",
-    "দশা",
-    "যোগ",
-    "দৃষ্টি",
-    "তিথি",
-    "নক্ষত্র",
-  ];
-  for (let i = 0; i < 50; i++) {
-    const enName = `Astrology term ${i + 1}`;
-    const hiName = `ज्योतिष शब्द ${i + 1}`;
+  const termSeeds = [
+    {
+      slug: "term-ayanamsa",
+      category: "Chart",
+      bn: {
+        name: "অয়নাংশ",
+        definition:
+          "নিরয়ণ রাশিচক্রে বিষুববিন্দুর সরে যাওয়ার পরিমাপকে অয়নাংশ বলা হয়। ব্যবহৃত মান পদ্ধতিভেদে আলাদা হতে পারে।",
+      },
+      en: {
+        name: "Ayanamsa",
+        definition:
+          "Ayanamsa measures the offset of the equinox used when relating the tropical and sidereal zodiacs. Its value varies by calculation system.",
+      },
+      hi: {
+        name: "अयनांश",
+        definition:
+          "अयनांश उष्णकटिबंधीय और निरयन राशिचक्र के बीच विषुव के अंतर को दर्शाता है। इसका मान गणना-पद्धति के अनुसार बदलता है।",
+      },
+    },
+    {
+      slug: "term-kendra",
+      category: "Chart",
+      bn: {
+        name: "কেন্দ্র",
+        definition:
+          "জন্মছকের ১ম, ৪র্থ, ৭ম ও ১০ম ঘরকে কেন্দ্র ঘর বলা হয়। জ্যোতিষ ব্যাখ্যায় এগুলোকে গুরুত্বপূর্ণ কোণ হিসেবে দেখা হয়।",
+      },
+      en: {
+        name: "Kendra",
+        definition:
+          "The 1st, 4th, 7th, and 10th houses are called kendras. Astrology traditions treat them as important angular houses.",
+      },
+      hi: {
+        name: "केंद्र",
+        definition:
+          "जन्मपत्रिका के पहले, चौथे, सातवें और दसवें भाव को केंद्र कहा जाता है। ज्योतिष परंपराओं में इन्हें महत्वपूर्ण कोणीय भाव माना जाता है।",
+      },
+    },
+    {
+      slug: "term-trikona",
+      category: "Chart",
+      bn: {
+        name: "ত্রিকোণ",
+        definition:
+          "১ম, ৫ম ও ৯ম ঘরের পারস্পরিক সম্পর্ককে ত্রিকোণ বলা হয়। এর ব্যাখ্যা পুরো জন্মছকের প্রেক্ষাপটে করা হয়।",
+      },
+      en: {
+        name: "Trikona",
+        definition:
+          "The relationship among the 1st, 5th, and 9th houses is called trikona. It is interpreted in the context of the whole chart.",
+      },
+      hi: {
+        name: "त्रिकोण",
+        definition:
+          "पहले, पाँचवें और नौवें भाव के संबंध को त्रिकोण कहा जाता है। इसकी व्याख्या पूरी जन्मपत्रिका के संदर्भ में की जाती है।",
+      },
+    },
+    {
+      slug: "term-kundli",
+      category: "Chart",
+      bn: {
+        name: "কুণ্ডলী",
+        definition:
+          "জন্মের সময় ও স্থানের ভিত্তিতে তৈরি আকাশের একটি মানচিত্রকে কুণ্ডলী বা জন্মছক বলা হয়।",
+      },
+      en: {
+        name: "Kundli",
+        definition:
+          "A kundli, or birth chart, is a map of the sky calculated for a particular time and place of birth.",
+      },
+      hi: {
+        name: "कुंडली",
+        definition:
+          "जन्म के किसी समय और स्थान के लिए तैयार आकाश के मानचित्र को कुंडली या जन्मपत्रिका कहते हैं।",
+      },
+    },
+    {
+      slug: "term-navamsa",
+      category: "Chart",
+      bn: {
+        name: "নবাংশ",
+        definition:
+          "রাশির প্রতিটি ৩০ ডিগ্রি অংশকে ৯ ভাগে ভাগ করে যে বিভাগীয় ছক তৈরি হয়, সেটি নবাংশ বা D9 ছক।",
+      },
+      en: {
+        name: "Navamsa",
+        definition:
+          "Navamsa, or the D9 chart, divides each 30-degree sign into nine sections to form a divisional chart.",
+      },
+      hi: {
+        name: "नवांश",
+        definition:
+          "नवांश या D9 वर्ग कुंडली में प्रत्येक 30-डिग्री राशि को नौ भागों में बांटा जाता है।",
+      },
+    },
+    {
+      slug: "term-dasha",
+      category: "Chart",
+      bn: {
+        name: "দশা",
+        definition:
+          "দশা হলো জ্যোতিষে ব্যবহৃত একটি সময়কালভিত্তিক পদ্ধতি। কোন পদ্ধতি নেওয়া হয়েছে তার ওপর এর হিসাব নির্ভর করে।",
+      },
+      en: {
+        name: "Dasha",
+        definition:
+          "Dasha is a period-based timing system used in some astrology traditions. Its calculation depends on the system being followed.",
+      },
+      hi: {
+        name: "दशा",
+        definition:
+          "दशा कुछ ज्योतिष परंपराओं में प्रयुक्त समय-अवधि की पद्धति है। इसकी गणना अपनाई गई पद्धति पर निर्भर करती है।",
+      },
+    },
+    {
+      slug: "term-yoga",
+      category: "Chart",
+      bn: {
+        name: "যোগ",
+        definition:
+          "জন্মছকে গ্রহ, রাশি বা ঘরের নির্দিষ্ট সমন্বয়কে যোগ বলা হয়। বিভিন্ন গ্রন্থে যোগের সংজ্ঞা ও ব্যাখ্যা ভিন্ন হতে পারে।",
+      },
+      en: {
+        name: "Yoga",
+        definition:
+          "Yoga describes a particular combination of planets, signs, or houses in a chart. Definitions and interpretations vary across texts.",
+      },
+      hi: {
+        name: "योग",
+        definition:
+          "कुंडली में ग्रहों, राशियों या भावों के विशेष मेल को योग कहा जाता है। अलग-अलग ग्रंथों में इसकी परिभाषा और व्याख्या भिन्न हो सकती है।",
+      },
+    },
+    {
+      slug: "term-drishti",
+      category: "Chart",
+      bn: {
+        name: "দৃষ্টি",
+        definition:
+          "জ্যোতিষে দৃষ্টি বলতে গ্রহের নির্দিষ্ট ঘর বা রাশির ওপর প্রভাবের প্রচলিত ধারণাকে বোঝায়। নিয়ম পদ্ধতিভেদে আলাদা হয়।",
+      },
+      en: {
+        name: "Drishti",
+        definition:
+          "Drishti is the traditional idea of a planet influencing particular houses or signs. The rules differ between systems.",
+      },
+      hi: {
+        name: "दृष्टि",
+        definition:
+          "दृष्टि किसी ग्रह के विशेष भावों या राशियों पर प्रभाव की पारंपरिक अवधारणा है। इसके नियम पद्धति के अनुसार बदलते हैं।",
+      },
+    },
+    {
+      slug: "term-tithi",
+      category: "Panchang",
+      bn: {
+        name: "তিথি",
+        definition:
+          "সূর্য ও চাঁদের কৌণিক দূরত্বের ওপর ভিত্তি করে চন্দ্রমাসের প্রতিটি দিনকে তিথি হিসেবে গণনা করা হয়।",
+      },
+      en: {
+        name: "Tithi",
+        definition:
+          "A tithi is a lunar day defined by the changing angular distance between the Sun and the Moon.",
+      },
+      hi: {
+        name: "तिथि",
+        definition:
+          "सूर्य और चंद्रमा के बदलते कोणीय अंतर के आधार पर चंद्र मास के प्रत्येक दिन को तिथि कहा जाता है।",
+      },
+    },
+    {
+      slug: "term-nakshatra",
+      category: "Panchang",
+      bn: {
+        name: "নক্ষত্র",
+        definition:
+          "চন্দ্রপথকে ভাগ করা ২৭টি অংশের প্রতিটিকে নক্ষত্র বলা হয়; পঞ্জিকা ও জ্যোতিষে এটি ব্যবহৃত হয়।",
+      },
+      en: {
+        name: "Nakshatra",
+        definition:
+          "A nakshatra is one of 27 divisions along the Moon's path, used in panjika and astrology traditions.",
+      },
+      hi: {
+        name: "नक्षत्र",
+        definition:
+          "चंद्रमा के पथ के 27 भागों में से प्रत्येक को नक्षत्र कहते हैं; इसका उपयोग पंचांग और ज्योतिष परंपराओं में होता है।",
+      },
+    },
+  ] as const;
+  await db.term.deleteMany({
+    where: {
+      slug: {
+        in: Array.from({ length: 50 }, (_, index) => `term-${index + 1}`),
+      },
+    },
+  });
+  for (const seed of termSeeds) {
     const term = await db.term.upsert({
-      where: { slug: `term-${i + 1}` },
-      update: { category: i % 2 === 0 ? "Chart" : "Panchang" },
-      create: {
-        slug: `term-${i + 1}`,
-        category: i % 2 === 0 ? "Chart" : "Panchang",
-      },
+      where: { slug: seed.slug },
+      update: { category: seed.category },
+      create: { slug: seed.slug, category: seed.category },
     });
-    await Promise.all([
-      db.termTranslation.upsert({
-        where: { termId_locale: { termId: term.id, locale: Locale.bn } },
-        update: {
-          name: termNames[i % termNames.length],
-          definition: `জ্যোতিষ শাস্ত্রে ব্যবহৃত গুরুত্বপূর্ণ ধারণা: ${termNames[i % termNames.length]}। এটি জন্মপত্রিকা ও সময়ভিত্তিক ফল বিশ্লেষণে সহায়তা করে।`,
-        },
-        create: {
-          termId: term.id,
-          locale: Locale.bn,
-          name: termNames[i % termNames.length],
-          definition: `জ্যোতিষ শাস্ত্রে ব্যবহৃত গুরুত্বপূর্ণ ধারণা: ${termNames[i % termNames.length]}। এটি জন্মপত্রিকা ও সময়ভিত্তিক ফল বিশ্লেষণে সহায়তা করে।`,
-        },
-      }),
-      db.termTranslation.upsert({
-        where: { termId_locale: { termId: term.id, locale: Locale.en } },
-        update: {
-          name: enName,
-          definition: `A useful astrology concept used in chart and time-based interpretation. Its meaning should be considered with the complete chart context.`,
-        },
-        create: {
-          termId: term.id,
-          locale: Locale.en,
-          name: enName,
-          definition: `A useful astrology concept used in chart and time-based interpretation. Its meaning should be considered with the complete chart context.`,
-        },
-      }),
-      db.termTranslation.upsert({
-        where: { termId_locale: { termId: term.id, locale: Locale.hi } },
-        update: {
-          name: hiName,
-          definition: `यह ज्योतिष में उपयोग होने वाली एक महत्वपूर्ण अवधारणा है। इसका अर्थ जन्मपत्रिका और समय के संदर्भ में समझा जाता है।`,
-        },
-        create: {
-          termId: term.id,
-          locale: Locale.hi,
-          name: hiName,
-          definition: `यह ज्योतिष में उपयोग होने वाली एक महत्वपूर्ण अवधारणा है। इसका अर्थ जन्मपत्रिका और समय के संदर्भ में समझा जाता है।`,
-        },
-      }),
-    ]);
+    for (const locale of [Locale.bn, Locale.en, Locale.hi]) {
+      await db.termTranslation.upsert({
+        where: { termId_locale: { termId: term.id, locale } },
+        update: seed[locale],
+        create: { termId: term.id, locale, ...seed[locale] },
+      });
+    }
   }
 
-  for (let i = 0; i < 15; i++) {
+  const faqSeeds = [
+    {
+      bn: {
+        question: "রাশিফল কীভাবে তৈরি হয়?",
+        answer:
+          "রাশিফল রাশি ও নির্দিষ্ট সময়ের জন্য তৈরি সাধারণ জ্যোতিষভিত্তিক লেখা। একে নিশ্চিত ব্যক্তিগত ভবিষ্যদ্বাণী হিসেবে নেবেন না।",
+      },
+      en: {
+        question: "How are horoscopes created?",
+        answer:
+          "Horoscopes are general astrology-based readings for a sign and time period. They should not be treated as certain personal predictions.",
+      },
+      hi: {
+        question: "राशिफल कैसे तैयार होते हैं?",
+        answer:
+          "राशिफल किसी राशि और समय-अवधि के लिए सामान्य ज्योतिष-आधारित पाठ होते हैं। इन्हें निश्चित व्यक्तिगत भविष्यवाणी न मानें।",
+      },
+    },
+    {
+      bn: {
+        question: "রাশিফল কি নিশ্চিত ভবিষ্যৎ বলে?",
+        answer:
+          "না। রাশিফল আত্মচর্চা ও বিনোদনের জন্য সাধারণ দিকনির্দেশনা; ব্যক্তিগত ভবিষ্যৎ নিশ্চিতভাবে জানায় না।",
+      },
+      en: {
+        question: "Can a horoscope predict the future with certainty?",
+        answer:
+          "No. Horoscopes offer general guidance for reflection and entertainment; they cannot establish anyone's future with certainty.",
+      },
+      hi: {
+        question: "क्या राशिफल भविष्य की निश्चित जानकारी देता है?",
+        answer:
+          "नहीं। राशिफल आत्मचिंतन और मनोरंजन के लिए सामान्य मार्गदर्शन है; यह किसी का भविष्य निश्चित रूप से नहीं बताता।",
+      },
+    },
+    {
+      bn: {
+        question: "জন্মছক তৈরি করতে কী তথ্য লাগে?",
+        answer:
+          "গণনার জন্য জন্মতারিখ, স্থানীয় জন্মসময়, অক্ষাংশ, দ্রাঘিমাংশ এবং সময় অঞ্চল প্রয়োজন। সঠিক স্থানাঙ্ক ও সময় অঞ্চল ফলকে প্রভাবিত করে।",
+      },
+      en: {
+        question: "What information is needed to calculate a birth chart?",
+        answer:
+          "The calculator needs a birth date, local birth time, latitude, longitude, and timezone. Accurate coordinates and timezone affect the result.",
+      },
+      hi: {
+        question: "जन्मपत्रिका बनाने के लिए कौन-सी जानकारी चाहिए?",
+        answer:
+          "गणना के लिए जन्मतिथि, स्थानीय जन्म समय, अक्षांश, देशांतर और समय क्षेत्र चाहिए। सही निर्देशांक और समय क्षेत्र परिणाम को प्रभावित करते हैं।",
+      },
+    },
+    {
+      bn: {
+        question: "কুণ্ডলী গণনায় দেওয়া জন্মতথ্য কি সংরক্ষণ করা হয়?",
+        answer:
+          "প্রকাশ্য কুণ্ডলী গণনা এন্ডপয়েন্ট হিসাবের জন্য তথ্য ব্যবহার করে, কিন্তু এই গণনা নিজে তা সংরক্ষণ করে না।",
+      },
+      en: {
+        question: "Does the kundli calculator save my birth details?",
+        answer:
+          "The public kundli calculator uses your details to calculate a chart but does not store them as part of that calculation.",
+      },
+      hi: {
+        question: "क्या कुण्डली कैलकुलेटर जन्म विवरण सहेजता है?",
+        answer:
+          "सार्वजनिक कुण्डली कैलकुलेटर आपके विवरण का उपयोग गणना के लिए करता है, लेकिन इस गणना के हिस्से के रूप में उन्हें सहेजता नहीं है।",
+      },
+    },
+    {
+      bn: {
+        question: "রাশিকথা কোন কোন ভাষায় পাওয়া যায়?",
+        answer:
+          "রাশিকথার ইন্টারফেস ও সমর্থিত কনটেন্ট বাংলা, ইংরেজি ও হিন্দিতে পাওয়া যায়।",
+      },
+      en: {
+        question: "Which languages does Rashikotha support?",
+        answer:
+          "Rashikotha's interface and supported content are available in Bangla, English, and Hindi.",
+      },
+      hi: {
+        question: "राशिकथा किन भाषाओं में उपलब्ध है?",
+        answer:
+          "राशिकथा का इंटरफ़ेस और समर्थित सामग्री बांग्ला, अंग्रेज़ी और हिंदी में उपलब्ध हैं।",
+      },
+    },
+    {
+      bn: {
+        question: "চ্যাটে লেখা কথোপকথন কি রাশিকথা সংরক্ষণ করে?",
+        answer:
+          "রাশিকথা নিজস্ব ডেটাবেসে চ্যাটের কথোপকথন সংরক্ষণ করে না। উত্তর তৈরির জন্য বার্তা AI সেবা প্রদানকারীর কাছে পাঠানো হয়।",
+      },
+      en: {
+        question: "Does Rashikotha store chat conversations?",
+        answer:
+          "Rashikotha does not store chat conversations in its own database. Messages are sent to an AI service provider to generate responses.",
+      },
+      hi: {
+        question: "क्या राशिकथा चैट बातचीत सहेजती है?",
+        answer:
+          "राशिकथा अपनी डेटाबेस में चैट बातचीत सहेजती नहीं है। उत्तर बनाने के लिए संदेश AI सेवा प्रदाता को भेजे जाते हैं।",
+      },
+    },
+    {
+      bn: {
+        question: "রাশিকথা ব্যবহার করতে কি অ্যাকাউন্ট দরকার?",
+        answer:
+          "প্রকাশ্য রাশিফল, পঞ্জিকা ও অন্যান্য বেশিরভাগ পাতা অ্যাকাউন্ট ছাড়াই দেখা যায়। অ্যাকাউন্ট প্রয়োজন এমন ফিচার ব্যবহারের সময় সাইন ইন করতে হবে।",
+      },
+      en: {
+        question: "Do I need an account to use Rashikotha?",
+        answer:
+          "Most public horoscope, panjika, and other pages are available without an account. Sign in when using features that require one.",
+      },
+      hi: {
+        question: "क्या राशिकथा उपयोग करने के लिए खाता चाहिए?",
+        answer:
+          "अधिकांश सार्वजनिक राशिफल, पंचांग और अन्य पृष्ठ बिना खाते देखे जा सकते हैं। जिन सुविधाओं के लिए खाता चाहिए, उनके लिए साइन इन करें।",
+      },
+    },
+    {
+      bn: {
+        question: "অ্যাকাউন্ট কীভাবে মুছব?",
+        answer:
+          "সাইন ইন করে অ্যাকাউন্ট পাতার মুছে ফেলার সুবিধা ব্যবহার করুন। নিশ্চিত করার পর অ্যাকাউন্ট ও এর সঙ্গে যুক্ত তথ্য মুছে দেওয়া হয়।",
+      },
+      en: {
+        question: "How can I delete my account?",
+        answer:
+          "Sign in and use the deletion option on the account page. After confirmation, your account and its associated information are removed.",
+      },
+      hi: {
+        question: "मैं अपना खाता कैसे हटाऊं?",
+        answer:
+          "साइन इन करके खाता पृष्ठ पर हटाने का विकल्प चुनें। पुष्टि के बाद आपका खाता और उससे जुड़ी जानकारी हटा दी जाती है।",
+      },
+    },
+    {
+      bn: {
+        question: "জ্যোতিষের তথ্য কি চিকিৎসা বা আর্থিক পরামর্শ?",
+        answer:
+          "না। জ্যোতিষের তথ্য চিকিৎসা, আইনি বা আর্থিক পরামর্শের বিকল্প নয়। প্রয়োজন হলে সংশ্লিষ্ট যোগ্য পেশাদারের সঙ্গে কথা বলুন।",
+      },
+      en: {
+        question: "Is astrology content medical or financial advice?",
+        answer:
+          "No. Astrology content is not a substitute for medical, legal, or financial advice. Consult a qualified professional when needed.",
+      },
+      hi: {
+        question: "क्या ज्योतिष सामग्री चिकित्सा या वित्तीय सलाह है?",
+        answer:
+          "नहीं। ज्योतिष सामग्री चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है। आवश्यकता होने पर योग्य पेशेवर से सलाह लें।",
+      },
+    },
+    {
+      bn: {
+        question: "পরিষেবায় সমস্যা হলে কী করব?",
+        answer:
+          "কিছুক্ষণ পর আবার চেষ্টা করুন। সমস্যা চলতে থাকলে সাইট পরিচালনাকারীর সঙ্গে যোগাযোগ করুন।",
+      },
+      en: {
+        question: "What should I do if something is unavailable?",
+        answer:
+          "Please try again later. If the problem continues, contact the site operator.",
+      },
+      hi: {
+        question: "यदि कोई सेवा उपलब्ध न हो तो क्या करें?",
+        answer:
+          "कुछ समय बाद फिर प्रयास करें। समस्या बनी रहे तो साइट संचालक से संपर्क करें।",
+      },
+    },
+  ] as const;
+  await db.faq.deleteMany({
+    where: {
+      slug: { in: ["faq-11", "faq-12", "faq-13", "faq-14", "faq-15"] },
+    },
+  });
+  for (const [index, seed] of faqSeeds.entries()) {
     const faq = await db.faq.upsert({
-      where: { slug: `faq-${i + 1}` },
-      update: { sortOrder: i + 1 },
-      create: { slug: `faq-${i + 1}`, sortOrder: i + 1 },
+      where: { slug: `faq-${index + 1}` },
+      update: { sortOrder: index + 1 },
+      create: { slug: `faq-${index + 1}`, sortOrder: index + 1 },
     });
-    await Promise.all([
-      db.faqTranslation.upsert({
-        where: { faqId_locale: { faqId: faq.id, locale: Locale.bn } },
-        update: {
-          question: `রাশিফল কতটা নির্ভরযোগ্য প্রমাণভিত্তিক? (${i + 1})`,
-          answer:
-            "রাশিফল আত্মচর্চা ও সম্ভাব্য প্রবণতা বুঝতে সহায়তা করতে পারে, কিন্তু এটি চিকিৎসা, আইনি বা আর্থিক সিদ্ধান্তের নির্ভরযোগ্য বিকল্প নয়।",
-        },
-        create: {
-          faqId: faq.id,
-          locale: Locale.bn,
-          question: `রাশিফল কতটা নির্ভরযোগ্য প্রমাণভিত্তিক? (${i + 1})`,
-          answer:
-            "রাশিফল আত্মচর্চা ও সম্ভাব্য প্রবণতা বুঝতে সহায়তা করতে পারে, কিন্তু এটি চিকিৎসা, আইনি বা আর্থিক সিদ্ধান্তের নির্ভরযোগ্য বিকল্প নয়।",
-        },
-      }),
-      db.faqTranslation.upsert({
-        where: { faqId_locale: { faqId: faq.id, locale: Locale.en } },
-        update: {
-          question: `How should I interpret horoscope guidance? (${i + 1})`,
-          answer:
-            "Horoscopes can support reflection and awareness, but they are not substitutes for medical, legal, or financial advice.",
-        },
-        create: {
-          faqId: faq.id,
-          locale: Locale.en,
-          question: `How should I interpret horoscope guidance? (${i + 1})`,
-          answer:
-            "Horoscopes can support reflection and awareness, but they are not substitutes for medical, legal, or financial advice.",
-        },
-      }),
-      db.faqTranslation.upsert({
-        where: { faqId_locale: { faqId: faq.id, locale: Locale.hi } },
-        update: {
-          question: `राशिफल मार्गदर्शन को कैसे समझें? (${i + 1})`,
-          answer:
-            "राशिफल आत्मचिंतन और जागरूकता में सहायक हो सकता है, लेकिन यह चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।",
-        },
-        create: {
-          faqId: faq.id,
-          locale: Locale.hi,
-          question: `राशिफल मार्गदर्शन को कैसे समझें? (${i + 1})`,
-          answer:
-            "राशिफल आत्मचिंतन और जागरूकता में सहायक हो सकता है, लेकिन यह चिकित्सा, कानूनी या वित्तीय सलाह का विकल्प नहीं है।",
-        },
-      }),
-    ]);
+    for (const locale of [Locale.bn, Locale.en, Locale.hi]) {
+      await db.faqTranslation.upsert({
+        where: { faqId_locale: { faqId: faq.id, locale } },
+        update: seed[locale],
+        create: { faqId: faq.id, locale, ...seed[locale] },
+      });
+    }
   }
 
   const savedSigns = await db.sign.findMany({ orderBy: { slug: "asc" } });

@@ -28,8 +28,8 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
         </Link>
 
         <nav
-          className="hidden items-center gap-1 md:flex"
-          aria-label="Primary navigation"
+          className="hidden items-center gap-1 lg:flex"
+          aria-label={t("primaryNavigation")}
         >
           <Link
             href="/"
@@ -44,6 +44,20 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
             className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
           >
             {t("zodiac")}
+          </Link>
+          <Link
+            href="/dreams"
+            locale={locale}
+            className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+          >
+            {t("dreams")}
+          </Link>
+          <Link
+            href="/glossary"
+            locale={locale}
+            className="rounded-lg px-3 py-3 text-small font-medium hover:bg-muted"
+          >
+            {t("glossary")}
           </Link>
           <Link
             href="/compatibility"
@@ -80,7 +94,7 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
           <ThemeToggle label={c("changeTheme")} />
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-xl md:hidden"
+            className="grid size-11 place-items-center rounded-xl lg:hidden"
             aria-label={menuOpen ? c("closeMenu") : c("openMenu")}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-navigation"
@@ -93,12 +107,14 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
       <nav
         id="mobile-primary-navigation"
         hidden={!menuOpen}
-        className="absolute inset-x-0 top-full border-b border-border bg-background/95 p-3 shadow-card backdrop-blur md:hidden"
-        aria-label="Primary navigation"
+        className="absolute inset-x-0 top-full border-b border-border bg-background/95 p-3 shadow-card backdrop-blur lg:hidden"
+        aria-label={t("primaryNavigation")}
       >
         {[
           { href: "/", label: t("home") },
           { href: "/zodiac", label: t("zodiac") },
+          { href: "/dreams", label: t("dreams") },
+          { href: "/glossary", label: t("glossary") },
           { href: "/compatibility", label: t("compatibility") },
           { href: "/kundli", label: t("kundli") },
           { href: "/chat", label: t("chat") },

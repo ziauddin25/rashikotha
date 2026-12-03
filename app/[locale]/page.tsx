@@ -29,6 +29,8 @@ export default async function HomePage({
     { key: "panjika", href: "/panjika", icon: "ॐ" },
     { key: "moon", href: "/moon", icon: "☾" },
     { key: "kundli", href: "/kundli", icon: "◇" },
+    { key: "dreams", href: "/dreams", icon: "◉" },
+    { key: "glossary", href: "/glossary", icon: "✦" },
   ];
 
   return (
@@ -114,7 +116,12 @@ export default async function HomePage({
                   <span className="text-small font-semibold">
                     {t(
                       tool.key as
-                        "compatibility" | "panjika" | "moon" | "kundli",
+                        | "compatibility"
+                        | "panjika"
+                        | "moon"
+                        | "kundli"
+                        | "dreams"
+                        | "glossary",
                     )}
                   </span>
                 </Link>

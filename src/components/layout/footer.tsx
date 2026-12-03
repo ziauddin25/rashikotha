@@ -23,8 +23,15 @@ export function Footer({ locale }: { locale: "bn" | "en" | "hi" }) {
         </div>
         <nav
           className="grid grid-cols-2 gap-x-8 gap-y-3 text-small md:grid-cols-1"
-          aria-label="Footer navigation"
+          aria-label={t("navigation")}
         >
+          <Link
+            href="/faq"
+            locale={locale}
+            className="text-slate-300 transition-colors hover:text-amber-300"
+          >
+            {t("faq")}
+          </Link>
           <Link
             href="/privacy"
             locale={locale}

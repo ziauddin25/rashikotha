@@ -9,6 +9,9 @@ const endpointKeys = [
   "account",
   "personalHoroscope",
   "chat",
+  "dreams",
+  "glossary",
+  "faq",
 ] as const;
 
 export default async function DevelopersPage({

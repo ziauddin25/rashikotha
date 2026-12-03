@@ -4,6 +4,7 @@
     "description": "Daily horoscopes, panjika, and practical astrological guidance"
   },
   "nav": {
+    "primaryNavigation": "Primary navigation",
     "home": "Home",
     "daily": "Today's horoscope",
     "zodiac": "Zodiac",
@@ -12,7 +13,8 @@
     "account": "My account",
     "compatibility": "Compatibility",
     "dreams": "Dreams",
-    "glossary": "Glossary"
+    "glossary": "Glossary",
+    "faq": "FAQ"
   },
   "home": {
     "eyebrow": "Your day, in the light of the sky",
@@ -24,6 +26,8 @@
     "panjika": "Panjika",
     "moon": "Moon position",
     "kundli": "Create kundli",
+    "dreams": "Dream meanings",
+    "glossary": "Astrology glossary",
     "luckyTitle": "Your luck today",
     "luckyNumber": "Lucky number",
     "luckyColor": "Lucky color",
@@ -206,6 +210,12 @@
     "personalHoroscopeDescription": "Get a personal horoscope for a saved chartId while signed in.",
     "chatPath": "POST /jyotishi/chat",
     "chatDescription": "Stream an astrology chat response for a signed-in account.",
+    "dreamsPath": "GET /dreams, /dreams/{slug}",
+    "dreamsDescription": "Search dream entries with q or retrieve one by slug.",
+    "glossaryPath": "GET /glossary",
+    "glossaryDescription": "List astrology terms in the selected language.",
+    "faqPath": "GET /faq",
+    "faqDescription": "List frequently asked questions in the selected language.",
     "exampleTitle": "Quick example",
     "responseDescription": "JSON endpoints return either { success, data, meta } or { success, error }.",
     "safetyTitle": "Important",
@@ -213,10 +223,70 @@
   },
   "footer": {
     "about": "Rashikotha",
+    "navigation": "Footer navigation",
     "privacy": "Privacy",
     "terms": "Terms",
     "developers": "Developers",
+    "faq": "FAQ",
     "disclaimer": "This horoscope is for guidance and entertainment. Consult qualified professionals for important decisions."
+  },
+  "dreams": {
+    "eyebrow": "Dream dictionary",
+    "title": "Explore dream symbols",
+    "description": "Search for something you dreamed about and read a common interpretation. Dream meanings can vary from person to person.",
+    "search": "Enter a dream symbol",
+    "submit": "Search",
+    "loading": "Loading dream entries…",
+    "error": "Dream entries are unavailable. Please try again later.",
+    "empty": "No dream entries found. Try a different search.",
+    "readMore": "Read interpretation",
+    "back": "Back to dreams",
+    "detailTitle": "Dream interpretation",
+    "disclaimer": "These are general cultural and reflective interpretations, not certain predictions."
+  },
+  "glossary": {
+    "eyebrow": "Astrology basics",
+    "title": "Astrology glossary",
+    "description": "Explore plain-language explanations of common astrology and panjika terms.",
+    "loading": "Loading glossary…",
+    "error": "The glossary is unavailable. Please try again later.",
+    "empty": "No glossary terms have been added yet."
+  },
+  "faq": {
+    "eyebrow": "Help",
+    "title": "Frequently asked questions",
+    "description": "Answers to common questions about Rashikotha, its information, and calculations.",
+    "loading": "Loading answers…",
+    "error": "The FAQ could not be loaded. Please try again later.",
+    "empty": "No questions have been added yet."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "introduction": "This page summarizes the information Rashikotha uses and how it is handled.",
+    "accountTitle": "Accounts and security",
+    "accountBody": "When you create an account, we store your email, optional name, language preference, and a hash of your password—not the password itself. An API key is shown once when created; the service stores its hash. An HttpOnly session cookie is used to keep you signed in.",
+    "serviceTitle": "Using the service",
+    "serviceBody": "Birth date, time, coordinates, and timezone submitted to the kundli calculator are used to calculate results; that calculator endpoint does not store them. Messages sent to Jyotishi chat are passed to an AI service provider to generate a response, but Rashikotha does not store chat conversations in its own database.",
+    "notificationsTitle": "Optional notifications",
+    "notificationsBody": "If you enable notifications, the email address or push subscription endpoint and credentials needed to manage them may be stored with your account. You do not need to provide this information if you do not enable notifications.",
+    "retentionTitle": "Retention and deletion",
+    "retentionBody": "Account information and related records are retained as needed to operate the service. You can use the account deletion feature to request deletion; when that request is completed, associated account records are removed.",
+    "choicesTitle": "Your choices",
+    "choicesBody": "You can use most public pages without creating an account. Notifications are optional, and account holders can request account deletion. Contact the site operator with privacy questions."
+  },
+  "terms": {
+    "title": "Terms of use",
+    "introduction": "These terms apply when you use Rashikotha. Do not use the service if you do not agree to them.",
+    "serviceTitle": "About the service",
+    "serviceBody": "Rashikotha provides astrology, horoscope, dream, and panjika information for reflection and entertainment. It is not a substitute for medical, legal, financial, or other professional advice and does not promise certain outcomes.",
+    "responsibilityTitle": "Use at your discretion",
+    "responsibilityBody": "We work to keep information and calculations accurate, but errors, omissions, or delays may occur. Consult an appropriate professional before making important decisions; you are responsible for your decisions and use of the service.",
+    "accountsTitle": "Accounts and API keys",
+    "accountsBody": "Keep your account information accurate and secure. Protect your API keys; requests made with your key may count toward your usage. Do not use the service in ways that compromise its security or disrupt other users.",
+    "availabilityTitle": "Availability",
+    "availabilityBody": "Parts of the service may change, be suspended, or be discontinued. Continuous availability is not guaranteed.",
+    "changesTitle": "Changes to these terms",
+    "changesBody": "These terms may be updated as the service changes. Continued use after an update means the revised terms apply."
   },
   "error": {
     "title": "Something went wrong",
