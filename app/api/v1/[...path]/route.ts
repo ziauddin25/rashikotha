@@ -4,11 +4,13 @@ import {
   deleteAccount,
   getProfile,
   listApiKeys,
+  listNotificationSubscriptions,
   loginAccount,
   logoutAccount,
   registerAccount,
   revokeApiKey,
   subscribeNotifications,
+  unsubscribeNotification,
   updateProfile,
 } from "@/src/lib/api/account";
 import { getApiLocale, handleApiError } from "@/src/lib/api/http";
@@ -68,10 +70,22 @@ async function dispatch(request: NextRequest, path: string[]) {
   if (
     path.length === 2 &&
     path[0] === "account" &&
-    path[1] === "subscriptions" &&
-    request.method === "POST"
+    path[1] === "subscriptions"
   ) {
-    return subscribeNotifications(request, locale);
+    if (request.method === "GET") {
+      return listNotificationSubscriptions(request, locale);
+    }
+    if (request.method === "POST") {
+      return subscribeNotifications(request, locale);
+    }
+  }
+  if (
+    path.length === 3 &&
+    path[0] === "account" &&
+    path[1] === "subscriptions" &&
+    request.method === "DELETE"
+  ) {
+    return unsubscribeNotification(request, path[2], locale);
   }
   if (
     path.length === 2 &&

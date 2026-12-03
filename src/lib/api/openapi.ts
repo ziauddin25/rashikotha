@@ -298,11 +298,38 @@ export const openApiDocument = {
       },
     },
     "/account/subscriptions": {
+      get: {
+        ...apiOperation("List active email notification subscriptions"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+      },
       post: {
         ...apiOperation("Create or update a notification subscription"),
         tags: ["Account"],
         security: [{ SessionCookie: [] }],
         requestBody: jsonRequest,
+        responses: {
+          "200": successResponse,
+          "201": successResponse,
+          "400": errorResponse,
+          "401": errorResponse,
+        },
+      },
+    },
+    "/account/subscriptions/{id}": {
+      delete: {
+        ...apiOperation("Unsubscribe from email notifications"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+        parameters: [
+          ...apiOperation("").parameters,
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string" },
+          },
+        ],
       },
     },
   },

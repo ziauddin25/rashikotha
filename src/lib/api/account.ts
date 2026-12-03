@@ -287,7 +287,7 @@ export async function subscribeNotifications(
                 active: true,
               }
             : { email: input.email, active: true },
-        select: { id: true, type: true, active: true },
+        select: { id: true, type: true, active: true, email: true },
       })
     : await db.subscription.create({
         data: {
@@ -298,10 +298,66 @@ export async function subscribeNotifications(
             ? { p256dh: input.p256dh, auth: input.auth }
             : { email: input.email }),
         },
-        select: { id: true, type: true, active: true },
+        select: { id: true, type: true, active: true, email: true },
       });
 
   return successResponse({ subscription }, locale, {
     status: existing ? 200 : 201,
+    headers: { "Cache-Control": "no-store" },
   });
+}
+
+export async function listNotificationSubscriptions(
+  request: NextRequest,
+  locale: AppLocale,
+) {
+  const user = await getAuthenticatedUser(request);
+  const subscriptions = await db.subscription.findMany({
+    where: {
+      userId: user.id,
+      type: SubscriptionType.email,
+      email: { not: null },
+      active: true,
+    },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, type: true, email: true, createdAt: true },
+  });
+  return successResponse(
+    {
+      subscriptions: subscriptions.map(({ id, type, email, createdAt }) => ({
+        id,
+        type,
+        email,
+        createdAt: createdAt.toISOString(),
+      })),
+    },
+    locale,
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+export async function unsubscribeNotification(
+  request: NextRequest,
+  id: string,
+  locale: AppLocale,
+) {
+  const user = await getAuthenticatedUser(request);
+  const parsedId = z.string().min(1).max(64).safeParse(id);
+  if (!parsedId.success) {
+    throw new ApiError("Invalid subscription ID.", "VALIDATION_ERROR", 400);
+  }
+
+  const result = await db.subscription.updateMany({
+    where: {
+      id: parsedId.data,
+      userId: user.id,
+      type: SubscriptionType.email,
+      active: true,
+    },
+    data: { active: false },
+  });
+  if (result.count === 0) {
+    throw new ApiError("Subscription not found.", "NOT_FOUND", 404);
+  }
+  return successResponse({ unsubscribed: true }, locale);
 }
