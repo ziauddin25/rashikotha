@@ -216,6 +216,53 @@ export async function createApiKey(request: NextRequest, locale: AppLocale) {
   );
 }
 
+export async function listApiKeys(request: NextRequest, locale: AppLocale) {
+  const user = await getAuthenticatedUser(request);
+  const apiKeys = await db.apiKey.findMany({
+    where: { ownerId: user.id, active: true },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      dailyLimit: true,
+      usage: true,
+      resetAt: true,
+      createdAt: true,
+    },
+  });
+  const now = new Date();
+  return successResponse(
+    {
+      apiKeys: apiKeys.map(({ resetAt, ...apiKey }) => ({
+        ...apiKey,
+        usage: resetAt <= now ? 0 : apiKey.usage,
+        createdAt: apiKey.createdAt.toISOString(),
+      })),
+    },
+    locale,
+  );
+}
+
+export async function revokeApiKey(
+  request: NextRequest,
+  id: string,
+  locale: AppLocale,
+) {
+  const user = await getAuthenticatedUser(request);
+  const parsedId = z.string().min(1).max(64).safeParse(id);
+  if (!parsedId.success) {
+    throw new ApiError("Invalid API key ID.", "VALIDATION_ERROR", 400);
+  }
+
+  const revoked = await db.apiKey.updateMany({
+    where: { id: parsedId.data, ownerId: user.id, active: true },
+    data: { active: false },
+  });
+  if (revoked.count === 0) {
+    throw new ApiError("API key not found.", "NOT_FOUND", 404);
+  }
+  return successResponse({ revoked: true }, locale);
+}
+
 export async function subscribeNotifications(
   request: NextRequest,
   locale: AppLocale,

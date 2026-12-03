@@ -3,9 +3,11 @@ import {
   createApiKey,
   deleteAccount,
   getProfile,
+  listApiKeys,
   loginAccount,
   logoutAccount,
   registerAccount,
+  revokeApiKey,
   subscribeNotifications,
   updateProfile,
 } from "@/src/lib/api/account";
@@ -51,13 +53,17 @@ async function dispatch(request: NextRequest, path: string[]) {
     if (request.method === "PATCH") return updateProfile(request, locale);
     if (request.method === "DELETE") return deleteAccount(request, locale);
   }
+  if (path.length === 2 && path[0] === "account" && path[1] === "api-keys") {
+    if (request.method === "GET") return listApiKeys(request, locale);
+    if (request.method === "POST") return createApiKey(request, locale);
+  }
   if (
-    path.length === 2 &&
+    path.length === 3 &&
     path[0] === "account" &&
     path[1] === "api-keys" &&
-    request.method === "POST"
+    request.method === "DELETE"
   ) {
-    return createApiKey(request, locale);
+    return revokeApiKey(request, path[2], locale);
   }
   if (
     path.length === 2 &&

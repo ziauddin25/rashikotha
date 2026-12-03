@@ -279,8 +279,20 @@ export const openApiDocument = {
       },
     },
     "/account/api-keys": {
+      get: {
+        ...apiOperation("List active API keys for the current account"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+      },
       post: {
         ...apiOperation("Create an API key"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+      },
+    },
+    "/account/api-keys/{id}": {
+      delete: {
+        ...apiOperation("Revoke an API key owned by the current account"),
         tags: ["Account"],
         security: [{ SessionCookie: [] }],
       },
