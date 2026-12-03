@@ -1,14 +1,14 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { ApiError, GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
 const aiConfigSchema = z.object({
-  ANTHROPIC_API_KEY: z.string().min(1),
-  AI_MODEL_WRITER: z.string().min(1).default("claude-sonnet-4-5-20250929"),
+  GEMINI_API_KEY: z.string().min(1),
+  AI_MODEL_WRITER: z.string().min(1).default("gemini-2.5-flash-lite"),
 });
 
 function aiConfig() {
   return aiConfigSchema.parse({
-    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     AI_MODEL_WRITER: process.env.AI_MODEL_WRITER?.trim() || undefined,
   });
 }
@@ -40,45 +40,93 @@ export interface StructuredAiClient {
   ): Promise<StructuredMessageResult>;
 }
 
+export class StructuredAiError extends Error {
+  readonly retryable: boolean;
+  readonly status?: number;
+
+  constructor(message: string, options: { retryable: boolean; status?: number }) {
+    super(message);
+    this.name = "StructuredAiError";
+    this.retryable = options.retryable;
+    this.status = options.status;
+  }
+}
+
+function normalizeApiError(error: unknown): StructuredAiError {
+  if (error instanceof ApiError) {
+    const status = error.status;
+    const retryable = status === 408 || status === 429 || status >= 500;
+    const message =
+      status === 429
+        ? "Gemini rate limit exceeded (HTTP 429)"
+        : status === 408
+          ? "Gemini request timed out (HTTP 408)"
+          : status >= 500
+            ? `Gemini service error (HTTP ${status})`
+            : status === 401 || status === 403
+              ? `Gemini authentication or permission failed (HTTP ${status})`
+              : status === 404
+                ? "Gemini model or endpoint was not found (HTTP 404)"
+                : `Gemini API request failed (HTTP ${status})`;
+
+    return new StructuredAiError(message, { retryable, status });
+  }
+
+  // Fetch/network failures have no HTTP status and may clear on a retry.
+  return new StructuredAiError("Gemini network request failed", {
+    retryable: true,
+  });
+}
+
 export function getWriterModel(): string {
   return aiConfig().AI_MODEL_WRITER;
 }
 
-export function createAnthropicClient(): StructuredAiClient {
+export function createGoogleGenAIClient(): StructuredAiClient {
   const config = aiConfig();
-  const anthropic = new Anthropic({ apiKey: config.ANTHROPIC_API_KEY });
+  const googleGenAI = new GoogleGenAI({ apiKey: config.GEMINI_API_KEY });
 
   return {
     async createStructuredMessage(request) {
-      const response = await anthropic.messages.create({
-        model: request.model,
-        max_tokens: request.maxTokens,
-        system: request.system,
-        messages: [{ role: "user", content: request.prompt }],
-        tools: [
-          {
-            name: request.toolName,
-            description: request.toolDescription,
-            input_schema: request.schema,
+      try {
+        const response = await googleGenAI.models.generateContent({
+          model: request.model,
+          contents: request.prompt,
+          config: {
+            systemInstruction: request.system,
+            maxOutputTokens: request.maxTokens,
+            responseMimeType: "application/json",
+            responseJsonSchema: request.schema,
           },
-        ],
-        tool_choice: { type: "tool", name: request.toolName },
-      });
+        });
 
-      const toolUse = response.content.find(
-        (block) => block.type === "tool_use",
-      );
-      if (!toolUse || toolUse.type !== "tool_use") {
-        throw new Error(
-          "Anthropic did not return the required structured output",
-        );
+        const text = response.text;
+        if (!text) {
+          throw new StructuredAiError(
+            "Gemini returned an empty structured response",
+            { retryable: true },
+          );
+        }
+
+        let value: unknown;
+        try {
+          value = JSON.parse(text);
+        } catch {
+          throw new StructuredAiError(
+            "Gemini returned invalid JSON for the structured response",
+            { retryable: true },
+          );
+        }
+
+        return {
+          value,
+          inputTokens: response.usageMetadata?.promptTokenCount ?? 0,
+          outputTokens: response.usageMetadata?.candidatesTokenCount ?? 0,
+        };
+      } catch (error) {
+        if (error instanceof StructuredAiError) throw error;
+        throw normalizeApiError(error);
       }
-
-      return {
-        value: toolUse.input,
-        inputTokens: response.usage.input_tokens,
-        outputTokens: response.usage.output_tokens,
-      };
     },
   };
 }

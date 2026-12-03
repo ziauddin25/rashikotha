@@ -1,5 +1,5 @@
 import { HoroscopePeriod } from "@prisma/client";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { calculateSkyFacts } from "@/src/lib/astro";
 import { getPeriodStartDate } from "@/src/lib/ai/generate";
 import {
@@ -11,6 +11,7 @@ import type {
   StructuredAiClient,
   StructuredMessageRequest,
 } from "@/src/lib/ai/client";
+import { StructuredAiError } from "@/src/lib/ai/client";
 import type { HoroscopeContent } from "@/src/lib/ai/schemas";
 import { reviewHoroscope } from "@/src/lib/ai/reviewer";
 
@@ -149,6 +150,69 @@ describe("AI horoscope generation", () => {
     expect(getCalls()).toBe(3);
     expect(entries).toHaveLength(3);
     expect(entries.every((entry) => entry.status === "rejected")).toBe(true);
+  });
+
+  it("retries Gemini rate limits after a delay", async () => {
+    vi.useFakeTimers();
+    try {
+      const entries: Parameters<GenerationLogger>[0][] = [];
+      const { client, getCalls } = createClient((_, call) => {
+        if (call === 1) {
+          throw new StructuredAiError("Gemini rate limit exceeded (HTTP 429)", {
+            retryable: true,
+            status: 429,
+          });
+        }
+        return validContent;
+      });
+
+      const generation = generateHoroscope(
+        {
+          sign: "Cancer",
+          period: HoroscopePeriod.daily,
+          date: "2024-04-14",
+          locale: "bn",
+          facts,
+        },
+        { client, logger: createLogger(entries), model: "mock-writer" },
+      );
+
+      await vi.advanceTimersByTimeAsync(1000);
+      await expect(generation).resolves.toEqual(validContent);
+      expect(getCalls()).toBe(2);
+      expect(entries.map((entry) => entry.status)).toEqual([
+        "failed",
+        "passed",
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not retry non-retryable Gemini API errors", async () => {
+    const entries: Parameters<GenerationLogger>[0][] = [];
+    const { client, getCalls } = createClient(() => {
+      throw new StructuredAiError(
+        "Gemini authentication or permission failed (HTTP 403)",
+        { retryable: false, status: 403 },
+      );
+    });
+
+    await expect(
+      generateHoroscope(
+        {
+          sign: "Leo",
+          period: HoroscopePeriod.daily,
+          date: "2024-04-14",
+          locale: "bn",
+          facts,
+        },
+        { client, logger: createLogger(entries), model: "mock-writer" },
+      ),
+    ).rejects.toThrow("failed after 1 attempt");
+    expect(getCalls()).toBe(1);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].status).toBe("failed");
   });
 
   it("keeps translation ratings and lucky details identical to the Bangla source", async () => {
