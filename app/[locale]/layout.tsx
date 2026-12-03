@@ -3,6 +3,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Header } from "@/src/components/layout/header";
 import { Footer } from "@/src/components/layout/footer";
+import { PwaRuntime } from "@/src/components/common/pwa-runtime";
 import { routing } from "@/src/i18n/routing";
 
 export function generateStaticParams() {
@@ -29,6 +30,7 @@ export default async function LocaleLayout({
     <NextIntlClientProvider messages={messages}>
       <div className="min-h-full">
         <Header locale={locale as "bn" | "en" | "hi"} />
+        <PwaRuntime />
         <main className="min-h-[calc(100vh-8rem)]">{children}</main>
         <Footer locale={locale as "bn" | "en" | "hi"} />
       </div>

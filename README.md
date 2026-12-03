@@ -47,6 +47,8 @@ The default limits are 60 requests per IP per minute, 100 requests per free API 
 
 The localized web app includes zodiac and daily-horoscope pages, compatibility matching, a date-selectable Dhaka panjika and moon view, and a birth-chart calculator. Published horoscope, compatibility, and lucky details require the PostgreSQL database to be migrated and seeded; the Kundli calculator and sky pages use the local astronomy calculations.
 
+The app can be installed from a supported browser when served over HTTPS. Its service worker caches public pages after they are visited and provides a multilingual offline fallback; API responses and account, settings, and chat pages are excluded from the cache. On iOS, use Share → Add to Home Screen.
+
 Account pages support registration, sign-in, account deletion, and one-time API-key creation. Jyotishi chat streams AI responses for signed-in users and requires `ANTHROPIC_API_KEY`; conversations are not stored.
 
 ## Database
