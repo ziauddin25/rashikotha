@@ -341,6 +341,11 @@
     "saving": "Saving…",
     "saved": "Profile updated."
   },
+  "pwa": {
+    "install": "Install Rashikotha",
+    "iosInstall": "To install on iPhone or iPad, tap Share, then “Add to Home Screen.”",
+    "offline": "You’re offline. Saved public pages may still open; live data needs a connection."
+  },
   "error": {
     "title": "Something went wrong",
     "body": "We could not load this page. Please try again.",
