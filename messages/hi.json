@@ -161,7 +161,18 @@
     "deleteConfirmInput": "पुष्टि के लिए अपना ईमेल लिखें",
     "delete": "स्थायी रूप से हटाएं",
     "cancel": "रद्द करें",
-    "apiLink": "API दस्तावेज़ देखें"
+    "apiLink": "API दस्तावेज़ देखें",
+    "notificationsTitle": "ईमेल सूचनाएं",
+    "notificationsDescription": "भविष्य में राशिफल और खाता सूचनाओं के लिए ईमेल पता सहेजें।",
+    "notificationsDeliveryNotice": "ईमेल भेजने की सुविधा अभी सक्रिय नहीं है। यह पसंद सहेजने से कोई संदेश नहीं भेजा जाएगा।",
+    "notificationEmail": "सूचना ईमेल",
+    "notificationSubscribe": "ईमेल पसंद सहेजें",
+    "notificationSaving": "सहेजा जा रहा है…",
+    "notificationSaved": "ईमेल पसंद सहेजी गई।",
+    "notificationUnsubscribe": "हटाएं",
+    "notificationNone": "कोई ईमेल सूचना पसंद सहेजी नहीं गई है।",
+    "notificationLoading": "सूचना पसंद लोड हो रही हैं…",
+    "notificationUnavailable": "सूचना पसंद लोड या अपडेट नहीं हो सकीं। कृपया फिर प्रयास करें।"
   },
   "chat": {
     "eyebrow": "आपका ज्योतिष मार्गदर्शक",

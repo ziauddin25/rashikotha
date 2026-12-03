@@ -11,6 +11,7 @@ import {
 } from "@/src/lib/api/client";
 import { type AppLocale } from "@/src/lib/i18n-format";
 import { ApiFeedback } from "@/src/components/astrology/api-feedback";
+import { NotificationSettings } from "@/src/components/account/notification-settings";
 
 const userSchema = z.object({
   id: z.string(),
@@ -75,6 +76,19 @@ export function AccountPanel({
     delete: string;
     cancel: string;
     apiLink: string;
+    notifications: {
+      title: string;
+      description: string;
+      deliveryNotice: string;
+      email: string;
+      subscribe: string;
+      subscribing: string;
+      subscribed: string;
+      unsubscribe: string;
+      noSubscriptions: string;
+      loading: string;
+      unavailable: string;
+    };
   };
 }) {
   const [user, setUser] = useState<User | null>(null);
@@ -396,6 +410,12 @@ export function AccountPanel({
               )}
             </div>
           </div>
+
+          <NotificationSettings
+            locale={locale}
+            email={user.email}
+            labels={labels.notifications}
+          />
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
             <Link

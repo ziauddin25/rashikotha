@@ -53,6 +53,19 @@ export default async function AccountPage({
           delete: t("delete"),
           cancel: t("cancel"),
           apiLink: t("apiLink"),
+          notifications: {
+            title: t("notificationsTitle"),
+            description: t("notificationsDescription"),
+            deliveryNotice: t("notificationsDeliveryNotice"),
+            email: t("notificationEmail"),
+            subscribe: t("notificationSubscribe"),
+            subscribing: t("notificationSaving"),
+            subscribed: t("notificationSaved"),
+            unsubscribe: t("notificationUnsubscribe"),
+            noSubscriptions: t("notificationNone"),
+            loading: t("notificationLoading"),
+            unavailable: t("notificationUnavailable"),
+          },
         }}
       />
     </article>

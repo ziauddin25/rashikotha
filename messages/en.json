@@ -161,7 +161,18 @@
     "deleteConfirmInput": "Enter your email to confirm",
     "delete": "Delete permanently",
     "cancel": "Cancel",
-    "apiLink": "View API documentation"
+    "apiLink": "View API documentation",
+    "notificationsTitle": "Email notifications",
+    "notificationsDescription": "Save an email address for future horoscope and account notifications.",
+    "notificationsDeliveryNotice": "Email delivery is not active yet. Saving this preference does not send messages.",
+    "notificationEmail": "Notification email",
+    "notificationSubscribe": "Save email preference",
+    "notificationSaving": "Saving…",
+    "notificationSaved": "Email preference saved.",
+    "notificationUnsubscribe": "Remove",
+    "notificationNone": "No email notification preferences are saved.",
+    "notificationLoading": "Loading notification preferences…",
+    "notificationUnavailable": "Notification preferences could not be loaded or updated. Please try again."
   },
   "chat": {
     "eyebrow": "Your astrology guide",
