@@ -88,6 +88,10 @@ export function AccountPanel({
       noSubscriptions: string;
       loading: string;
       unavailable: string;
+      pushTitle: string;
+      pushDescription: string;
+      pushEnable: string;
+      pushActive: string;
     };
   };
 }) {

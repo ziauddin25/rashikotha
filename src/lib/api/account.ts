@@ -287,7 +287,13 @@ export async function subscribeNotifications(
                 active: true,
               }
             : { email: input.email, active: true },
-        select: { id: true, type: true, active: true, email: true },
+        select: {
+          id: true,
+          type: true,
+          active: true,
+          email: true,
+          endpoint: true,
+        },
       })
     : await db.subscription.create({
         data: {
@@ -298,7 +304,13 @@ export async function subscribeNotifications(
             ? { p256dh: input.p256dh, auth: input.auth }
             : { email: input.email }),
         },
-        select: { id: true, type: true, active: true, email: true },
+        select: {
+          id: true,
+          type: true,
+          active: true,
+          email: true,
+          endpoint: true,
+        },
       });
 
   return successResponse({ subscription }, locale, {
@@ -315,21 +327,28 @@ export async function listNotificationSubscriptions(
   const subscriptions = await db.subscription.findMany({
     where: {
       userId: user.id,
-      type: SubscriptionType.email,
-      email: { not: null },
       active: true,
     },
     orderBy: { createdAt: "desc" },
-    select: { id: true, type: true, email: true, createdAt: true },
+    select: {
+      id: true,
+      type: true,
+      email: true,
+      endpoint: true,
+      createdAt: true,
+    },
   });
   return successResponse(
     {
-      subscriptions: subscriptions.map(({ id, type, email, createdAt }) => ({
-        id,
-        type,
-        email,
-        createdAt: createdAt.toISOString(),
-      })),
+      subscriptions: subscriptions.map(
+        ({ id, type, email, endpoint, createdAt }) => ({
+          id,
+          type,
+          email,
+          endpoint,
+          createdAt: createdAt.toISOString(),
+        }),
+      ),
     },
     locale,
     { headers: { "Cache-Control": "no-store" } },
@@ -351,7 +370,6 @@ export async function unsubscribeNotification(
     where: {
       id: parsedId.data,
       userId: user.id,
-      type: SubscriptionType.email,
       active: true,
     },
     data: { active: false },

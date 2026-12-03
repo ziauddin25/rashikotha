@@ -10,7 +10,7 @@ const cronPeriods = {
   yearly: HoroscopePeriod.yearly,
 } as const;
 
-function isAuthorized(request: NextRequest): boolean {
+export function isAuthorizedCronRequest(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
   const authorization = request.headers.get("authorization");
   if (!secret || !authorization?.startsWith("Bearer ")) return false;
@@ -64,7 +64,7 @@ export async function handleCronRequest(
     );
   }
 
-  if (!isAuthorized(request)) {
+  if (!isAuthorizedCronRequest(request)) {
     return NextResponse.json(
       {
         success: false,

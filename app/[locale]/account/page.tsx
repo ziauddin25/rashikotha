@@ -65,6 +65,10 @@ export default async function AccountPage({
             noSubscriptions: t("notificationNone"),
             loading: t("notificationLoading"),
             unavailable: t("notificationUnavailable"),
+            pushTitle: t("notificationPushTitle"),
+            pushDescription: t("notificationPushDescription"),
+            pushEnable: t("notificationPushEnable"),
+            pushActive: t("notificationPushActive"),
           },
         }}
       />
