@@ -1,8 +1,18 @@
 import { notFound } from "next/navigation";
 import { HoroscopePeriodDetail } from "@/src/components/horoscope/period-page";
 import { zodiacSigns } from "@/src/constants/signs";
+import { routeHoroscopeMetadata } from "@/src/lib/horoscope/metadata";
+
+export const instant = false;
 export function generateStaticParams() {
   return zodiacSigns.map(({ slug }) => ({ sign: slug }));
+}
+export function generateMetadata({
+  params,
+}: {
+  params: Promise<Record<string, string>>;
+}) {
+  return routeHoroscopeMetadata({ params, period: "weekly" });
 }
 export default async function Page({
   params,

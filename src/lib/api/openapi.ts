@@ -125,6 +125,26 @@ export const openApiDocument = {
     "/horoscope/today": {
       get: { ...apiOperation("Get today's horoscopes"), tags: ["Public"] },
     },
+    "/horoscope/{period}": {
+      get: {
+        ...apiOperation(
+          "Get all sign summaries and rating averages for a period",
+        ),
+        tags: ["Public"],
+        parameters: [
+          ...apiOperation("").parameters,
+          {
+            name: "period",
+            in: "path",
+            required: true,
+            schema: {
+              type: "string",
+              enum: ["daily", "weekly", "monthly", "yearly"],
+            },
+          },
+        ],
+      },
+    },
     "/horoscope/{period}/{sign}": {
       get: {
         ...apiOperation("Get a horoscope by period and sign"),

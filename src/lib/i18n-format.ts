@@ -48,9 +48,22 @@ export function formatDate(
   locale: AppLocale,
   options?: Intl.DateTimeFormatOptions,
 ) {
+  const componentOptions = options
+    ? [
+        "weekday",
+        "era",
+        "year",
+        "month",
+        "day",
+        "hour",
+        "minute",
+        "second",
+        "timeZoneName",
+      ].some((key) => key in options)
+    : false;
   return new Intl.DateTimeFormat(locales[locale], {
     timeZone: "Asia/Dhaka",
-    dateStyle: "long",
+    ...(componentOptions ? {} : { dateStyle: "long" as const }),
     ...options,
   }).format(date);
 }

@@ -29,7 +29,6 @@ export default async function ZodiacPage({
             sign={sign}
             locale={appLocale}
             readMore={common("readMore")}
-            href={`/zodiac/${sign.slug}`}
           />
         ))}
       </div>

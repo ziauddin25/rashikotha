@@ -22,14 +22,23 @@ export function horoscopeWriterPrompt(input: {
   facts: SkyFacts;
   feedback?: string;
 }): string {
+  const periodGuidance =
+    input.period === "weekly"
+      ? "Add exactly seven daily entries in weekly.days, one for each date from the supplied period start Monday through Sunday. Every entry needs a localized short line and a mood rating from 1 to 5."
+      : input.period === "monthly"
+        ? "Add exactly four weekly summaries in monthly.weeks, plus 1-5 bestDates and 1-5 carefulDates that fall inside the supplied month."
+        : input.period === "yearly"
+          ? "Add exactly four quarterly summaries, 1-6 key months numbered 1 through 12, and exactly twelve monthRatings in calendar order."
+          : "Do not include weekly, monthly, or yearly fields.";
   return [
     `Write an original ${input.period} horoscope for ${input.sign} for ${input.date} in ${localeNames[input.locale]}.`,
     localeInstructions[input.locale],
     "Use only the supplied sky facts as factual input. Do not invent, infer, or alter any planet position, sign, degree, tithi, nakshatra, or astronomical event. Do not claim a position unless it is present in the facts.",
     "Write an encouraging, practical reading: summary must be 2-3 sentences; each of love, career, money, health, and family must be 1-2 sentences.",
     "Also provide exactly three short, practical, low-stakes advice items and one gentle caution. These are reflective prompts, not professional advice. Select luckyDirection from North, South, East, West, Northeast, Northwest, Southeast, or Southwest.",
+    periodGuidance,
     "Do not give medical, legal, or financial advice or certainty. Do not diagnose, promise outcomes, guarantee money, frighten the reader, or predict death, disaster, disease, or unavoidable misfortune. Keep health guidance general and low-stakes.",
-    "Vary sentence openings from other horoscope entries. Lucky number must be an integer from 1 to 99; ratings are whole numbers from 1 to 5.",
+    "Vary sentence openings from other horoscope entries. Lucky number must be an integer from 1 to 99. Include a valid six-digit hex value for luckyColorHex. Ratings are whole numbers from 1 to 5.",
     "The structured response must contain only the defined horoscope fields.",
     `Supplied sky facts: ${JSON.stringify(input.facts)}`,
     input.feedback ? `Revision feedback: ${input.feedback}` : "",
@@ -47,7 +56,7 @@ export function horoscopeTranslatorPrompt(input: {
   return [
     `Translate and culturally adapt this Bangla horoscope into ${targetName}.`,
     localeInstructions[input.targetLocale],
-    "Preserve the meaning, practical tone, structure, lucky number, lucky color, luckyDirection, exactly three advice items, caution, and every rating. Keep luckyDirection exactly as supplied. Do not add, remove, or infer facts or predictions. Keep the result original and idiomatic, not word-for-word.",
+    "Translate the reading, category text, advice, caution, and every period-specific text into the requested locale. Preserve all dates, lucky number, lucky color and its exact hex value, luckyDirection, the number and order of weekly/monthly/yearly items, all mood values, all dates, all key-month numbers, and every rating. Keep luckyDirection and luckyColorHex exactly as supplied. Do not add, remove, or infer facts or predictions. Keep the result original and idiomatic, not word-for-word.",
     "Do not introduce medical, legal, or financial advice, certainty, diagnosis, guaranteed outcomes, fear, death, disease, or misfortune.",
     `Bangla source: ${JSON.stringify(input.source)}`,
     input.feedback ? `Revision feedback: ${input.feedback}` : "",

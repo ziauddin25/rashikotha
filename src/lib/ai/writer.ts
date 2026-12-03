@@ -2,6 +2,7 @@ import { db } from "@/src/lib/db";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import type { HoroscopePeriod, Prisma } from "@prisma/client";
 import type { SkyFacts, ZodiacSignName } from "@/src/lib/astro";
+import { addDateDays } from "@/src/lib/horoscope/dates";
 import {
   createAnthropicClient,
   getWriterModel,
@@ -159,11 +160,65 @@ export async function generateHoroscope(
   },
   runtime?: RuntimeOptions,
 ): Promise<HoroscopeContent> {
+  const periodReview: AdditionalReview = (content) => {
+    const issues: string[] = [];
+    if (input.period === "daily") {
+      if (content.weekly || content.monthly || content.yearly) {
+        issues.push(
+          "daily reading must not include period-specific collections",
+        );
+      }
+    } else if (input.period === "weekly") {
+      if (!content.weekly || content.monthly || content.yearly) {
+        issues.push("weekly reading must include only the weekly structure");
+      } else {
+        const expectedDates = Array.from({ length: 7 }, (_, index) =>
+          addDateDays(input.date, index),
+        );
+        if (
+          content.weekly.days.some(
+            (day, index) => day.date !== expectedDates[index],
+          )
+        ) {
+          issues.push(
+            "weekly entries must cover each date from Monday through Sunday",
+          );
+        }
+      }
+    } else if (input.period === "monthly") {
+      if (!content.monthly || content.weekly || content.yearly) {
+        issues.push("monthly reading must include only the monthly structure");
+      } else {
+        const [year, month] = input.date.split("-").map(Number);
+        const withinMonth = (value: string) => {
+          const date = new Date(`${value}T00:00:00.000Z`);
+          return (
+            Number.isFinite(date.getTime()) &&
+            date.getUTCFullYear() === year &&
+            date.getUTCMonth() + 1 === month
+          );
+        };
+        if (
+          [...content.monthly.bestDates, ...content.monthly.carefulDates].some(
+            (value) => !withinMonth(value),
+          )
+        ) {
+          issues.push(
+            "monthly best and careful dates must fall inside the selected month",
+          );
+        }
+      }
+    } else if (!content.yearly || content.weekly || content.monthly) {
+      issues.push("yearly reading must include only the yearly structure");
+    }
+    return issues;
+  };
   return requestReviewedContent({
     prompt: horoscopeWriterPrompt(input),
     kind: "writer",
     locale: input.locale,
     previousContent: runtime?.previousContent,
+    additionalReview: periodReview,
     runtime,
   });
 }
@@ -186,8 +241,47 @@ export async function translateHoroscope(
       if (translated.luckyColor !== source.luckyColor) {
         issues.push("translation changed the source lucky color");
       }
+      if (translated.luckyColorHex !== source.luckyColorHex) {
+        issues.push("translation changed the source lucky color hex value");
+      }
       if (translated.luckyDirection !== source.luckyDirection) {
         issues.push("translation changed the source lucky direction");
+      }
+      if (source.weekly) {
+        if (
+          !translated.weekly ||
+          source.weekly.days.some(
+            (day, index) =>
+              translated.weekly?.days[index]?.date !== day.date ||
+              translated.weekly?.days[index]?.mood !== day.mood,
+          )
+        ) {
+          issues.push("translation changed weekly dates or mood ratings");
+        }
+      }
+      if (source.monthly) {
+        if (
+          !translated.monthly ||
+          JSON.stringify(translated.monthly.bestDates) !==
+            JSON.stringify(source.monthly.bestDates) ||
+          JSON.stringify(translated.monthly.carefulDates) !==
+            JSON.stringify(source.monthly.carefulDates)
+        ) {
+          issues.push("translation changed monthly dates");
+        }
+      }
+      if (source.yearly) {
+        if (
+          !translated.yearly ||
+          JSON.stringify(
+            translated.yearly.keyMonths.map((item) => item.month),
+          ) !==
+            JSON.stringify(source.yearly.keyMonths.map((item) => item.month)) ||
+          JSON.stringify(translated.yearly.monthRatings) !==
+            JSON.stringify(source.yearly.monthRatings)
+        ) {
+          issues.push("translation changed yearly month labels or ratings");
+        }
       }
       if (
         (["love", "career", "money", "health", "family"] as const).some(

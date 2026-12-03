@@ -6,6 +6,11 @@ import { db } from "@/src/lib/db";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import { getPeriodStartDate } from "@/src/lib/ai/generate";
 import {
+  resolveHoroscopeDateRange,
+  type HoroscopePeriod as PageHoroscopePeriod,
+} from "@/src/lib/horoscope/dates";
+import { getHoroscopeData } from "@/src/lib/horoscope/service";
+import {
   ApiError,
   parseDateAtDhakaNoon,
   parseDateQuery,
@@ -22,6 +27,25 @@ const compatibilitySchema = z
     signB: signSlugSchema,
   })
   .strict();
+
+function horoscopeSignMeta(
+  sign: (typeof zodiacSigns)[number],
+  locale: AppLocale,
+) {
+  return {
+    slug: sign.slug,
+    name: locale === "bn" ? sign.bn : locale === "hi" ? sign.hi : sign.en,
+    nameEn: sign.en,
+    symbol: sign.symbol,
+    dateRange:
+      locale === "bn"
+        ? sign.dates
+        : locale === "hi"
+          ? sign.datesHi
+          : sign.datesEn,
+    element: sign.element,
+  };
+}
 
 function cachedSuccess<T>(
   key: string,
@@ -105,62 +129,30 @@ export async function getSign(locale: AppLocale, slug: string) {
 
 async function getHoroscope(
   locale: AppLocale,
-  period: HoroscopePeriod,
+  periodName: PageHoroscopePeriod,
   slug: string,
-  date: string,
+  range: ReturnType<typeof resolveHoroscopeDateRange>,
 ) {
-  const sign = await db.sign.findUnique({
-    where: { slug },
-    include: { translations: { where: { locale: localeValue(locale) } } },
+  const selector =
+    periodName === "monthly"
+      ? range.start.slice(0, 7)
+      : periodName === "yearly"
+        ? range.start.slice(0, 4)
+        : range.start;
+  const result = await getHoroscopeData({
+    locale,
+    period: periodName,
+    slug,
+    selector,
   });
-  if (!sign || !sign.translations[0]) {
-    throw new ApiError("Sign not found.", "NOT_FOUND", 404);
-  }
-  const startDate = getPeriodStartDate(period, parseDateAtDhakaNoon(date));
-  const horoscope = await db.horoscope.findUnique({
-    where: {
-      signId_period_startDate_locale: {
-        signId: sign.id,
-        period,
-        startDate: new Date(`${startDate}T00:00:00.000Z`),
-        locale,
-      },
-    },
-  });
-  if (!horoscope || horoscope.status !== HoroscopeStatus.published) {
+  if (!result) {
     throw new ApiError(
       "Horoscope is not available for this date.",
       "NOT_FOUND",
       404,
     );
   }
-  return {
-    sign: {
-      slug: sign.slug,
-      symbol: sign.symbol,
-      name: sign.translations[0].name,
-      dates: sign.translations[0].dates,
-      element: sign.element,
-      ruler: sign.ruler,
-      gem: sign.gem,
-    },
-    period,
-    startDate,
-    locale,
-    summary: horoscope.summary,
-    love: horoscope.love,
-    career: horoscope.career,
-    money: horoscope.money,
-    health: horoscope.health,
-    family: horoscope.family,
-    luckyNumber: horoscope.luckyNumber,
-    luckyColor: horoscope.luckyColor,
-    luckyDirection: horoscope.luckyDirection,
-    advice: horoscope.advice,
-    caution: horoscope.caution,
-    ratings: horoscope.ratings,
-    generatedAt: horoscope.createdAt.toISOString(),
-  };
+  return result;
 }
 
 async function getTodayHoroscopes(locale: AppLocale, date: string) {
@@ -267,22 +259,135 @@ export async function handlePublicApi(
     );
   }
 
+  if (
+    method === "GET" &&
+    path.length === 2 &&
+    path[0] === "horoscope" &&
+    ["daily", "weekly", "monthly", "yearly"].includes(path[1])
+  ) {
+    const periodName = path[1] as PageHoroscopePeriod;
+    const selector =
+      request.nextUrl.searchParams.get(
+        periodName === "daily"
+          ? "date"
+          : periodName === "weekly"
+            ? "start"
+            : periodName === "monthly"
+              ? "month"
+              : "year",
+      ) ?? undefined;
+    let range: ReturnType<typeof resolveHoroscopeDateRange>;
+    try {
+      range = resolveHoroscopeDateRange(periodName, selector);
+    } catch (error) {
+      if (error instanceof RangeError)
+        throw new ApiError(error.message, "VALIDATION_ERROR", 422);
+      throw error;
+    }
+    const selectorForService =
+      periodName === "monthly"
+        ? range.start.slice(0, 7)
+        : periodName === "yearly"
+          ? range.start.slice(0, 4)
+          : range.start;
+    const ttl = periodName === "daily" ? 3600 : 21_600;
+    return cachedSuccess(
+      `hs:list:${periodName}:${range.start}:${locale}`,
+      ttl,
+      locale,
+      async () => {
+        const rows = await Promise.all(
+          zodiacSigns.map(async (sign) => {
+            const horoscope = await getHoroscopeData({
+              locale,
+              period: periodName,
+              slug: sign.slug,
+              selector: selectorForService,
+            });
+            if (!horoscope)
+              return {
+                sign: horoscopeSignMeta(sign, locale),
+                summary: null,
+                ratings: null,
+              };
+            const ratings = horoscope.content.ratings;
+            const values = [
+              ratings.money,
+              ratings.family,
+              ratings.relationship,
+              ratings.career,
+              ...(ratings.health === undefined ? [] : [ratings.health]),
+            ];
+            return {
+              sign: horoscopeSignMeta(sign, locale),
+              summary: horoscope.summary,
+              ratings,
+              ratingsAverage:
+                Math.round(
+                  (values.reduce((sum, value) => sum + value, 0) /
+                    values.length) *
+                    10,
+                ) / 10,
+            };
+          }),
+        );
+        return {
+          period: periodName,
+          range: { start: range.start, end: range.end },
+          signs: rows,
+        };
+      },
+    );
+  }
+
   if (method === "GET" && path.length === 3 && path[0] === "horoscope") {
-    const period = {
-      daily: HoroscopePeriod.daily,
-      weekly: HoroscopePeriod.weekly,
-      monthly: HoroscopePeriod.monthly,
-      yearly: HoroscopePeriod.yearly,
-    }[path[1]];
-    if (!period) {
+    const periodNames = ["daily", "weekly", "monthly", "yearly"] as const;
+    if (!periodNames.includes(path[1] as (typeof periodNames)[number])) {
       throw new ApiError("Unknown horoscope period.", "NOT_FOUND", 404);
     }
-    const date = parseDateQuery(request);
+    const periodName = path[1] as PageHoroscopePeriod;
+    const selector =
+      request.nextUrl.searchParams.get(
+        periodName === "daily"
+          ? "date"
+          : periodName === "weekly"
+            ? "start"
+            : periodName === "monthly"
+              ? "month"
+              : "year",
+      ) ?? undefined;
+    let range: ReturnType<typeof resolveHoroscopeDateRange>;
+    try {
+      range = resolveHoroscopeDateRange(periodName, selector);
+    } catch (error) {
+      if (error instanceof RangeError) {
+        throw new ApiError(error.message, "VALIDATION_ERROR", 422);
+      }
+      throw error;
+    }
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Dhaka",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    const ttl =
+      range.start <= today && today <= range.end
+        ? Math.max(
+            60,
+            Math.ceil(
+              (new Date(`${range.end}T18:00:00.000Z`).getTime() - Date.now()) /
+                1000,
+            ),
+          )
+        : periodName === "daily"
+          ? 3600
+          : 21_600;
     return cachedSuccess(
-      `v1:${locale}:horoscope:${period}:${path[2]}:${date}`,
-      period === HoroscopePeriod.daily ? 3600 : 21_600,
+      `hs:${periodName}:${path[2]}:${range.start}:${locale}`,
+      ttl,
       locale,
-      () => getHoroscope(locale, period, path[2], date),
+      () => getHoroscope(locale, periodName, path[2], range),
     );
   }
   if (

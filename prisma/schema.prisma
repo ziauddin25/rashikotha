@@ -103,10 +103,12 @@ model Horoscope {
   family         String
   luckyNumber    Int
   luckyColor     String
+  luckyColorHex  String          @default("#b08d57")
   luckyDirection String          @default("")
   advice         String[]        @default([])
   caution        String          @default("")
   ratings        Json
+  content        Json            @default("{}")
   status         HoroscopeStatus @default(draft)
   model          String?
   createdAt      DateTime        @default(now())

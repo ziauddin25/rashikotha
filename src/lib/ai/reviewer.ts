@@ -73,5 +73,21 @@ export function reviewHoroscope(
     }
   }
 
+  const periodSpecificText = [
+    ...(content.weekly?.days.map((day) => day.line) ?? []),
+    ...(content.monthly?.weeks.map((week) => week.text) ?? []),
+    ...(content.yearly?.quarters.map((quarter) => quarter.text) ?? []),
+    ...(content.yearly?.keyMonths.map((month) => month.note) ?? []),
+  ];
+  if (
+    periodSpecificText.some((text) =>
+      unsafePatterns.some((pattern) => pattern.test(text)),
+    )
+  ) {
+    issues.push(
+      "period-specific text contains unsafe certainty or harmful guidance",
+    );
+  }
+
   return { passed: issues.length === 0, issues };
 }
