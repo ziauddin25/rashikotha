@@ -46,6 +46,8 @@ export const metadata: Metadata = {
     default: "রাশিকথা",
     template: "%s | রাশিকথা",
   },
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

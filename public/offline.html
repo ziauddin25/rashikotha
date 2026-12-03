@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#5B2FA0" />
+    <title>Rashikotha · Offline</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+        background: #faf8f4;
+        color: #1b1830;
+      }
+      body {
+        min-height: 100svh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        box-sizing: border-box;
+      }
+      main {
+        width: min(100%, 32rem);
+        text-align: center;
+        border: 1px solid #e2dced;
+        border-radius: 1.5rem;
+        background: white;
+        padding: 2rem;
+        box-sizing: border-box;
+      }
+      img {
+        width: 5rem;
+        height: 5rem;
+      }
+      h1 {
+        margin: 1rem 0 0.5rem;
+      }
+      p {
+        line-height: 1.7;
+      }
+      a {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        margin-top: 1rem;
+        padding: 0 1rem;
+        border-radius: 0.75rem;
+        background: #5b2fa0;
+        color: white;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          background: #0f0b1e;
+          color: #f5f1e8;
+        }
+        main {
+          background: #1a1530;
+          border-color: #382f50;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/app-icon.svg" alt="" />
+      <h1>You’re offline · ইন্টারনেট সংযোগ নেই · आप ऑफ़लाइन हैं</h1>
+      <p>
+        Reconnect to browse Rashikotha. / আবার ইন্টারনেটে যুক্ত হয়ে রাশিকথা দেখুন। /
+        राशिकथा देखने के लिए फिर से इंटरनेट से जुड़ें।
+      </p>
+      <a href="/">Try again · আবার চেষ্টা করুন · फिर कोशिश करें</a>
+    </main>
+  </body>
+</html>
