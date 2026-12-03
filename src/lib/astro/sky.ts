@@ -69,6 +69,7 @@ function meanAscendingNodeLongitude(date: Date): number {
 function positionFromLongitude(
   tropicalLongitude: number,
   ayanamsa: number,
+  retrograde = false,
 ): PlanetPosition {
   const siderealLongitude = normalizeDegrees(tropicalLongitude - ayanamsa);
   return {
@@ -76,7 +77,34 @@ function positionFromLongitude(
     siderealLongitude,
     sign: zodiacSign(siderealLongitude),
     degreeInSign: degreeInSign(siderealLongitude),
+    retrograde,
   };
+}
+
+function bodyLongitude(body: Body, date: Date): number {
+  if (body === Body.Sun) return SunPosition(date).elon;
+  if (body === Body.Moon) return EclipticGeoMoon(date).lon;
+  const eclipticVector = RotateVector(
+    Rotation_EQJ_ECT(date),
+    GeoVector(body, date, true),
+  );
+  return normalizeDegrees(
+    (Math.atan2(eclipticVector.y, eclipticVector.x) * 180) / Math.PI,
+  );
+}
+
+function isRetrograde(body: Body, date: Date): boolean {
+  if (body === Body.Sun || body === Body.Moon) return false;
+  const before = bodyLongitude(
+    body,
+    new Date(date.getTime() - 12 * 60 * 60 * 1000),
+  );
+  const after = bodyLongitude(
+    body,
+    new Date(date.getTime() + 12 * 60 * 60 * 1000),
+  );
+  const difference = ((after - before + 540) % 360) - 180;
+  return difference < -0.0001;
 }
 
 function localDateKey(date: Date): string {
@@ -109,20 +137,7 @@ export function calculateSkyFacts(
   const tropicalLongitudes = Object.fromEntries(
     Object.entries(PLANET_BODIES).map(([name, body]) => [
       name,
-      body === Body.Sun
-        ? SunPosition(date).elon
-        : body === Body.Moon
-          ? EclipticGeoMoon(date).lon
-          : (() => {
-              const eclipticVector = RotateVector(
-                Rotation_EQJ_ECT(date),
-                GeoVector(body, date, true),
-              );
-              return normalizeDegrees(
-                (Math.atan2(eclipticVector.y, eclipticVector.x) * 180) /
-                  Math.PI,
-              );
-            })(),
+      bodyLongitude(body, date),
     ]),
   ) as Record<keyof typeof PLANET_BODIES, number>;
 
@@ -131,14 +146,16 @@ export function calculateSkyFacts(
     planets[name as keyof typeof PLANET_BODIES] = positionFromLongitude(
       longitude,
       ayanamsa,
+      isRetrograde(PLANET_BODIES[name as keyof typeof PLANET_BODIES], date),
     );
   }
 
   const rahuLongitude = meanAscendingNodeLongitude(date);
-  planets.Rahu = positionFromLongitude(rahuLongitude, ayanamsa);
+  planets.Rahu = positionFromLongitude(rahuLongitude, ayanamsa, true);
   planets.Ketu = positionFromLongitude(
     normalizeDegrees(rahuLongitude + 180),
     ayanamsa,
+    true,
   );
 
   const moonTropicalLongitude = tropicalLongitudes.Moon;

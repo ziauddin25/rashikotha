@@ -67,7 +67,7 @@ The pure functions in `src/lib/astro` calculate geocentric planetary longitudes,
 
 ## Horoscope generation
 
-Set `ANTHROPIC_API_KEY`, `DATABASE_URL`, and `CRON_SECRET` before using AI generation. The writer uses `AI_MODEL_WRITER` (defaults to Claude Sonnet 4.5), validates structured content, reviews safety and repeated openings, and retries rejected drafts at most twice. English and Hindi are adapted from the reviewed Bangla source while preserving its ratings and lucky details.
+Set `GEMINI_API_KEY` and `DATABASE_URL` before using horoscope generation. The writer uses Google's official GenAI SDK and `AI_MODEL_WRITER` (defaults to `gemini-2.5-flash-lite`), returns schema-constrained JSON, validates content, reviews safety and repeated openings, and retries rejected drafts at most twice. Rate limits, timeouts, and temporary Gemini service/network failures receive up to two delayed retries; authentication, permission, and other non-retryable API errors stop immediately. English and Hindi are adapted from the reviewed Bangla source while preserving its ratings and lucky details. Planet positions and other sky facts continue to come only from the local astronomy engine; Gemini receives those facts as input and does not calculate them. Google currently requires prior Gemini 2.5 model usage for access to `gemini-2.5-flash-lite`; if it is unavailable to your API project, set `AI_MODEL_WRITER` to a model enabled for that project. `ANTHROPIC_API_KEY` remains required only for signed-in Jyotishi chat.
 
 Run a single daily generation or a bounded date backfill manually:
 

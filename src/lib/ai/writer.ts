@@ -4,8 +4,9 @@ import type { HoroscopePeriod, Prisma } from "@prisma/client";
 import type { SkyFacts, ZodiacSignName } from "@/src/lib/astro";
 import { addDateDays } from "@/src/lib/horoscope/dates";
 import {
-  createAnthropicClient,
+  createGoogleGenAIClient,
   getWriterModel,
+  StructuredAiError,
   type StructuredAiClient,
 } from "./client";
 import {
@@ -48,12 +49,16 @@ type AdditionalReview = (content: HoroscopeContent) => string[];
 let defaultClient: StructuredAiClient | undefined;
 
 function getDefaultClient(): StructuredAiClient {
-  defaultClient ??= createAnthropicClient();
+  defaultClient ??= createGoogleGenAIClient();
   return defaultClient;
 }
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Unknown AI generation error";
+}
+
+function retryDelayMs(attempt: number): number {
+  return Math.min(1000 * 2 ** attempt, 8000);
 }
 
 async function requestReviewedContent(input: {
@@ -70,8 +75,10 @@ async function requestReviewedContent(input: {
   const maxRetries = input.runtime?.maxRetries ?? 2;
   let feedback: string | undefined;
   let lastError = "The generated horoscope did not pass review";
+  let attempts = 0;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    attempts++;
     let response: Awaited<
       ReturnType<StructuredAiClient["createStructuredMessage"]>
     >;
@@ -99,6 +106,12 @@ async function requestReviewedContent(input: {
         status: "failed",
         details: { error: lastError },
       });
+      if (error instanceof StructuredAiError && !error.retryable) break;
+      if (attempt < maxRetries) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, retryDelayMs(attempt)),
+        );
+      }
       feedback = `The previous attempt failed: ${lastError}. Return a complete valid structured response.`;
       continue;
     }
@@ -146,7 +159,7 @@ async function requestReviewedContent(input: {
   }
 
   throw new Error(
-    `Horoscope ${input.kind} failed after ${maxRetries + 1} attempts: ${lastError}`,
+    `Horoscope ${input.kind} failed after ${attempts} attempt${attempts === 1 ? "" : "s"}: ${lastError}`,
   );
 }
 

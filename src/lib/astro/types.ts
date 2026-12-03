@@ -28,6 +28,7 @@ export interface PlanetPosition {
   siderealLongitude: number;
   sign: ZodiacSignName;
   degreeInSign: number;
+  retrograde: boolean;
 }
 
 export interface LunarMansion {

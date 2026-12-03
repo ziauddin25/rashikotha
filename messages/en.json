@@ -110,7 +110,25 @@
     "tithi": "Tithi",
     "moonPosition": "Moon",
     "moonPhase": "Moon phase",
-    "houseFromSign": "House from sign",
+    "moonAspects": "Moon aspects",
+    "rulerDay": "day",
+    "retrograde": "retrograde",
+    "moonAspectNone": "No major aspects",
+    "aspectNames": {
+      "conjunction": "conjunction",
+      "sextile": "sextile",
+      "square": "square",
+      "trine": "trine",
+      "opposition": "opposition"
+    },
+    "tithiQualities": {
+      "Nanda": "Nanda",
+      "Bhadra": "Bhadra",
+      "Jaya": "Jaya",
+      "Rikta": "Rikta",
+      "Purna": "Purna"
+    },
+    "houseFromSign": "house",
     "brightFortnight": "Bright fortnight",
     "darkFortnight": "Dark fortnight",
     "tithiNames": {
@@ -158,9 +176,9 @@
     "luckyDays": "Lucky days and dates",
     "artworkAlt": "Constellation illustration for {sign}",
     "otherSignsForPeriod": "Other signs’ {period} horoscopes",
-      "loading": "Loading horoscope…",
-      "unavailable": "This horoscope is unavailable right now. Please try again later.",
-      "retry": "Try again",
+    "loading": "Loading horoscope…",
+    "unavailable": "This horoscope is unavailable right now. Please try again later.",
+    "retry": "Try again",
     "summary": "Today's overview",
     "luckyNumber": "Lucky number",
     "luckyColor": "Lucky color",
@@ -337,6 +355,7 @@
     "jyotishi": "Jyotishi"
   },
   "common": {
+    "home": "Home",
     "readMore": "Read more",
     "daily": "Daily",
     "weekly": "Weekly",

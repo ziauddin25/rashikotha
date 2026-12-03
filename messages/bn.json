@@ -110,7 +110,25 @@
     "tithi": "তিথি",
     "moonPosition": "চন্দ্র",
     "moonPhase": "চাঁদের অবস্থা",
-    "houseFromSign": "ভাব",
+    "moonAspects": "চন্দ্রের যোগ",
+    "rulerDay": "দিন",
+    "retrograde": "বক্রী",
+    "moonAspectNone": "উল্লেখযোগ্য যোগ নেই",
+    "aspectNames": {
+      "conjunction": "সংযোগ",
+      "sextile": "সহজ যোগ",
+      "square": "চতুষ্কোণ",
+      "trine": "ত্রিকোণ",
+      "opposition": "মুখোমুখি"
+    },
+    "tithiQualities": {
+      "Nanda": "নন্দা",
+      "Bhadra": "ভদ্রা",
+      "Jaya": "জয়া",
+      "Rikta": "রিক্তা",
+      "Purna": "পূর্ণা"
+    },
+    "houseFromSign": "ঘর",
     "brightFortnight": "শুক্লপক্ষ",
     "darkFortnight": "কৃষ্ণপক্ষ",
     "tithiNames": {
@@ -160,7 +178,7 @@
     "otherSignsForPeriod": "অন্য রাশির {period} রাশিফল",
     "loading": "রাশিফল লোড হচ্ছে…",
     "unavailable": "এই মুহূর্তে রাশিফল দেখানো যাচ্ছে না। পরে আবার চেষ্টা করুন।",
-      "retry": "আবার চেষ্টা করুন",
+    "retry": "আবার চেষ্টা করুন",
     "summary": "আজকের সারাংশ",
     "luckyNumber": "ভাগ্য সংখ্যা",
     "luckyColor": "ভাগ্য রং",
@@ -337,6 +355,7 @@
     "jyotishi": "জ্যোতিষী"
   },
   "common": {
+    "home": "হোম",
     "readMore": "বিস্তারিত",
     "daily": "দৈনিক",
     "weekly": "সাপ্তাহিক",

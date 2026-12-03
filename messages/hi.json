@@ -110,7 +110,25 @@
     "tithi": "तिथि",
     "moonPosition": "चंद्रमा",
     "moonPhase": "चंद्र अवस्था",
-    "houseFromSign": "राशि से भाव",
+    "moonAspects": "चंद्र योग",
+    "rulerDay": "वार",
+    "retrograde": "वक्री",
+    "moonAspectNone": "कोई प्रमुख योग नहीं",
+    "aspectNames": {
+      "conjunction": "युति",
+      "sextile": "षडाष्टक",
+      "square": "चतुर्थ",
+      "trine": "त्रिकोण",
+      "opposition": "सामने"
+    },
+    "tithiQualities": {
+      "Nanda": "नंदा",
+      "Bhadra": "भद्रा",
+      "Jaya": "जया",
+      "Rikta": "रिक्ता",
+      "Purna": "पूर्णा"
+    },
+    "houseFromSign": "घर",
     "brightFortnight": "शुक्ल पक्ष",
     "darkFortnight": "कृष्ण पक्ष",
     "tithiNames": {
@@ -158,9 +176,9 @@
     "luckyDays": "शुभ दिन और तारीखें",
     "artworkAlt": "{sign} राशि का नक्षत्र चित्र",
     "otherSignsForPeriod": "अन्य राशियों का {period} राशिफल",
-      "loading": "राशिफल लोड हो रहा है…",
+    "loading": "राशिफल लोड हो रहा है…",
     "unavailable": "इस समय राशिफल उपलब्ध नहीं है। कृपया बाद में फिर प्रयास करें।",
-      "retry": "फिर कोशिश करें",
+    "retry": "फिर कोशिश करें",
     "summary": "आज का सार",
     "luckyNumber": "शुभ अंक",
     "luckyColor": "शुभ रंग",
@@ -337,6 +355,7 @@
     "jyotishi": "ज्योतिषी"
   },
   "common": {
+    "home": "होम",
     "readMore": "और पढ़ें",
     "daily": "दैनिक",
     "weekly": "साप्ताहिक",

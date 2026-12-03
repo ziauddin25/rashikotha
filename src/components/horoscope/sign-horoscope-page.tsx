@@ -241,33 +241,6 @@ export async function SignHoroscopePage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
-      <nav
-        aria-label={t("breadcrumbs")}
-        className="mb-5 text-small text-muted-foreground"
-      >
-        <ol className="flex flex-wrap items-center gap-2">
-          <li>
-            <Link href="/" locale={appLocale} className="hover:text-primary">
-              {common("home")}
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li>
-            <Link
-              href={`/${period}`}
-              locale={appLocale}
-              className="hover:text-primary"
-            >
-              {common(period)}
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-semibold text-foreground">
-            {name}
-          </li>
-        </ol>
-      </nav>
-
       <header className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
         <div className="hero-gradient px-5 py-7 text-center text-white md:px-10 md:py-9">
           <p className="text-small font-semibold uppercase tracking-[0.14em] text-amber-100">
@@ -428,9 +401,6 @@ export async function SignHoroscopePage({
         <h2 id="daily-planets-title" className="text-h2 font-semibold">
           {t("planetaryTitle")}
         </h2>
-        <p className="mt-2 text-small text-muted-foreground">
-          {t("planetaryDescription")}
-        </p>
         <SkyTable
           facts={skyFacts}
           locale={appLocale}
@@ -439,17 +409,20 @@ export async function SignHoroscopePage({
             weekday: t("weekday"),
             tithi: t("tithi"),
             moon: t("moonPosition"),
+            moonAspects: t("moonAspects"),
             phase: t("moonPhase"),
-            planet: kundli("planet"),
-            sign: kundli("sign"),
             house: t("houseFromSign"),
-            degree: t("degree"),
+            rulerDay: t("rulerDay"),
+            retrograde: t("retrograde"),
+            moonAspectNone: t("moonAspectNone"),
             paksha: {
               Shukla: t("brightFortnight"),
               Krishna: t("darkFortnight"),
             },
             tithiNames: t.raw("tithiNames") as Record<string, string>,
+            tithiQualities: t.raw("tithiQualities") as Record<string, string>,
             moonPhaseNames: t.raw("moonPhaseNames") as Record<string, string>,
+            aspectNames: t.raw("aspectNames") as Record<string, string>,
             planetNames: {
               Sun: kundli("sun"),
               Moon: kundli("moon"),

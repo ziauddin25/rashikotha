@@ -6,17 +6,115 @@ import {
 } from "@/src/lib/i18n-format";
 import type { SkyFacts, SkyPlanetName } from "@/src/lib/astro";
 
-const planetOrder: readonly SkyPlanetName[] = [
-  "Moon",
+const visiblePlanets: readonly SkyPlanetName[] = [
   "Sun",
   "Mercury",
   "Venus",
   "Mars",
   "Jupiter",
   "Saturn",
-  "Rahu",
-  "Ketu",
 ];
+
+const weekdayRulers: Record<string, SkyPlanetName> = {
+  Sunday: "Sun",
+  Monday: "Moon",
+  Tuesday: "Mars",
+  Wednesday: "Mercury",
+  Thursday: "Jupiter",
+  Friday: "Venus",
+  Saturday: "Saturn",
+};
+
+function formatHouse(house: number, locale: AppLocale, unit: string) {
+  const number = formatNumber(house, locale);
+  if (locale === "bn") {
+    const suffixes = [
+      "ম",
+      "য়",
+      "য়",
+      "র্থ",
+      "ম",
+      "ষ্ঠ",
+      "ম",
+      "ম",
+      "ম",
+      "ম",
+      "তম",
+      "তম",
+    ];
+    return `${number}${suffixes[house - 1] ?? "তম"} ${unit}`;
+  }
+  if (locale === "hi") return `${number}वाँ ${unit}`;
+  const suffix =
+    house % 100 >= 11 && house % 100 <= 13
+      ? "th"
+      : house % 10 === 1
+        ? "st"
+        : house % 10 === 2
+          ? "nd"
+          : house % 10 === 3
+            ? "rd"
+            : "th";
+  return `${number}${suffix} ${unit}`;
+}
+
+const aspects = [
+  { name: "conjunction", angle: 0, orb: 8 },
+  { name: "sextile", angle: 60, orb: 5 },
+  { name: "square", angle: 90, orb: 6 },
+  { name: "trine", angle: 120, orb: 6 },
+  { name: "opposition", angle: 180, orb: 8 },
+] as const;
+
+function moonAspectText(
+  facts: SkyFacts,
+  labels: {
+    aspectNames: Record<string, string>;
+    planetNames: Record<SkyPlanetName, string>;
+    moonAspectNone: string;
+  },
+) {
+  const moonLongitude = facts.planets.Moon.siderealLongitude;
+  const found = visiblePlanets
+    .filter((planet) => planet !== "Moon")
+    .flatMap((planet) => {
+      const longitude = facts.planets[planet].siderealLongitude;
+      const separation = Math.abs(
+        ((longitude - moonLongitude + 540) % 360) - 180,
+      );
+      const aspect = aspects.find(
+        (candidate) => Math.abs(separation - candidate.angle) <= candidate.orb,
+      );
+      return aspect ? [{ planet, aspect: aspect.name }] : [];
+    })
+    .sort((a, b) => {
+      const aAspect = aspects.find((item) => item.name === a.aspect)!;
+      const bAspect = aspects.find((item) => item.name === b.aspect)!;
+      return (
+        Math.abs(
+          Math.abs(
+            ((facts.planets[a.planet].siderealLongitude - moonLongitude + 540) %
+              360) -
+              180,
+          ) - aAspect.angle,
+        ) -
+        Math.abs(
+          Math.abs(
+            ((facts.planets[b.planet].siderealLongitude - moonLongitude + 540) %
+              360) -
+              180,
+          ) - bAspect.angle,
+        )
+      );
+    });
+  if (!found.length) return labels.moonAspectNone;
+  return found
+    .map(
+      ({ planet, aspect }) =>
+        `${labels.planetNames[planet]} ${labels.aspectNames[aspect]}`,
+    )
+    .join(", ");
+}
 
 export function SkyTable({
   facts,
@@ -30,100 +128,81 @@ export function SkyTable({
     weekday: string;
     tithi: string;
     moon: string;
+    moonAspects: string;
     phase: string;
-    planet: string;
-    sign: string;
     house: string;
-    degree: string;
+    rulerDay: string;
+    retrograde: string;
+    moonAspectNone: string;
     paksha: Record<string, string>;
     tithiNames: Record<string, string>;
+    tithiQualities: Record<string, string>;
     moonPhaseNames: Record<string, string>;
+    aspectNames: Record<string, string>;
     planetNames: Record<SkyPlanetName, string>;
   };
 }) {
-  const weekdayRulers: Record<string, string> = {
-    Sunday: "Sun",
-    Monday: "Moon",
-    Tuesday: "Mars",
-    Wednesday: "Mercury",
-    Thursday: "Jupiter",
-    Friday: "Venus",
-    Saturday: "Saturn",
-  };
-  const factsRows = [
+  const tithiQuality = ["Nanda", "Bhadra", "Jaya", "Rikta", "Purna"][
+    (facts.tithi.index - 1) % 5
+  ];
+  const rows = [
     {
       label: labels.weekday,
-      value: `${formatWeekday(new Date(`${facts.date}T06:00:00.000Z`), locale)} · ${labels.planetNames[weekdayRulers[facts.panjika.weekday] as SkyPlanetName] ?? ""}`,
+      value: `${formatWeekday(new Date(`${facts.date}T06:00:00.000Z`), locale)}, ${labels.planetNames[weekdayRulers[facts.panjika.weekday]]} ${labels.rulerDay}`,
     },
     {
       label: labels.tithi,
-      value: `${labels.tithiNames[facts.tithi.name] ?? facts.tithi.name} · ${labels.paksha[facts.tithi.paksha] ?? facts.tithi.paksha}`,
+      value: `${labels.paksha[facts.tithi.paksha]} ${labels.tithiNames[facts.tithi.name] ?? facts.tithi.name} (${labels.tithiQualities[tithiQuality]})`,
+    },
+    {
+      label: labels.moonAspects,
+      value: moonAspectText(facts, labels),
     },
     {
       label: labels.moon,
-      value: `${localizeZodiacSign(facts.moonSign, locale)} · ${formatNumber(facts.houses[facts.moonSign], locale)} ${labels.house}`,
+      value: `${localizeZodiacSign(facts.moonSign, locale)}, ${formatHouse(facts.houses[facts.moonSign], locale, labels.house)}`,
     },
     {
       label: labels.phase,
       value:
         labels.moonPhaseNames[facts.moonPhase.name] ?? facts.moonPhase.name,
     },
+    ...visiblePlanets.map((planet) => {
+      const position = facts.planets[planet];
+      return {
+        label: `${labels.planetNames[planet]}${position.retrograde ? ` (${labels.retrograde})` : ""}`,
+        value: `${localizeZodiacSign(position.sign, locale)}, ${formatHouse(facts.houses[position.sign], locale, labels.house)}`,
+      };
+    }),
   ];
 
   return (
-    <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-card">
-      <table className="w-full border-collapse text-left text-small">
+    <div className="mt-5 overflow-hidden rounded-2xl border border-primary/10 bg-card shadow-card">
+      <table className="w-full border-collapse text-left text-body">
         <caption className="sr-only">{labels.caption}</caption>
-        <thead className="bg-secondary/60">
+        <thead className="sr-only">
           <tr>
-            <th scope="col" className="p-3 font-semibold sm:p-4">
-              {labels.planet}
-            </th>
-            <th scope="col" className="p-3 font-semibold sm:p-4">
-              {labels.sign}
-            </th>
-            <th scope="col" className="p-3 font-semibold sm:p-4">
-              {labels.house}
-            </th>
-            <th scope="col" className="p-3 text-right font-semibold sm:p-4">
-              {labels.degree}
-            </th>
+            <th scope="col">{labels.weekday}</th>
+            <th scope="col">{labels.moon}</th>
           </tr>
         </thead>
         <tbody>
-          {factsRows.map((row) => (
-            <tr key={row.label} className="border-t border-border">
-              <th scope="row" colSpan={2} className="p-3 font-medium sm:p-4">
+          {rows.map((row) => (
+            <tr
+              key={row.label}
+              className="border-t border-border/70 first:border-t-0 even:bg-secondary/40 transition-colors hover:bg-primary/5"
+            >
+              <th
+                scope="row"
+                className="w-1/3 p-4 font-medium text-muted-foreground sm:px-7 sm:py-5"
+              >
                 {row.label}
               </th>
-              <td colSpan={2} className="p-3 text-muted-foreground sm:p-4">
+              <td className="p-4 text-right font-medium sm:px-7 sm:py-5">
                 {row.value}
               </td>
             </tr>
           ))}
-          {planetOrder.map((planet) => {
-            const position = facts.planets[planet];
-            return (
-              <tr key={planet} className="border-t border-border">
-                <th scope="row" className="p-3 font-medium sm:p-4">
-                  {labels.planetNames[planet]}
-                </th>
-                <td className="p-3 sm:p-4">
-                  {localizeZodiacSign(position.sign, locale)}
-                </td>
-                <td className="p-3 text-muted-foreground sm:p-4">
-                  {formatNumber(facts.houses[position.sign], locale)}
-                </td>
-                <td className="p-3 text-right text-muted-foreground sm:p-4">
-                  {formatNumber(
-                    Number(position.degreeInSign.toFixed(1)),
-                    locale,
-                  )}
-                  °
-                </td>
-              </tr>
-            );
-          })}
         </tbody>
       </table>
     </div>
