@@ -23,6 +23,13 @@ const validContent: HoroscopeContent = {
   health: "কাজের ফাঁকে একটু বিশ্রাম নিলে মনোযোগ ধরে রাখা সহজ হবে।",
   family: "পরিবারের সঙ্গে সময় ভাগ করে নিলে কাছের সম্পর্কগুলো উষ্ণ থাকবে।",
   luckyNumber: 8,
+  luckyDirection: "North",
+  advice: [
+    "Break a larger task into one clear next action.",
+    "Make space for a thoughtful conversation today.",
+    "Pause briefly before taking on another commitment.",
+  ],
+  caution: "Avoid rushing through a decision when you feel distracted.",
   luckyColor: "নীল",
   ratings: { love: 4, career: 4, money: 3, health: 4, family: 5 },
 };

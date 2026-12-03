@@ -27,6 +27,7 @@ export function horoscopeWriterPrompt(input: {
     localeInstructions[input.locale],
     "Use only the supplied sky facts as factual input. Do not invent, infer, or alter any planet position, sign, degree, tithi, nakshatra, or astronomical event. Do not claim a position unless it is present in the facts.",
     "Write an encouraging, practical reading: summary must be 2-3 sentences; each of love, career, money, health, and family must be 1-2 sentences.",
+    "Also provide exactly three short, practical, low-stakes advice items and one gentle caution. These are reflective prompts, not professional advice. Select luckyDirection from North, South, East, West, Northeast, Northwest, Southeast, or Southwest.",
     "Do not give medical, legal, or financial advice or certainty. Do not diagnose, promise outcomes, guarantee money, frighten the reader, or predict death, disaster, disease, or unavoidable misfortune. Keep health guidance general and low-stakes.",
     "Vary sentence openings from other horoscope entries. Lucky number must be an integer from 1 to 99; ratings are whole numbers from 1 to 5.",
     "The structured response must contain only the defined horoscope fields.",
@@ -46,7 +47,7 @@ export function horoscopeTranslatorPrompt(input: {
   return [
     `Translate and culturally adapt this Bangla horoscope into ${targetName}.`,
     localeInstructions[input.targetLocale],
-    "Preserve the meaning, practical tone, structure, lucky number, lucky color, and every rating exactly. Do not add, remove, or infer facts or predictions. Keep the result original and idiomatic, not word-for-word.",
+    "Preserve the meaning, practical tone, structure, lucky number, lucky color, luckyDirection, exactly three advice items, caution, and every rating. Keep luckyDirection exactly as supplied. Do not add, remove, or infer facts or predictions. Keep the result original and idiomatic, not word-for-word.",
     "Do not introduce medical, legal, or financial advice, certainty, diagnosis, guaranteed outcomes, fear, death, disease, or misfortune.",
     `Bangla source: ${JSON.stringify(input.source)}`,
     input.feedback ? `Revision feedback: ${input.feedback}` : "",

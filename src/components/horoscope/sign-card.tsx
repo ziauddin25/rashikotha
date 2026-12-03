@@ -7,10 +7,12 @@ export function SignCard({
   sign,
   locale,
   readMore,
+  href,
 }: {
   sign: ZodiacSign;
   locale: "bn" | "en" | "hi";
   readMore: string;
+  href?: string;
 }) {
   const name = locale === "bn" ? sign.bn : locale === "hi" ? sign.hi : sign.en;
   const dates =
@@ -22,7 +24,7 @@ export function SignCard({
 
   return (
     <Link
-      href={`/daily/${sign.slug}`}
+      href={href ?? `/daily/${sign.slug}`}
       locale={locale}
       className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_12px_28px_-12px_rgba(91,47,160,.42)]"
     >

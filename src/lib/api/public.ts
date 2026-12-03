@@ -76,7 +76,7 @@ async function findSigns(locale: AppLocale) {
   });
 }
 
-async function getSign(locale: AppLocale, slug: string) {
+export async function getSign(locale: AppLocale, slug: string) {
   const parsedSlug = signSlugSchema.safeParse(slug);
   if (!parsedSlug.success) {
     throw new ApiError("Invalid sign slug.", "VALIDATION_ERROR", 400);
@@ -141,6 +141,8 @@ async function getHoroscope(
       name: sign.translations[0].name,
       dates: sign.translations[0].dates,
       element: sign.element,
+      ruler: sign.ruler,
+      gem: sign.gem,
     },
     period,
     startDate,
@@ -153,6 +155,9 @@ async function getHoroscope(
     family: horoscope.family,
     luckyNumber: horoscope.luckyNumber,
     luckyColor: horoscope.luckyColor,
+    luckyDirection: horoscope.luckyDirection,
+    advice: horoscope.advice,
+    caution: horoscope.caution,
     ratings: horoscope.ratings,
     generatedAt: horoscope.createdAt.toISOString(),
   };
@@ -194,6 +199,7 @@ async function getTodayHoroscopes(locale: AppLocale, date: string) {
         summary: entry.summary,
         luckyNumber: entry.luckyNumber,
         luckyColor: entry.luckyColor,
+        luckyDirection: entry.luckyDirection,
       },
     ];
   });
@@ -388,6 +394,7 @@ export async function handlePublicApi(
           sign: entry.sign.translations[0]?.name ?? entry.sign.slug,
           number: entry.luckyNumber,
           color: entry.luckyColor,
+          direction: entry.luckyDirection,
           day: factsWeekday(date),
         }));
       },
