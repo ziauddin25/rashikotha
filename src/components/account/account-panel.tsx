@@ -26,8 +26,16 @@ const keySchema = z.object({
   createdAt: z.string(),
   warning: z.string(),
 });
+const apiKeySummarySchema = z.object({
+  id: z.string(),
+  dailyLimit: z.number(),
+  usage: z.number(),
+  createdAt: z.string(),
+});
+const apiKeysSchema = z.object({ apiKeys: z.array(apiKeySummarySchema) });
 const logoutSchema = z.object({ loggedOut: z.boolean() });
 const deletedSchema = z.object({ deleted: z.boolean() });
+const revokedSchema = z.object({ revoked: z.literal(true) });
 
 type User = z.output<typeof userSchema>;
 
@@ -49,6 +57,15 @@ export function AccountPanel({
     signedIn: string;
     signOut: string;
     createKey: string;
+    apiKeys: string;
+    loadingKeys: string;
+    noKeys: string;
+    keyLabel: string;
+    usage: string;
+    created: string;
+    revokeKey: string;
+    revokePrompt: string;
+    revoke: string;
     keyCreated: string;
     copyKey: string;
     copied: string;
@@ -68,6 +85,12 @@ export function AccountPanel({
   const [keyResult, setKeyResult] = useState<z.output<typeof keySchema> | null>(
     null,
   );
+  const [apiKeys, setApiKeys] = useState<
+    z.output<typeof apiKeySummarySchema>[]
+  >([]);
+  const [apiKeysLoaded, setApiKeysLoaded] = useState(false);
+  const [apiKeysError, setApiKeysError] = useState(false);
+  const [revokePromptId, setRevokePromptId] = useState<string | null>(null);
   const [deletePrompt, setDeletePrompt] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [copied, setCopied] = useState(false);
@@ -87,6 +110,28 @@ export function AccountPanel({
       });
     return () => controller.abort();
   }, [locale]);
+
+  useEffect(() => {
+    const userId = user?.id;
+    if (!userId) return;
+
+    const controller = new AbortController();
+    getApi("/api/v1/account/api-keys", apiKeysSchema, locale, controller.signal)
+      .then((response) => {
+        setApiKeys(response.apiKeys);
+        setApiKeysError(false);
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setApiKeysError(true);
+        setError(labels.unavailable);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setApiKeysLoaded(true);
+      });
+
+    return () => controller.abort();
+  }, [labels.unavailable, locale, user?.id]);
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -108,11 +153,10 @@ export function AccountPanel({
         ...(registerMode ? { locale } : {}),
       });
       setUser(result.user);
+      setApiKeysError(false);
       form.reset();
-    } catch (cause) {
-      setError(
-        cause instanceof ApiClientError ? cause.message : labels.unavailable,
-      );
+    } catch {
+      setError(labels.unavailable);
     } finally {
       setBusy(false);
     }
@@ -125,6 +169,10 @@ export function AccountPanel({
       await postApi("/api/v1/account/logout", logoutSchema, locale, {});
       setUser(null);
       setKeyResult(null);
+      setApiKeys([]);
+      setApiKeysLoaded(false);
+      setApiKeysError(false);
+      setRevokePromptId(null);
     } catch (cause) {
       setError(
         cause instanceof ApiClientError ? cause.message : labels.unavailable,
@@ -138,14 +186,51 @@ export function AccountPanel({
     setBusy(true);
     setError(null);
     setCopied(false);
+    setApiKeysLoaded(false);
     try {
-      setKeyResult(
-        await postApi("/api/v1/account/api-keys", keySchema, locale, {}),
+      const created = await postApi(
+        "/api/v1/account/api-keys",
+        keySchema,
+        locale,
+        {},
       );
-    } catch (cause) {
-      setError(
-        cause instanceof ApiClientError ? cause.message : labels.unavailable,
+      setKeyResult(created);
+      try {
+        const response = await getApi(
+          "/api/v1/account/api-keys",
+          apiKeysSchema,
+          locale,
+        );
+        setApiKeys(response.apiKeys);
+        setApiKeysError(false);
+      } catch {
+        setApiKeysError(true);
+        setError(labels.unavailable);
+      }
+    } catch {
+      setError(labels.unavailable);
+    } finally {
+      setApiKeysLoaded(true);
+      setBusy(false);
+    }
+  }
+
+  async function handleRevokeApiKey(id: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      await requestApi(
+        `/api/v1/account/api-keys/${encodeURIComponent(id)}`,
+        revokedSchema,
+        locale,
+        { method: "DELETE" },
       );
+      setApiKeys((current) => current.filter((apiKey) => apiKey.id !== id));
+      setKeyResult((current) => (current?.id === id ? null : current));
+      setCopied(false);
+      setRevokePromptId(null);
+    } catch {
+      setError(labels.unavailable);
     } finally {
       setBusy(false);
     }
@@ -160,6 +245,10 @@ export function AccountPanel({
       });
       setUser(null);
       setKeyResult(null);
+      setApiKeys([]);
+      setApiKeysLoaded(false);
+      setApiKeysError(false);
+      setRevokePromptId(null);
       setDeletePrompt(false);
     } catch (cause) {
       setError(
@@ -213,7 +302,7 @@ export function AccountPanel({
           </div>
 
           <div className="mt-7 border-t border-border pt-6">
-            <h3 className="text-h3 font-semibold">{labels.createKey}</h3>
+            <h3 className="text-h3 font-semibold">{labels.apiKeys}</h3>
             <button
               type="button"
               onClick={handleCreateKey}
@@ -237,6 +326,75 @@ export function AccountPanel({
                 </button>
               </div>
             ) : null}
+            <div className="mt-5">
+              {!apiKeysLoaded ? (
+                <p role="status" className="text-small text-muted-foreground">
+                  {labels.loadingKeys}
+                </p>
+              ) : apiKeysError ? null : apiKeys.length ? (
+                <ul className="space-y-3">
+                  {apiKeys.map((apiKey) => (
+                    <li
+                      key={apiKey.id}
+                      className="rounded-xl border border-border p-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="font-mono text-small font-semibold">
+                            {labels.keyLabel} · {apiKey.id.slice(-6)}
+                          </p>
+                          <p className="mt-1 text-small text-muted-foreground">
+                            {labels.usage}: {apiKey.usage} / {apiKey.dailyLimit}
+                          </p>
+                          <p className="mt-1 text-small text-muted-foreground">
+                            {labels.created}:{" "}
+                            {new Date(apiKey.createdAt).toLocaleDateString(
+                              locale,
+                            )}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setRevokePromptId(apiKey.id)}
+                          disabled={busy}
+                          aria-label={`${labels.revokeKey} ${apiKey.id.slice(-6)}`}
+                          className="min-h-10 rounded-lg border border-border px-3 text-small font-semibold text-destructive hover:bg-destructive/5 disabled:opacity-50"
+                        >
+                          {labels.revokeKey}
+                        </button>
+                      </div>
+                      {revokePromptId === apiKey.id ? (
+                        <div className="mt-3 rounded-lg bg-destructive/5 p-3">
+                          <p className="text-small">{labels.revokePrompt}</p>
+                          <div className="mt-3 flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => void handleRevokeApiKey(apiKey.id)}
+                              disabled={busy}
+                              className="min-h-10 rounded-lg bg-destructive px-4 text-small font-semibold text-white disabled:opacity-50"
+                            >
+                              {labels.revoke}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRevokePromptId(null)}
+                              disabled={busy}
+                              className="min-h-10 rounded-lg border border-border px-4 text-small font-semibold disabled:opacity-50"
+                            >
+                              {labels.cancel}
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-small text-muted-foreground">
+                  {labels.noKeys}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">

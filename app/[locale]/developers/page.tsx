@@ -9,6 +9,7 @@ const endpointKeys = [
   "account",
   "personalHoroscope",
   "chat",
+  "apiKeys",
   "dreams",
   "glossary",
   "faq",
