@@ -41,6 +41,20 @@ const moonSchema = z.object({
   illumination: z.number().min(0).max(1),
 });
 
+const planetsSchema = z.object({
+  date: z.string(),
+  ayanamsa: z.number(),
+  planets: z.record(
+    z.string(),
+    z.object({
+      tropicalLongitude: z.number(),
+      siderealLongitude: z.number(),
+      sign: z.string(),
+      degreeInSign: z.number(),
+    }),
+  ),
+});
+
 function useSelectedDate(initialDate: string) {
   const [date, setDate] = useState(initialDate);
   return [date, setDate] as const;
@@ -234,6 +248,81 @@ export function MoonViewer({
             )}%`}
           />
         </dl>
+      ) : null}
+    </div>
+  );
+}
+
+export function PlanetsViewer({
+  locale,
+  initialDate,
+  labels,
+}: {
+  locale: AppLocale;
+  initialDate: string;
+  labels: {
+    date: string;
+    loading: string;
+    planet: string;
+    sign: string;
+    degree: string;
+    unavailable: string;
+  };
+}) {
+  const [date, setDate] = useSelectedDate(initialDate);
+  const { data, loading, error } = useDateRequest(
+    "/api/v1/sky/planets",
+    planetsSchema,
+    locale,
+    date,
+    labels.unavailable,
+  );
+  return (
+    <div>
+      <label className="text-small font-semibold" htmlFor="planets-date">
+        {labels.date}
+      </label>
+      <input
+        id="planets-date"
+        className="mt-2 block h-11 w-full max-w-xs rounded-xl border border-input bg-background px-3 text-body"
+        type="date"
+        value={date}
+        onChange={(event) => setDate(event.target.value)}
+      />
+      <ApiFeedback
+        loading={loading ? labels.loading : undefined}
+        error={error}
+      />
+      {data ? (
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="w-full text-left text-small">
+            <thead className="border-b border-border bg-secondary/50">
+              <tr>
+                <th className="p-4">{labels.planet}</th>
+                <th className="p-4">{labels.sign}</th>
+                <th className="p-4">{labels.degree}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(data.planets).map(([planet, position]) => (
+                <tr
+                  key={planet}
+                  className="border-b border-border last:border-0"
+                >
+                  <th scope="row" className="p-4 font-semibold">
+                    {planet}
+                  </th>
+                  <td className="p-4">
+                    {localizeZodiacSign(position.sign, locale)}
+                  </td>
+                  <td className="p-4">
+                    {formatNumber(position.degreeInSign, locale)}°
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
     </div>
   );
