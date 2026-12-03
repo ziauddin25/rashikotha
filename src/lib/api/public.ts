@@ -158,7 +158,7 @@ async function getHoroscope(
   };
 }
 
-export async function getTodayHoroscopes(locale: AppLocale, date: string) {
+async function getTodayHoroscopes(locale: AppLocale, date: string) {
   const startDate = getPeriodStartDate(
     HoroscopePeriod.daily,
     parseDateAtDhakaNoon(date),

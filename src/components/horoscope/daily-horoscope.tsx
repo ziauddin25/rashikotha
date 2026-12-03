@@ -2,11 +2,7 @@
 
 import { z } from "zod";
 import { useEffect, useState } from "react";
-import {
-  formatDate,
-  formatNumber,
-  type AppLocale,
-} from "@/src/lib/i18n-format";
+import type { AppLocale } from "@/src/lib/i18n-format";
 import { getApi, ApiClientError } from "@/src/lib/api/client";
 import { ApiFeedback } from "@/src/components/astrology/api-feedback";
 
@@ -104,10 +100,7 @@ export function DailyHoroscope({
         <div className="mt-5 space-y-5">
           <div className="rounded-2xl border border-primary/15 bg-primary/5 p-5 md:p-7">
             <p className="text-small font-semibold text-primary">
-              {formatDate(
-                new Date(`${horoscope.startDate}T00:00:00.000Z`),
-                locale,
-              )}
+              {horoscope.startDate}
             </p>
             <h2 className="mt-2 text-h2 font-semibold">{labels.summary}</h2>
             <p className="mt-3 max-w-[72ch] text-body-lg">
@@ -115,8 +108,7 @@ export function DailyHoroscope({
             </p>
             <div className="mt-5 flex flex-wrap gap-3 text-small">
               <span className="rounded-full bg-card px-4 py-2">
-                {labels.luckyNumber}:{" "}
-                {formatNumber(horoscope.luckyNumber, locale)}
+                {labels.luckyNumber}: {horoscope.luckyNumber}
               </span>
               <span className="rounded-full bg-card px-4 py-2">
                 {labels.luckyColor}: {horoscope.luckyColor}

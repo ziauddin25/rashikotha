@@ -1,24 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { connection } from "next/server";
-import {
-  ArrowRight,
-  BookOpen,
-  CalendarDays,
-  HeartHandshake,
-  MoonStar,
-  Sparkles,
-  Telescope,
-} from "lucide-react";
 import { SignCard } from "@/src/components/horoscope/sign-card";
 import { LuckyHighlights } from "@/src/components/horoscope/lucky-highlights";
 import { zodiacSigns } from "@/src/constants/signs";
-import {
-  formatDate,
-  getDhakaDate,
-  type AppLocale,
-} from "@/src/lib/i18n-format";
-import { getTodayHoroscopes } from "@/src/lib/api/public";
+import { formatDate, type AppLocale } from "@/src/lib/i18n-format";
 import { Link } from "@/src/i18n/navigation";
+import { ArrowRight, MoonStar, Sparkles } from "lucide-react";
 
 export const instant = false;
 
@@ -33,162 +20,112 @@ export default async function HomePage({
   await connection();
 
   const t = await getTranslations("home");
+  const common = await getTranslations("common");
   const nav = await getTranslations("nav");
   const now = new Date();
-  const today = getDhakaDate();
-  let dailyHoroscopes: Awaited<ReturnType<typeof getTodayHoroscopes>> = [];
-  try {
-    dailyHoroscopes = await getTodayHoroscopes(appLocale, today);
-  } catch {
-    // Keep the sign directory available while today's content is being published.
-  }
-  const summaries = new Map(
-    dailyHoroscopes.map((horoscope) => [
-      horoscope.sign.slug,
-      horoscope.summary,
-    ]),
-  );
 
   const tools = [
-    { key: "compatibility", href: "/compatibility", icon: HeartHandshake },
-    { key: "panjika", href: "/panjika", icon: CalendarDays },
-    { key: "moon", href: "/moon", icon: MoonStar },
-    { key: "kundli", href: "/kundli", icon: Sparkles },
-    { key: "dreams", href: "/dreams", icon: BookOpen },
-    { key: "glossary", href: "/glossary", icon: Telescope },
-  ] as const;
+    { key: "compatibility", href: "/compatibility", icon: "∞" },
+    { key: "panjika", href: "/panjika", icon: "ॐ" },
+    { key: "moon", href: "/moon", icon: "☾" },
+    { key: "kundli", href: "/kundli", icon: "◇" },
+    { key: "dreams", href: "/dreams", icon: "◉" },
+    { key: "glossary", href: "/glossary", icon: "✦" },
+  ];
 
   return (
     <>
       <section className="hero-gradient relative isolate overflow-hidden text-white">
         <div className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,currentColor_1px,transparent_1px)] [background-size:24px_24px]" />
-        <div className="relative mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-small font-semibold text-amber-100">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1fr_280px] lg:px-8">
+          <div className="relative z-10">
+            <p className="flex items-center gap-2 text-small font-semibold text-amber-200">
               <Sparkles className="size-4" aria-hidden="true" />
               {t("eyebrow")}
             </p>
-            <h1 className="mt-5 text-display font-bold leading-[1.15]">
+            <h1 className="mt-4 max-w-3xl text-display font-bold leading-[1.18]">
               {t("title")}
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-body-lg text-white/85">
+            <p className="mt-5 max-w-2xl text-body-lg text-white/85">
               {t("subtitle")}
             </p>
-            <p className="mt-5 inline-flex items-center gap-2 text-small text-white/75">
-              <CalendarDays className="size-4" aria-hidden="true" />
+            <p className="mt-6 inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-small text-white/85 backdrop-blur">
               {formatDate(now, appLocale)}
             </p>
-          </div>
-
-          <nav
-            aria-label={t("chooseSign")}
-            className="mx-auto mt-8 grid max-w-5xl grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6"
-          >
-            {zodiacSigns.map((sign) => {
-              const name =
-                appLocale === "bn"
-                  ? sign.bn
-                  : appLocale === "hi"
-                    ? sign.hi
-                    : sign.en;
-              return (
-                <Link
-                  key={sign.slug}
-                  href={`/daily/${sign.slug}`}
-                  locale={appLocale}
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 text-small font-semibold text-white transition hover:border-amber-200/60 hover:bg-white/20"
-                >
-                  <span aria-hidden="true">{sign.symbol}</span>
-                  {name}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-      </section>
-
-      <main className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14 lg:px-8">
-        <section aria-labelledby="today-signs">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-small font-semibold text-primary">
-                {formatDate(now, appLocale)}
-              </p>
-              <h2 id="today-signs" className="mt-1 text-h2 font-semibold">
-                {t("todaySigns")}
-              </h2>
-            </div>
             <Link
               href="/zodiac"
               locale={appLocale}
-              className="inline-flex min-h-10 items-center gap-2 text-small font-semibold text-primary hover:underline"
+              className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-button font-semibold text-accent-foreground shadow-lg shadow-amber-950/20 transition-transform hover:-translate-y-0.5"
             >
               {nav("zodiac")}
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {zodiacSigns.map((sign) => {
-              const name =
-                appLocale === "bn"
-                  ? sign.bn
-                  : appLocale === "hi"
-                    ? sign.hi
-                    : sign.en;
-              const dates =
-                appLocale === "bn"
-                  ? sign.dates
-                  : appLocale === "hi"
-                    ? sign.datesHi
-                    : sign.datesEn;
-              return (
-                <SignCard
-                  key={sign.slug}
-                  sign={sign}
-                  locale={appLocale}
-                  name={name}
-                  dates={dates}
-                  summary={summaries.get(sign.slug)}
-                  labels={{
-                    showFull: t("showFull"),
-                    unavailable: t("previewUnavailable"),
-                  }}
-                />
-              );
-            })}
+
+          <div
+            className="relative hidden aspect-square place-items-center lg:grid"
+            aria-hidden="true"
+          >
+            <div className="absolute inset-2 rounded-full border border-white/20" />
+            <div className="absolute inset-8 rounded-full border border-dashed border-amber-200/40" />
+            <div className="absolute size-36 rounded-full bg-white/10 blur-xl" />
+            <MoonStar
+              className="relative size-24 text-amber-200 drop-shadow-[0_8px_20px_rgba(232,172,20,.35)]"
+              strokeWidth={1.2}
+            />
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16 lg:px-8">
+        <section aria-labelledby="today-signs">
+          <div className="flex items-end justify-between">
+            <h2 id="today-signs" className="text-h2 font-semibold">
+              {t("todaySigns")}
+            </h2>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {zodiacSigns.map((sign) => (
+              <SignCard
+                key={sign.slug}
+                sign={sign}
+                locale={appLocale}
+                readMore={common("readMore")}
+              />
+            ))}
           </div>
         </section>
 
-        <section className="mt-12 grid gap-5 md:grid-cols-[1fr_320px]">
+        <section
+          className="mt-12 grid gap-5 md:grid-cols-[1fr_320px]"
+          aria-label={t("toolsTitle")}
+        >
           <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-card md:p-6">
             <h2 className="text-h2 font-semibold">{t("toolsTitle")}</h2>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {tools.map((tool) => {
-                const Icon = tool.icon;
-                return (
-                  <Link
-                    key={tool.key}
-                    href={tool.href}
-                    locale={appLocale}
-                    className="group flex min-h-24 items-center gap-3 rounded-xl border border-border/80 bg-background/40 p-4 transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:bg-secondary/70"
-                  >
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full border border-primary/10 bg-secondary text-primary">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <span className="text-small font-semibold">
-                      {t(
-                        tool.key as
-                          | "compatibility"
-                          | "panjika"
-                          | "moon"
-                          | "kundli"
-                          | "dreams"
-                          | "glossary",
-                      )}
-                    </span>
-                  </Link>
-                );
-              })}
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              {tools.map((tool) => (
+                <Link
+                  key={tool.key}
+                  href={tool.href}
+                  locale={appLocale}
+                  className="group flex min-h-24 items-center gap-3 rounded-xl border border-border/80 bg-background/40 p-4 transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:bg-secondary/70"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full border border-primary/10 bg-secondary text-xl text-primary">
+                    {tool.icon}
+                  </span>
+                  <span className="text-small font-semibold">
+                    {t(
+                      tool.key as
+                        | "compatibility"
+                        | "panjika"
+                        | "moon"
+                        | "kundli"
+                        | "dreams"
+                        | "glossary",
+                    )}
+                  </span>
+                </Link>
+              ))}
             </div>
           </div>
 
@@ -200,67 +137,17 @@ export default async function HomePage({
                 loading: t("luckyLoading"),
                 unavailable: t("luckyUnavailable"),
               }}
-              limit={12}
             />
-            <Link
-              href="/lucky"
-              locale={appLocale}
-              className="mt-3 inline-flex min-h-10 items-center gap-2 text-small font-semibold text-primary hover:underline"
-            >
-              {t("allLuckyDetails")}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
           </aside>
         </section>
 
         <section className="mt-12 rounded-2xl border border-border bg-card p-6 md:p-8">
           <h2 className="text-h2 font-semibold">{t("aboutTitle")}</h2>
-          <p className="mt-4 max-w-[72ch] text-body-lg text-muted-foreground">
+          <p className="mt-4 max-w-[68ch] text-body-lg text-muted-foreground">
             {t("aboutText")}
           </p>
-          <p className="mt-3 max-w-[72ch] text-small text-muted-foreground">
-            {t("disclaimer")}
-          </p>
         </section>
-
-        <section className="mt-12" aria-labelledby="home-faq">
-          <h2 id="home-faq" className="text-h2 font-semibold">
-            {t("faqTitle")}
-          </h2>
-          <div className="mt-5 divide-y divide-border rounded-2xl border border-border bg-card px-5">
-            {[1, 2, 3].map((number) => (
-              <details key={number} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold marker:hidden">
-                  {t(
-                    `faq${number}Question` as
-                      "faq1Question" | "faq2Question" | "faq3Question",
-                  )}
-                  <span
-                    className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-primary"
-                    aria-hidden="true"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 max-w-[72ch] text-small leading-6 text-muted-foreground">
-                  {t(
-                    `faq${number}Answer` as
-                      "faq1Answer" | "faq2Answer" | "faq3Answer",
-                  )}
-                </p>
-              </details>
-            ))}
-          </div>
-          <Link
-            href="/faq"
-            locale={appLocale}
-            className="mt-4 inline-flex min-h-10 items-center gap-2 text-small font-semibold text-primary hover:underline"
-          >
-            {t("moreQuestions")}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </section>
-      </main>
+      </div>
     </>
   );
 }

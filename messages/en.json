@@ -17,13 +17,10 @@
     "faq": "FAQ"
   },
   "home": {
-    "eyebrow": "Your daily horoscope",
-    "title": "See your horoscope",
-    "subtitle": "Choose your zodiac sign to read today's horoscope, lucky details, and guidance.",
-    "chooseSign": "Choose your zodiac sign",
+    "eyebrow": "Your day, in the light of the sky",
+    "title": "What does the sky hold for you today?",
+    "subtitle": "Read daily horoscopes, panjika, and practical guidance in your language.",
     "todaySigns": "Today's horoscopes",
-    "showFull": "Read full horoscope",
-    "previewUnavailable": "Today's horoscope is not available yet. Please check back soon.",
     "toolsTitle": "Astrology tools",
     "compatibility": "Sign compatibility",
     "panjika": "Panjika",
@@ -36,17 +33,8 @@
     "luckyColor": "Lucky color",
     "luckyLoading": "Loading lucky details…",
     "luckyUnavailable": "Today's lucky details are unavailable.",
-    "allLuckyDetails": "See all lucky details",
     "aboutTitle": "What is Rashikotha?",
     "aboutText": "Rashikotha combines sky calculations with thoughtful, practical guidance in clear language. It is for reflection and entertainment, not a promise of future events.",
-    "faqTitle": "Frequently asked questions",
-    "faq1Question": "How do I find my zodiac sign?",
-    "faq1Answer": "Choose the sign whose date range includes your birthday. The sign list above shows each date range.",
-    "faq2Question": "How often are daily horoscopes updated?",
-    "faq2Answer": "Daily readings are prepared for the current date in Dhaka time and appear after they are published.",
-    "faq3Question": "Should I treat a horoscope as a certain prediction?",
-    "faq3Answer": "No. Readings are for reflection and entertainment, and should not replace professional advice or your own judgment.",
-    "moreQuestions": "More questions and answers",
     "disclaimer": "For guidance and entertainment only"
   },
   "zodiac": {
@@ -67,10 +55,7 @@
     "health": "Health",
     "family": "Family",
     "ratings": "Rating",
-    "disclaimer": "Horoscopes are for reflection and entertainment, not certain predictions.",
-    "periodNavigation": "Choose a horoscope period",
-    "otherSigns": "Today's horoscope for other signs",
-    "luckyDetails": "Lucky details"
+    "disclaimer": "Horoscopes are for reflection and entertainment, not certain predictions."
   },
   "panjika": {
     "eyebrow": "Bangla almanac",
