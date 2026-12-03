@@ -161,7 +161,18 @@
     "deleteConfirmInput": "নিশ্চিত করতে আপনার ইমেইল লিখুন",
     "delete": "স্থায়ীভাবে মুছুন",
     "cancel": "বাতিল",
-    "apiLink": "API ডকুমেন্টেশন দেখুন"
+    "apiLink": "API ডকুমেন্টেশন দেখুন",
+    "notificationsTitle": "ইমেইল বিজ্ঞপ্তি",
+    "notificationsDescription": "ভবিষ্যতের রাশিফল ও অ্যাকাউন্ট বিজ্ঞপ্তির জন্য একটি ইমেইল ঠিকানা সংরক্ষণ করুন।",
+    "notificationsDeliveryNotice": "ইমেইল পাঠানোর সুবিধা এখনো চালু হয়নি। পছন্দ সংরক্ষণ করলেও কোনো বার্তা পাঠানো হবে না।",
+    "notificationEmail": "বিজ্ঞপ্তির ইমেইল",
+    "notificationSubscribe": "ইমেইল পছন্দ সংরক্ষণ করুন",
+    "notificationSaving": "সংরক্ষণ হচ্ছে…",
+    "notificationSaved": "ইমেইল পছন্দ সংরক্ষিত হয়েছে।",
+    "notificationUnsubscribe": "সরিয়ে দিন",
+    "notificationNone": "কোনো ইমেইল বিজ্ঞপ্তির পছন্দ সংরক্ষিত নেই।",
+    "notificationLoading": "বিজ্ঞপ্তির পছন্দ লোড হচ্ছে…",
+    "notificationUnavailable": "বিজ্ঞপ্তির পছন্দ লোড বা আপডেট করা যায়নি। আবার চেষ্টা করুন।"
   },
   "chat": {
     "eyebrow": "আপনার জ্যোতিষী",
