@@ -1,4 +1,4 @@
-const CACHE_NAME = "rashikotha-shell-v1";
+const CACHE_NAME = "rashikotha-shell-v2";
 const APP_SHELL = [
   "/offline.html",
   "/manifest.webmanifest",
@@ -28,11 +28,9 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter(
-              (key) => key.startsWith("rashikotha-") && key !== CACHE_NAME,
-            )
-            .map((key) => caches.delete(key)),
+          keys.filter((key) => key.startsWith("rashikotha-")).map((key) =>
+            caches.delete(key),
+          ),
         ),
       )
       .then(() => self.clients.claim()),

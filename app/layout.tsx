@@ -47,7 +47,12 @@ export const metadata: Metadata = {
     template: "%s | রাশিকথা",
   },
   manifest: "/manifest.webmanifest",
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/logo-img/rashikothapr-icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
