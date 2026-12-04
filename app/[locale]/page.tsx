@@ -83,7 +83,7 @@ export default async function HomePage({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,rgba(91,47,160,0.16)_1px,transparent_0)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_50%_0%,black,transparent_72%)]"
         />
-        <div className="mx-auto max-w-6xl px-4 py-16 bg-red-600 md:px-6 md:pt-20 md:pb-24 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-14 md:px-6 md:pt-20 md:pb-24 lg:px-8">
           <CurrentDate locale={appLocale} />
 
           <div className="mx-auto max-w-4xl text-center">
@@ -295,14 +295,14 @@ export default async function HomePage({
               </details>
             ))}
           </div>
-          <Link
-            href="/faq"
-            locale={appLocale}
-            className="mt-4 inline-flex min-h-10 items-center gap-2 text-small font-semibold text-primary hover:underline"
-          >
-            {t("moreQuestions")}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          {/* <Link
+          href="/faq"
+          locale={appLocale}
+          className="mt-4 inline-flex min-h-10 items-center gap-2 text-small font-semibold text-primary hover:underline"
+        >
+          {t("moreQuestions")}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link> */}
         </section>
       </main>
     </>

@@ -178,6 +178,7 @@
     "compatibleSignsTitle": "अनुकूल राशियाँ",
     "luckyDays": "शुभ दिन और तारीखें",
     "artworkAlt": "{sign} राशि का नक्षत्र चित्र",
+    "artworkCredit": "यूरेनियाज़ मिरर, 1824। सिडनी हॉल द्वारा उत्कीर्णन, पब्लिक डोमेन।",
     "otherSignsForPeriod": "अन्य राशियों का {period} राशिफल",
     "loading": "राशिफल लोड हो रहा है…",
     "unavailable": "इस समय राशिफल उपलब्ध नहीं है। कृपया बाद में फिर प्रयास करें।",
@@ -210,7 +211,40 @@
     "luckyLink": "शुभ जानकारी देखें",
     "otherSigns": "अन्य राशियों का आज का राशिफल",
     "compatibilityLink": "राशियों की तुलना करें",
-    "luckyDetails": "शुभ जानकारी"
+    "luckyDetails": "शुभ जानकारी",
+    "heroIntro": "{sign} राशि के लिए ग्रहीय मार्गदर्शन, क्षेत्रवार पूर्वानुमान और शुभ संकेत।",
+    "overviewHighlights": "मुख्य मार्गदर्शन और झलकियाँ",
+    "loveTitle": "प्रेम और रिश्ते",
+    "careerTitle": "करियर और व्यवसाय",
+    "moneyTitle": "धन और वित्त",
+    "healthTitle": "स्वास्थ्य और कल्याण",
+    "familyTitle": "परिवार और घर",
+    "highlightsTitle": "दैनिक झलकियाँ",
+    "skySnapshotTitle": "आकाशीय स्थिति",
+    "directionNames": {
+      "North": "उत्तर",
+      "South": "दक्षिण",
+      "East": "पूर्व",
+      "West": "पश्चिम",
+      "Northeast": "उत्तर-पूर्व",
+      "Northwest": "उत्तर-पश्चिम",
+      "Southeast": "दक्षिण-पूर्व",
+      "Southwest": "दक्षिण-पश्चिम"
+    },
+    "gemNames": {
+      "Ruby": "माणिक्य",
+      "Emerald": "पन्ना",
+      "Agate": "अकीक",
+      "Pearl": "मोती",
+      "Peridot": "पेरिडॉट",
+      "Sapphire": "नीलम",
+      "Opal": "ओपल",
+      "Topaz": "पुखराज",
+      "Turquoise": "फ़िरोज़ा",
+      "Garnet": "गोमेद",
+      "Amethyst": "जमुनिया",
+      "Aquamarine": "एक्वामरीन"
+    }
   },
   "panjika": {
     "eyebrow": "बांग्ला पंचांग",
@@ -515,6 +549,7 @@
     "saved": "प्रोफ़ाइल अपडेट हो गई।"
   },
   "pwa": {
+    "install": "राशिकथा इंस्टॉल करें",
     "iosInstall": "iPhone या iPad पर इंस्टॉल करने के लिए Share दबाएँ, फिर “Add to Home Screen” चुनें।",
     "offline": "आप ऑफ़लाइन हैं। पहले खोले गए कुछ पेज दिख सकते हैं; नई जानकारी के लिए इंटरनेट चाहिए।"
   },

@@ -1,12 +1,15 @@
-import { formatDate, type AppLocale } from "@/src/lib/i18n-format";
-import { Check } from "lucide-react";
-import { Link } from "@/src/i18n/navigation";
+import type { SkyFacts } from "@/src/lib/astro";
 import type { HoroscopePageData } from "@/src/lib/horoscope/service";
+import type { AppLocale } from "@/src/lib/i18n-format";
+import { DailyHighlights } from "@/src/components/horoscope/daily-highlights";
+import {
+  HoroscopeCategorySection,
+  type HoroscopeCategoryItem,
+} from "@/src/components/horoscope/horoscope-category-section";
+import { HoroscopeOverview } from "@/src/components/horoscope/horoscope-overview";
+import { LuckyElements } from "@/src/components/horoscope/lucky-elements";
 import { PeriodSpecificReading } from "@/src/components/horoscope/period-specific-reading";
 import { RetryHoroscope } from "@/src/components/horoscope/retry-horoscope";
-
-const categoryKeys = ["love", "career", "money", "health", "family"] as const;
-const dailyRatingKeys = ["money", "family", "love", "career"] as const;
 
 function periodContent(
   data: HoroscopePageData,
@@ -18,235 +21,190 @@ function periodContent(
   return undefined;
 }
 
-function displayLuckyDays(values: string[], locale: AppLocale) {
-  return values
-    .map((value) => {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-        return formatDate(new Date(`${value}T06:00:00.000Z`), locale, {
-          day: "numeric",
-          month: "short",
-        });
-      }
-      if (/^\d{1,2}$/.test(value)) {
-        const month = Number(value);
-        if (month >= 1 && month <= 12) {
-          const monthName = new Intl.DateTimeFormat(
-            locale === "bn" ? "bn-BD" : locale === "hi" ? "hi-IN" : "en-US",
-            { month: "short", timeZone: "UTC" },
-          ).format(new Date(Date.UTC(2026, month - 1, 1)));
-          return monthName;
-        }
-      }
-      return value;
-    })
-    .join(", ");
-}
-
 export function DailyHoroscope({
   locale,
   period = "daily",
-  labels,
-  moreLinks,
+  dateLabel,
+  sky,
   data,
+  labels,
 }: {
   locale: AppLocale;
   period?: "daily" | "weekly" | "monthly" | "yearly";
+  dateLabel: string;
+  sky: SkyFacts;
+  data: HoroscopePageData | null;
   labels: {
-    loading: string;
     unavailable: string;
     retry: string;
     summary: string;
-    ratingsTitle?: string;
-    relationship?: string;
+    overviewHighlights: string;
+    ratingsTitle: string;
+    relationship: string;
+    luckyTitle: string;
     luckyNumber: string;
     luckyColor: string;
-    luckyTitle?: string;
-    luckyDirection?: string;
-    luckyDays?: string;
-    advice?: string;
-    caution?: string;
-    moreTitle?: string;
+    luckyDirection: string;
+    luckyDays: string;
+    caution: string;
+    gemstone: string;
+    highlightsTitle: string;
+    skySnapshotTitle: string;
+    tithi: string;
+    moon: string;
+    phase: string;
     moodRating: string;
     bestDates: string;
     carefulDates: string;
     keyMonths: string;
     monthRating: string;
-    ruler?: string;
-    gemstone?: string;
-    categories: Record<(typeof categoryKeys)[number], string>;
-    ratings: string;
+    categories: {
+      love: string;
+      career: string;
+      money: string;
+      health: string;
+      family: string;
+    };
+    categoryTitles: {
+      love: string;
+      career: string;
+      money: string;
+      health: string;
+      family: string;
+    };
+    paksha: Record<string, string>;
+    tithiNames: Record<string, string>;
+    moonPhaseNames: Record<string, string>;
+    directionNames: Record<string, string>;
+    gemNames: Record<string, string>;
   };
-  moreLinks?: { href: string; label: string }[];
-  data: HoroscopePageData | null;
 }) {
-  const horoscope = data;
-  const ratingKeys = period === "daily" ? dailyRatingKeys : categoryKeys;
+  const categoryItems: HoroscopeCategoryItem[] = data
+    ? [
+        {
+          key: "love",
+          title: labels.categoryTitles.love,
+          text: data.love,
+          rating: data.ratings.love,
+        },
+        {
+          key: "career",
+          title: labels.categoryTitles.career,
+          text: data.career,
+          rating: data.ratings.career,
+        },
+        {
+          key: "money",
+          title: labels.categoryTitles.money,
+          text: data.money,
+          rating: data.ratings.money,
+        },
+        {
+          key: "health",
+          title: labels.categoryTitles.health,
+          text: data.health,
+          rating: data.ratings.health,
+        },
+        {
+          key: "family",
+          title: labels.categoryTitles.family,
+          text: data.family,
+          rating: data.ratings.family,
+        },
+      ]
+    : [];
 
   return (
-    <section className="mt-8">
-      {!horoscope ? (
-        <div
-          role="status"
-          className="mt-5 rounded-2xl border border-border bg-card p-5"
-        >
-          <p className="text-small text-muted-foreground">
-            {labels.unavailable}
-          </p>
-          <RetryHoroscope label={labels.retry} />
-        </div>
-      ) : null}
-      {horoscope ? (
-        <div className="mt-5 space-y-5">
-          <div className="rounded-3xl border border-primary/15 bg-primary/5 p-5 md:p-8">
-            <p className="text-small font-semibold text-primary">
-              {horoscope.startDate}
+    <section className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+      <div className="min-w-0 space-y-6">
+        {!data ? (
+          <div
+            role="status"
+            className="rounded-3xl border border-border bg-card p-6 shadow-card"
+          >
+            <p className="text-body text-muted-foreground">
+              {labels.unavailable}
             </p>
-            <h2 className="mt-2 text-h2 font-semibold">{labels.summary}</h2>
-            <p className="mt-3 max-w-[68ch] whitespace-pre-line text-body-lg leading-8">
-              {horoscope.reading}
-            </p>
+            <RetryHoroscope label={labels.retry} />
           </div>
-          <PeriodSpecificReading
-            period={period}
-            content={periodContent(horoscope, period)}
+        ) : (
+          <>
+            <HoroscopeOverview
+              dateLabel={dateLabel}
+              summaryTitle={labels.summary}
+              summary={data.summary}
+              highlightsTitle={labels.overviewHighlights}
+              advice={data.advice}
+              cautionTitle={labels.caution}
+              caution={data.caution}
+            />
+            {/* <h6>hello all bainchod):</h6> */}
+
+            <PeriodSpecificReading
+              period={period}
+              content={periodContent(data, period)}
+              locale={locale}
+              labels={{
+                moodRating: labels.moodRating,
+                bestDates: labels.bestDates,
+                carefulDates: labels.carefulDates,
+                keyMonths: labels.keyMonths,
+                monthRating: labels.monthRating,
+              }}
+            />
+
+            <HoroscopeCategorySection
+              locale={locale}
+              items={categoryItems}
+              ratingLabel={labels.ratingsTitle}
+            />
+          </>
+        )}
+      </div>
+
+      <aside className="min-w-0 space-y-6 lg:sticky lg:top-20">
+        {data ? (
+          <LuckyElements
             locale={locale}
+            luckyNumber={data.luckyNumber}
+            luckyColor={data.luckyColor}
+            luckyColorHex={data.luckyColorHex}
+            luckyDirection={data.luckyDirection}
+            gemstone={data.sign.gem}
+            luckyDays={data.content.lucky.days}
             labels={{
-              moodRating: labels.moodRating,
-              bestDates: labels.bestDates,
-              carefulDates: labels.carefulDates,
-              keyMonths: labels.keyMonths,
-              monthRating: labels.monthRating,
+              title: labels.luckyTitle,
+              luckyNumber: labels.luckyNumber,
+              luckyColor: labels.luckyColor,
+              luckyDirection: labels.luckyDirection,
+              gemstone: labels.gemstone,
+              luckyDays: labels.luckyDays,
+              directionNames: labels.directionNames,
+              gemNames: labels.gemNames,
             }}
           />
-          <section className="rounded-2xl border border-border bg-card p-5 md:p-7">
-            <h2 className="text-h2 font-semibold">
-              {labels.ratingsTitle ?? labels.ratings}
-            </h2>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {ratingKeys.map((key) => (
-                <article
-                  key={key}
-                  className="rounded-xl bg-secondary/60 p-4 text-center"
-                >
-                  <h3 className="text-small font-semibold">
-                    {key === "love" && period === "daily"
-                      ? (labels.relationship ?? labels.categories[key])
-                      : labels.categories[key]}
-                  </h3>
-                  <p
-                    className="mt-2 text-lg tracking-[0.12em] text-primary"
-                    aria-label={`${labels.categories[key]}: ${horoscope.ratings[key]} / 5`}
-                  >
-                    {"★".repeat(horoscope.ratings[key])}
-                    <span className="text-muted-foreground/40">
-                      {"★".repeat(5 - horoscope.ratings[key])}
-                    </span>
-                  </p>
-                </article>
-              ))}
-            </div>
-          </section>
-          {moreLinks?.length ? (
-            <section className="rounded-2xl border border-border bg-card p-5 md:p-7">
-              <h2 className="text-h2 font-semibold">{labels.moreTitle}</h2>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {moreLinks.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    locale={locale}
-                    className="inline-flex min-h-10 items-center rounded-full border border-border bg-background px-4 text-small font-semibold transition hover:border-primary/30 hover:text-primary"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ) : null}
-          <section className="rounded-2xl border border-primary/15 bg-primary/5 p-5 md:p-7">
-            <h2 className="text-h2 font-semibold">
-              {labels.luckyTitle ?? labels.luckyNumber}
-            </h2>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {[
-                {
-                  label: labels.luckyNumber,
-                  value: String(horoscope.luckyNumber),
-                },
-                { label: labels.luckyColor, value: horoscope.luckyColor },
-                ...(labels.luckyDirection && horoscope.luckyDirection
-                  ? [
-                      {
-                        label: labels.luckyDirection,
-                        value: horoscope.luckyDirection,
-                      },
-                    ]
-                  : []),
-                ...(labels.gemstone
-                  ? [{ label: labels.gemstone, value: horoscope.sign.gem }]
-                  : []),
-                ...(labels.luckyDays && horoscope.content.lucky.days.length
-                  ? [
-                      {
-                        label: labels.luckyDays,
-                        value: displayLuckyDays(
-                          horoscope.content.lucky.days,
-                          locale,
-                        ),
-                      },
-                    ]
-                  : []),
-              ].map((item) => (
-                <div key={item.label} className="rounded-xl bg-card p-4">
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
-                  <p className="mt-1 flex items-center gap-2 font-semibold">
-                    {item.label === labels.luckyColor ? (
-                      <span
-                        aria-hidden="true"
-                        className="size-3 rounded-full bg-accent ring-2 ring-accent/20"
-                        style={{
-                          backgroundColor:
-                            item.label === labels.luckyColor
-                              ? horoscope.luckyColorHex
-                              : undefined,
-                        }}
-                      />
-                    ) : null}
-                    {item.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-          {labels.advice && horoscope.advice?.length ? (
-            <section className="rounded-2xl border border-border bg-card p-5 md:p-7">
-              <h2 className="text-h2 font-semibold">{labels.advice}</h2>
-              <ul className="mt-4 space-y-3">
-                {horoscope.advice.map((item, index) => (
-                  <li
-                    key={`${index}-${item}`}
-                    className="flex gap-3 text-small text-muted-foreground"
-                  >
-                    <Check
-                      className="mt-0.5 size-5 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          {labels.caution && horoscope.caution ? (
-            <aside className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5 md:p-6">
-              <h2 className="text-h3 font-semibold">{labels.caution}</h2>
-              <p className="mt-2 text-small text-muted-foreground">
-                {horoscope.caution}
-              </p>
-            </aside>
-          ) : null}
-        </div>
-      ) : null}
+        ) : null}
+
+        <DailyHighlights
+          locale={locale}
+          ratings={data?.ratings ?? null}
+          sky={sky}
+          labels={{
+            highlightsTitle: labels.highlightsTitle,
+            skySnapshotTitle: labels.skySnapshotTitle,
+            tithi: labels.tithi,
+            moon: labels.moon,
+            phase: labels.phase,
+            categories:
+              period === "daily"
+                ? { ...labels.categories, love: labels.relationship }
+                : labels.categories,
+            paksha: labels.paksha,
+            tithiNames: labels.tithiNames,
+            moonPhaseNames: labels.moonPhaseNames,
+          }}
+        />
+      </aside>
     </section>
   );
 }

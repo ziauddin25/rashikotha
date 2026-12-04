@@ -2,9 +2,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { connection } from "next/server";
-import { ArrowLeft, ArrowRight, CalendarDays, Orbit } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DailyHoroscope } from "@/src/components/horoscope/daily-horoscope";
-import { SignArtwork } from "@/src/components/horoscope/sign-artwork";
+import {
+  DailyHoroscopeHero,
+  type HeroPeriodTab,
+} from "@/src/components/horoscope/daily-horoscope-hero";
+import { ZodiacImage } from "@/src/components/horoscope/zodiac-image";
 import { SkyTable } from "@/src/components/horoscope/sky-table";
 import { ShareCardBlock } from "@/src/components/horoscope/share-card-block";
 import { HoroscopeJsonLd } from "@/src/components/horoscope/horoscope-json-ld";
@@ -131,27 +135,34 @@ export async function SignHoroscopePage({
   slug,
   period,
   selector,
+  datesLabel,
+  artworkAlt,
 }: {
   locale: string;
   slug: string;
   period: HoroscopePeriod;
   selector?: string;
+  datesLabel: string;
+  artworkAlt: string;
 }) {
   const sign = zodiacSigns.find((item) => item.slug === slug);
   if (!sign || !["bn", "en", "hi"].includes(locale)) notFound();
   const appLocale = locale as AppLocale;
   setRequestLocale(locale);
   await connection();
+
   let range: HoroscopeDateRange;
   try {
     range = resolveHoroscopeDateRange(period, selector);
   } catch {
     notFound();
   }
+
   const t = await getTranslations("daily");
   const common = await getTranslations("common");
   const kundli = await getTranslations("kundli");
   const navigation = buildHoroscopeNavigation(period, slug, range);
+
   let data: HoroscopePageData | null = null;
   try {
     data = await getHoroscopeData({
@@ -163,12 +174,21 @@ export async function SignHoroscopePage({
   } catch {
     data = null;
   }
+
   const skyFacts = calculateSkyFactsBySign(
     new Date(`${range.start}T06:00:00.000Z`),
     DHAKA_OBSERVER,
   )[sign.en as ZodiacSignName];
+
   const name =
     appLocale === "bn" ? sign.bn : appLocale === "hi" ? sign.hi : sign.en;
+  const localizedSignDates =
+    appLocale === "bn"
+      ? sign.dates
+      : appLocale === "hi"
+        ? sign.datesHi
+        : sign.datesEn;
+
   const selectedDay =
     range.start === range.currentStart
       ? "today"
@@ -177,6 +197,7 @@ export async function SignHoroscopePage({
         : range.start === addDateDays(range.currentStart, 1)
           ? "tomorrow"
           : undefined;
+
   const titleKey =
     period === "daily"
       ? selectedDay === "tomorrow"
@@ -187,6 +208,7 @@ export async function SignHoroscopePage({
             ? "todayTitle"
             : "title"
       : `${period}Title`;
+
   const readingKey =
     period === "daily"
       ? selectedDay === "tomorrow"
@@ -197,140 +219,84 @@ export async function SignHoroscopePage({
             ? "todayReading"
             : "summary"
       : `${period}Reading`;
-  const periodTabs = [
+
+  const periodTabs: HeroPeriodTab[] = [
     {
       key: "today",
       href: navigation.periods.daily,
+      label: t("today"),
       current: period === "daily" && selectedDay !== "tomorrow",
     },
     {
       key: "tomorrow",
       href: navigation.periods.tomorrow,
+      label: t("tomorrow"),
       current: period === "daily" && selectedDay === "tomorrow",
     },
     {
       key: "weekly",
       href: navigation.periods.weekly,
+      label: common("weekly"),
       current: period === "weekly",
     },
     {
       key: "monthly",
       href: navigation.periods.monthly,
+      label: common("monthly"),
       current: period === "monthly",
     },
     {
       key: "yearly",
       href: navigation.periods.yearly,
+      label: common("yearly"),
       current: period === "yearly",
     },
-  ] as const;
+  ];
+
   const dateLabel = formatRange(period, range.start, range.end, appLocale);
   const localePrefix = appLocale === "bn" ? "" : `/${appLocale}`;
   const pagePath = `${localePrefix}/${period}/${slug}${selector ? `/${selector}` : ""}`;
   const absolutePageUrl = `${process.env.NEXT_PUBLIC_SITE_URL || "https://rashikotha.com"}${pagePath}`;
   const title = t(titleKey, { sign: name });
   const ruler = rulers[slug];
-  const relatedLinks = [
-    { href: `/zodiac/${slug}`, label: t("profileLink") },
-    { href: "/lucky", label: t("luckyLink") },
-    { href: "/compatibility", label: t("compatibilityLink") },
-    ...(["weekly", "monthly", "yearly"] as const)
-      .filter((item) => item !== period)
-      .map((item) => ({ href: `/${item}/${slug}`, label: common(item) })),
-  ];
+
+  const tithiNames = t.raw("tithiNames") as Record<string, string>;
+  const tithiQualities = t.raw("tithiQualities") as Record<string, string>;
+  const moonPhaseNames = t.raw("moonPhaseNames") as Record<string, string>;
+  const aspectNames = t.raw("aspectNames") as Record<string, string>;
+  const directionNames = t.raw("directionNames") as Record<string, string>;
+  const gemNames = t.raw("gemNames") as Record<string, string>;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
-      <header className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
-        <div className="hero-gradient px-5 py-7 text-center text-white md:px-10 md:py-9">
-          <p className="text-small font-semibold uppercase tracking-[0.14em] text-amber-100">
-            {sign.en} · {sign.datesEn}
-          </p>
-          <h1 className="mt-3 text-display font-bold leading-tight">{title}</h1>
-          <p className="mt-2 text-small text-white/80">
-            {transliterations[slug]} Rashi · {sign.en}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-small">
-              {elementTranslations[appLocale][sign.element]}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-small">
-              <Orbit className="size-3.5" aria-hidden="true" />
-              {t("ruler")}: {rulerTranslations[appLocale][ruler] ?? ruler}
-            </span>
-          </div>
-          <p className="mt-4 inline-flex items-center gap-2 text-small text-white/85">
-            <CalendarDays className="size-4" aria-hidden="true" />
-            {dateLabel}
-          </p>
-        </div>
+      <DailyHoroscopeHero
+        locale={appLocale}
+        slug={slug}
+        symbol={sign.symbol}
+        name={name}
+        nameEn={sign.en}
+        transliteration={transliterations[slug]}
+        elementKey={sign.element}
+        elementLabel={elementTranslations[appLocale][sign.element]}
+        rulerTitle={t("ruler")}
+        rulerLabel={rulerTranslations[appLocale][ruler] ?? ruler}
+        datesLabel={localizedSignDates}
+        dateLabel={dateLabel}
+        title={title}
+        introLine={t("heroIntro", { sign: name })}
+        artworkAlt={t("artworkAlt", { sign: name })}
+        periodNavLabel={t("periodNavigation")}
+        periodTabs={periodTabs}
+        profileHref={`/zodiac/${slug}`}
+        profileLabel={t("profileLink")}
+        compatibilityHref="/compatibility"
+        compatibilityLabel={t("compatibilityLink")}
+      />
 
-        <nav
-          aria-label={t("periodNavigation")}
-          className="sticky top-0 z-20 border-t border-border bg-card/95 p-2 backdrop-blur md:p-3"
-        >
-          <ul className="flex snap-x snap-mandatory flex-nowrap gap-2 overflow-x-auto whitespace-nowrap">
-            {periodTabs.map((item) => (
-              <li key={item.key} className="shrink-0 snap-start">
-                <Link
-                  href={item.href}
-                  locale={appLocale}
-                  aria-current={item.current ? "page" : undefined}
-                  className={
-                    item.current
-                      ? "inline-flex min-h-10 items-center rounded-full bg-primary px-5 text-small font-semibold text-primary-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                      : "inline-flex min-h-10 items-center rounded-full px-5 text-small font-semibold text-muted-foreground transition hover:bg-secondary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  }
-                >
-                  {item.key === "weekly" ||
-                  item.key === "monthly" ||
-                  item.key === "yearly"
-                    ? common(item.key)
-                    : t(item.key)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
-
-      {period === "daily" ? (
-        <nav
-          aria-label={t("dayNavigation")}
-          className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3"
-        >
-          {range.start > addDateDays(range.currentStart, -30) ? (
-            <Link
-              href={navigation.prev.url}
-              locale={appLocale}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-small font-semibold text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              {t("previousDay")}
-            </Link>
-          ) : (
-            <span aria-hidden="true" className="min-w-20" />
-          )}
-          <span className="text-center text-small font-semibold">
-            {dateLabel}
-          </span>
-          {range.start < addDateDays(range.currentStart, 7) ? (
-            <Link
-              href={navigation.next.url}
-              locale={appLocale}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-small font-semibold text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              {t("nextDay")}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          ) : (
-            <span aria-hidden="true" className="min-w-20" />
-          )}
-        </nav>
-      ) : (
+      {period !== "daily" ? (
         <nav
           aria-label={t("periodStepper")}
-          className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3"
+          className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3"
         >
           <Link
             href={navigation.prev.url}
@@ -352,37 +318,47 @@ export async function SignHoroscopePage({
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </nav>
-      )}
-
-      <SignArtwork slug={slug} alt={t("artworkAlt", { sign: name })} />
+      ) : null}
+      
+      <div className="mx-auto w-full max-w-md lg:max-w-none">
+        <ZodiacImage
+            slug={slug}
+            alt={artworkAlt}
+            caption={`${name} · ${datesLabel}`}
+            preload
+        />
+      </div>
 
       <DailyHoroscope
         locale={appLocale}
         period={period}
-        moreLinks={relatedLinks}
+        dateLabel={dateLabel}
+        sky={skyFacts}
         data={data}
         labels={{
-          loading: t("loading"),
           unavailable: t("unavailable"),
           retry: t("retry"),
           summary: t(readingKey),
+          overviewHighlights: t("overviewHighlights"),
           ratingsTitle: t("ratingsTitle"),
           relationship: t("relationship"),
           luckyTitle: t("luckyTitle"),
-          moreTitle: t("moreTitle"),
+          luckyNumber: t("luckyNumber"),
+          luckyColor: t("luckyColor"),
+          luckyDirection: t("luckyDirection"),
+          luckyDays: t("luckyDays"),
+          caution: t("caution"),
+          gemstone: t("gemstone"),
+          highlightsTitle: t("highlightsTitle"),
+          skySnapshotTitle: t("skySnapshotTitle"),
+          tithi: t("tithi"),
+          moon: t("moonPosition"),
+          phase: t("moonPhase"),
           moodRating: t("moodRating"),
           bestDates: t("bestDates"),
           carefulDates: t("carefulDates"),
           keyMonths: t("keyMonths"),
           monthRating: t("monthRating"),
-          luckyNumber: t("luckyNumber"),
-          luckyColor: t("luckyColor"),
-          luckyDirection: t("luckyDirection"),
-          luckyDays: t("luckyDays"),
-          advice: t("advice"),
-          caution: t("caution"),
-          ruler: t("ruler"),
-          gemstone: t("gemstone"),
           categories: {
             love: t("love"),
             career: t("career"),
@@ -390,17 +366,34 @@ export async function SignHoroscopePage({
             health: t("health"),
             family: t("family"),
           },
-          ratings: t("ratings"),
+          categoryTitles: {
+            love: t("loveTitle"),
+            career: t("careerTitle"),
+            money: t("moneyTitle"),
+            health: t("healthTitle"),
+            family: t("familyTitle"),
+          },
+          paksha: {
+            Shukla: t("brightFortnight"),
+            Krishna: t("darkFortnight"),
+          },
+          tithiNames,
+          moonPhaseNames,
+          directionNames,
+          gemNames,
         }}
       />
 
       <section
-        className="mt-10 rounded-2xl border border-border bg-card p-5 md:p-7"
+        className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-card md:p-8"
         aria-labelledby="daily-planets-title"
       >
         <h2 id="daily-planets-title" className="text-h2 font-semibold">
           {t("planetaryTitle")}
         </h2>
+        <p className="mt-1.5 text-small text-muted-foreground">
+          {t("planetaryDescription")}
+        </p>
         <SkyTable
           facts={skyFacts}
           locale={appLocale}
@@ -419,10 +412,10 @@ export async function SignHoroscopePage({
               Shukla: t("brightFortnight"),
               Krishna: t("darkFortnight"),
             },
-            tithiNames: t.raw("tithiNames") as Record<string, string>,
-            tithiQualities: t.raw("tithiQualities") as Record<string, string>,
-            moonPhaseNames: t.raw("moonPhaseNames") as Record<string, string>,
-            aspectNames: t.raw("aspectNames") as Record<string, string>,
+            tithiNames,
+            tithiQualities,
+            moonPhaseNames,
+            aspectNames,
             planetNames: {
               Sun: kundli("sun"),
               Moon: kundli("moon"),
@@ -440,7 +433,7 @@ export async function SignHoroscopePage({
 
       <ShareCardBlock
         imageUrl={`/api/v1/card/${period}/${appLocale}/${range.start}/${slug}?v=3`}
-        pageUrl={`${process.env.NEXT_PUBLIC_SITE_URL || "https://rashikotha.com"}${appLocale === "bn" ? "" : `/${appLocale}`}/${period}/${slug}${selector ? `/${selector}` : ""}`}
+        pageUrl={absolutePageUrl}
         title={`${name} · ${dateLabel}`}
         labels={{
           title: t("shareTitle"),
@@ -464,52 +457,66 @@ export async function SignHoroscopePage({
         signLabel={name}
       />
 
-      <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-7">
-        <h2 className="text-h2 font-semibold">
-          {t("profileSectionTitle", { sign: name })}
-        </h2>
-        <p className="mt-2 text-small text-muted-foreground">
-          {t("profileSectionBody", { sign: name })}
-        </p>
-        <Link
-          href={`/zodiac/${slug}`}
-          locale={appLocale}
-          className="mt-4 inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-small font-semibold text-primary-foreground"
-        >
-          {t("profileLink")}
-        </Link>
-      </section>
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <section className="rounded-3xl border border-border bg-card p-6 md:p-7">
+          <h2 className="text-h2 font-semibold">
+            {t("profileSectionTitle", { sign: name })}
+          </h2>
+          <p className="mt-2 text-small leading-6 text-muted-foreground">
+            {t("profileSectionBody", { sign: name })}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Link
+              href={`/zodiac/${slug}`}
+              locale={appLocale}
+              className="inline-flex min-h-10 items-center rounded-full bg-primary px-5 text-small font-semibold text-primary-foreground transition hover:bg-primary/90"
+            >
+              {t("profileLink")}
+            </Link>
+            <Link
+              href="/lucky"
+              locale={appLocale}
+              className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-small font-semibold transition hover:bg-secondary"
+            >
+              {t("luckyLink")}
+            </Link>
+          </div>
+        </section>
 
-      <section className="mt-8 rounded-2xl border border-border bg-card p-5 md:p-7">
-        <h2 className="text-h2 font-semibold">{t("compatibleSignsTitle")}</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {(compatibleSigns[slug] ?? []).map((match) => {
-            const matchSign = zodiacSigns.find((item) => item.slug === match)!;
-            const matchName =
-              appLocale === "bn"
-                ? matchSign.bn
-                : appLocale === "hi"
-                  ? matchSign.hi
-                  : matchSign.en;
-            return (
-              <Link
-                key={match}
-                href={navigation.otherSign(match)}
-                locale={appLocale}
-                className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-small font-semibold hover:border-primary/30 hover:text-primary"
-              >
-                {matchName}
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+        <section className="rounded-3xl border border-border bg-card p-6 md:p-7">
+          <h2 className="text-h2 font-semibold">{t("compatibleSignsTitle")}</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {(compatibleSigns[slug] ?? []).map((match) => {
+              const matchSign = zodiacSigns.find(
+                (item) => item.slug === match,
+              )!;
+              const matchName =
+                appLocale === "bn"
+                  ? matchSign.bn
+                  : appLocale === "hi"
+                    ? matchSign.hi
+                    : matchSign.en;
+              return (
+                <Link
+                  key={match}
+                  href={navigation.otherSign(match)}
+                  locale={appLocale}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-small font-semibold transition hover:border-primary/30 hover:text-primary"
+                >
+                  <span aria-hidden="true">{matchSign.symbol}</span>
+                  {matchName}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      </div>
 
-      <p className="mt-6 text-xs leading-5 text-muted-foreground">
+      <p className="mt-8 border-t border-border/70 pt-5 text-xs leading-5 text-muted-foreground">
         {t("disclaimer")}
       </p>
 
-      <section className="mt-10" aria-labelledby="other-signs-title">
+      <section className="mt-8" aria-labelledby="other-signs-title">
         <h2 id="other-signs-title" className="text-h2 font-semibold">
           {t("otherSignsForPeriod", { period: common(period) })}
         </h2>
@@ -552,12 +559,19 @@ export function SignHoroscopeBoundary(props: {
       fallback={
         <div
           aria-busy="true"
-          className="mx-auto max-w-6xl space-y-5 px-4 py-8 md:px-6 md:py-12"
+          className="mx-auto max-w-6xl space-y-6 px-4 py-8 md:px-6 md:py-12"
         >
-          <div className="h-64 animate-pulse rounded-3xl bg-secondary" />
-          <div className="h-12 animate-pulse rounded-full bg-secondary" />
-          <div className="aspect-[16/9] animate-pulse rounded-3xl bg-secondary" />
-          <div className="h-52 animate-pulse rounded-2xl bg-secondary" />
+          <div className="h-80 animate-pulse rounded-3xl bg-secondary" />
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="space-y-6">
+              <div className="h-56 animate-pulse rounded-3xl bg-secondary" />
+              <div className="h-96 animate-pulse rounded-3xl bg-secondary" />
+            </div>
+            <div className="space-y-6">
+              <div className="h-64 animate-pulse rounded-2xl bg-secondary" />
+              <div className="h-64 animate-pulse rounded-2xl bg-secondary" />
+            </div>
+          </div>
         </div>
       }
     >
