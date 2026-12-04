@@ -21,7 +21,7 @@ export function LogoMark({ className }: { className?: string }) {
       <Image
         src="/logo-img/rashikothapr-icon.png"
         alt=""
-        width={80}
+        width={76}
         height={80}
         loading="eager"
         className="size-full object-cover"
