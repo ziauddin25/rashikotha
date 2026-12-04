@@ -418,7 +418,24 @@
     "developers": "Developers",
     "faq": "FAQ",
     "settings": "Profile settings",
-    "disclaimer": "This horoscope is for guidance and entertainment. Consult qualified professionals for important decisions."
+    "disclaimer": "This horoscope is for guidance and entertainment. Consult qualified professionals for important decisions.",
+    "horoscopeGroup": "Horoscope",
+    "toolsGroup": "Tools",
+    "infoGroup": "Learn",
+    "daily": "Today's horoscope",
+    "weekly": "Weekly horoscope",
+    "monthly": "Monthly horoscope",
+    "yearly": "Yearly horoscope",
+    "compatibility": "Compatibility",
+    "lucky": "Lucky elements",
+    "moon": "Moon position",
+    "planets": "Planet positions",
+    "panjika": "Panjika",
+    "kundli": "Kundli",
+    "dreams": "Dream meanings",
+    "glossary": "Glossary",
+    "account": "My account",
+    "aboutPage": "About us"
   },
   "dreams": {
     "eyebrow": "Dream dictionary",
@@ -498,7 +515,6 @@
     "saved": "Profile updated."
   },
   "pwa": {
-    "install": "Install Rashikotha",
     "iosInstall": "To install on iPhone or iPad, tap Share, then “Add to Home Screen.”",
     "offline": "You’re offline. Saved public pages may still open; live data needs a connection."
   },

@@ -1,20 +1,18 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { after, connection } from "next/server";
+import { connection } from "next/server";
 import {
   ArrowRight,
   BookOpen,
-  CalendarDays,
   HeartHandshake,
   MoonStar,
-  Sparkles,
+  Star,
   Telescope,
 } from "lucide-react";
 import { SignCard } from "@/src/components/horoscope/sign-card";
+import { CurrentDate } from "@/src/components/home/current-date";
 import { LuckyHighlights } from "@/src/components/horoscope/lucky-highlights";
 import { zodiacSigns } from "@/src/constants/signs";
-import { ensureDailyCardFiles } from "@/src/lib/daily-cards/generate";
 import {
-  formatDate,
   getDhakaDate,
   type AppLocale,
 } from "@/src/lib/i18n-format";
@@ -22,6 +20,21 @@ import { getTodayHoroscopes } from "@/src/lib/api/public";
 import { Link } from "@/src/i18n/navigation";
 
 export const instant = false;
+
+const SIGN_COLORS: Record<string, { bg: string; glyph: string }> = {
+  aries: { bg: "#f5d4cc", glyph: "#c95a4b" },
+  taurus: { bg: "#dce5d0", glyph: "#79935a" },
+  gemini: { bg: "#f5e9c8", glyph: "#c9a13a" },
+  cancer: { bg: "#dde6ec", glyph: "#7a93a8" },
+  leo: { bg: "#f5e0c0", glyph: "#c98a3a" },
+  virgo: { bg: "#e0e3d0", glyph: "#7a8559" },
+  libra: { bg: "#f0d8df", glyph: "#c47a8e" },
+  scorpio: { bg: "#e5cccd", glyph: "#9a4a55" },
+  sagittarius: { bg: "#dfd2e3", glyph: "#866ba0" },
+  capricorn: { bg: "#d4dac8", glyph: "#5e6e4d" },
+  aquarius: { bg: "#d2e0e5", glyph: "#5b8590" },
+  pisces: { bg: "#d6e3dc", glyph: "#5d8c79" },
+};
 
 export default async function HomePage({
   params,
@@ -31,24 +44,12 @@ export default async function HomePage({
   const { locale } = await params;
   const appLocale = locale as AppLocale;
   setRequestLocale(locale);
-  await connection();
 
   const t = await getTranslations("home");
   const nav = await getTranslations("nav");
-  const now = new Date();
   const today = getDhakaDate();
-  if (!process.env.VERCEL) {
-    after(async () => {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_SITE_URL ??
-        `http://127.0.0.1:${process.env.PORT ?? "3000"}`;
-      try {
-        await ensureDailyCardFiles(today, baseUrl);
-      } catch (error) {
-        console.error("Daily card image generation failed:", error);
-      }
-    });
-  }
+  await connection();
+
   let dailyHoroscopes: Awaited<ReturnType<typeof getTodayHoroscopes>> = [];
   try {
     dailyHoroscopes = await getTodayHoroscopes(appLocale, today);
@@ -64,85 +65,98 @@ export default async function HomePage({
 
   const tools = [
     { key: "compatibility", href: "/compatibility", icon: HeartHandshake },
-    { key: "panjika", href: "/panjika", icon: CalendarDays },
-    { key: "moon", href: "/moon", icon: MoonStar },
-    { key: "kundli", href: "/kundli", icon: Sparkles },
+    { key: "panjika", href: "/panjika", icon: MoonStar },
+    { key: "moon", href: "/moon", icon: Telescope },
+    { key: "kundli", href: "/kundli", icon: BookOpen },
     { key: "dreams", href: "/dreams", icon: BookOpen },
     { key: "glossary", href: "/glossary", icon: Telescope },
   ] as const;
 
   return (
     <>
-      <section className="hero-gradient relative isolate overflow-hidden text-white">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle,currentColor_1px,transparent_1px)] [background-size:24px_24px]" />
-        <div className="relative mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12 lg:px-8">
-          <div className="relative overflow-hidden rounded-[2rem] border border-amber-100/20 bg-slate-950/20 px-4 py-6 shadow-[0_24px_70px_-32px_rgba(14,8,36,0.8)] backdrop-blur-sm md:px-8 md:py-8">
+      <section className="relative isolate overflow-hidden border-b border-border/60">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_0%,rgba(139,92,246,0.18),transparent_70%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,rgba(91,47,160,0.16)_1px,transparent_0)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_50%_0%,black,transparent_72%)]"
+        />
+        <div className="mx-auto max-w-6xl px-4 py-16 bg-red-600 md:px-6 md:pt-20 md:pb-24 lg:px-8">
+          <CurrentDate locale={appLocale} />
+
+          <div className="mx-auto max-w-4xl text-center">
+            <h1 className="text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-foreground">
+              {t("title")}
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-body-lg leading-relaxed text-muted-foreground md:text-xl">
+              {t("subtitle")}
+            </p>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full border border-amber-100/10"
+              className="mt-8 flex items-center justify-center gap-3 text-amber-500"
             >
-              <div className="absolute inset-8 rounded-full border border-white/10" />
-              <div className="absolute inset-16 rounded-full border border-amber-100/10" />
-            </div>
-            <div className="relative">
-              <div className="flex items-center justify-between gap-3 text-small">
-                <span className="inline-flex items-center gap-2 font-semibold text-amber-100">
-                  <Sparkles className="size-4" aria-hidden="true" />
-                  Rashikotha
-                </span>
-                <time
-                  dateTime={today}
-                  className="inline-flex items-center gap-2 text-white/75"
-                >
-                  <CalendarDays className="size-4" aria-hidden="true" />
-                  {formatDate(now, appLocale)}
-                </time>
-              </div>
-
-              <div className="mx-auto mt-7 max-w-3xl text-center">
-                <h1 className="text-display font-bold leading-[1.15]">
-                  {t("todaySigns")}
-                </h1>
-                <p className="mx-auto mt-3 max-w-2xl text-body-lg text-white/85">
-                  {t("bannerPrompt")}
-                </p>
-              </div>
-
-              <nav
-                aria-label={t("chooseSign")}
-                className="mx-auto mt-7 grid max-w-5xl grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3 md:grid-cols-6"
-              >
-                {zodiacSigns.map((sign) => {
-                  const name =
-                    appLocale === "bn"
-                      ? sign.bn
-                      : appLocale === "hi"
-                        ? sign.hi
-                        : sign.en;
-                  return (
-                    <Link
-                      key={sign.slug}
-                      href={`/daily/${sign.slug}`}
-                      locale={appLocale}
-                      className="group flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-2 py-3 text-small font-semibold text-white transition hover:-translate-y-0.5 hover:border-amber-200/60 hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="text-2xl leading-none text-amber-200 transition group-hover:scale-110"
-                      >
-                        {sign.symbol}
-                      </span>
-                      <span>{name}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
+              <span className="h-px w-12 bg-gradient-to-r from-transparent to-amber-400/70" />
+              <Star className="size-4 fill-amber-400/70" />
+              <span className="h-px w-12 bg-gradient-to-l from-transparent to-amber-400/70" />
             </div>
           </div>
+
+          <nav
+            aria-label={t("chooseSign")}
+            className="mx-auto mt-8 grid max-w-5xl grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6"
+          >
+            {zodiacSigns.map((sign) => {
+              const name =
+                appLocale === "bn"
+                  ? sign.bn
+                  : appLocale === "hi"
+                    ? sign.hi
+                    : sign.en;
+              const dates =
+                appLocale === "bn"
+                  ? sign.dates
+                  : appLocale === "hi"
+                    ? sign.datesHi
+                    : sign.datesEn;
+              const colors = SIGN_COLORS[sign.slug] ?? {
+                bg: "#eee9f8",
+                glyph: "#5b2fa0",
+              };
+              return (
+                <Link
+                  key={sign.slug}
+                  href={`/daily/${sign.slug}`}
+                  locale={appLocale}
+                  className="group flex flex-col items-center rounded-xl p-3 text-center transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-4"
+                >
+                  <span
+                    className="mb-2 grid size-14 place-items-center rounded-full transition-transform group-hover:scale-105 sm:size-16"
+                    style={{ backgroundColor: colors.bg }}
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="text-3xl leading-none sm:text-4xl"
+                      style={{ color: colors.glyph }}
+                    >
+                      {sign.symbol}
+                    </span>
+                  </span>
+                  <span className="text-sm font-medium tracking-tight text-foreground sm:text-[15px]">
+                    {name}
+                  </span>
+                  <span className="mt-0.5 text-[10px] text-muted-foreground sm:text-[11px]">
+                    {dates}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 md:px-6 md:py-14 lg:px-8">
+      <main className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16 lg:px-8">
         <section aria-labelledby="today-signs">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 id="today-signs" className="text-h2 font-semibold">
@@ -230,7 +244,7 @@ export default async function HomePage({
                 loading: t("luckyLoading"),
                 unavailable: t("luckyUnavailable"),
               }}
-              limit={12}
+              limit={7}
             />
             <Link
               href="/lucky"

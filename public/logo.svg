@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="rk-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3B1D78"/>
+      <stop offset="55%" stop-color="#5B2FA0"/>
+      <stop offset="100%" stop-color="#8A4FD0"/>
+    </linearGradient>
+    <linearGradient id="rk-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8AC14"/>
+      <stop offset="100%" stop-color="#F5D06A"/>
+    </linearGradient>
+    <mask id="rk-moon">
+      <rect width="48" height="48" fill="black"/>
+      <circle cx="22" cy="24" r="12.5" fill="white"/>
+      <circle cx="29.5" cy="20.5" r="11.5" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="url(#rk-bg)"/>
+  <circle cx="24" cy="24" r="18.5" fill="none" stroke="#F5D06A" stroke-opacity="0.22" stroke-width="1"/>
+  <ellipse cx="24" cy="24" rx="19" ry="8.5" fill="none" stroke="#F5D06A" stroke-opacity="0.38" stroke-width="1" transform="rotate(-28 24 24)"/>
+  <rect width="48" height="48" fill="#FAF8F4" mask="url(#rk-moon)"/>
+  <path d="M33.5 11l2.3 5.7 5.7 2.3-5.7 2.3-2.3 5.7-2.3-5.7-5.7-2.3 5.7-2.3z" fill="url(#rk-gold)"/>
+  <path d="M15.5 12.5l1.1 2.6 2.6 1.1-2.6 1.1-1.1 2.6-1.1-2.6-2.6-1.1 2.6-1.1z" fill="#F5D06A" opacity="0.85"/>
+  <circle cx="33" cy="32.5" r="1.6" fill="#F5D06A" opacity="0.9"/>
+  <circle cx="14.5" cy="35" r="1.2" fill="#F5D06A" opacity="0.7"/>
+</svg>
