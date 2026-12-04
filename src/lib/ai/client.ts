@@ -1,9 +1,29 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
+const REQUEST_INTERVAL_MS = 4_000;
+let nextRequestAt = 0;
+let requestQueue: Promise<void> = Promise.resolve();
+
+async function waitForGeminiTurn(): Promise<void> {
+  const previous = requestQueue;
+  let release!: () => void;
+  requestQueue = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await previous;
+  const now = Date.now();
+  const startAt = Math.max(now, nextRequestAt);
+  nextRequestAt = startAt + REQUEST_INTERVAL_MS;
+  release();
+  if (startAt > now) {
+    await new Promise((resolve) => setTimeout(resolve, startAt - now));
+  }
+}
+
 const aiConfigSchema = z.object({
   GEMINI_API_KEY: z.string().min(1),
-  AI_MODEL_WRITER: z.string().min(1).default("gemini-2.5-flash-lite"),
+  AI_MODEL_WRITER: z.string().min(1).default("gemini-3.1-flash-lite"),
 });
 
 function aiConfig() {
@@ -89,6 +109,7 @@ export function createGoogleGenAIClient(): StructuredAiClient {
   return {
     async createStructuredMessage(request) {
       try {
+        await waitForGeminiTurn();
         const response = await googleGenAI.models.generateContent({
           model: request.model,
           contents: request.prompt,

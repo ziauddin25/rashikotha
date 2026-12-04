@@ -236,6 +236,22 @@ describe("AI horoscope generation", () => {
     ]);
   });
 
+  it("accepts a localized lucky color name when the hex value is preserved", async () => {
+    const entries: Parameters<GenerationLogger>[0][] = [];
+    const localized = { ...validContent, luckyColor: "Blue" };
+    const { client, getCalls } = createClient(() => localized);
+
+    await expect(
+      translateHoroscope(validContent, "en", {
+        client,
+        logger: createLogger(entries),
+        model: "mock-writer",
+      }),
+    ).resolves.toEqual(localized);
+    expect(getCalls()).toBe(1);
+    expect(entries.map((entry) => entry.status)).toEqual(["passed"]);
+  });
+
   it("detects repeated openings across sign readings", () => {
     const repeated = {
       ...validContent,

@@ -439,7 +439,7 @@ export async function SignHoroscopePage({
       </section>
 
       <ShareCardBlock
-        imageUrl={`/api/v1/card/${period}/${appLocale}/${range.start}/${slug}`}
+        imageUrl={`/api/v1/card/${period}/${appLocale}/${range.start}/${slug}?v=3`}
         pageUrl={`${process.env.NEXT_PUBLIC_SITE_URL || "https://rashikotha.com"}${appLocale === "bn" ? "" : `/${appLocale}`}/${period}/${slug}${selector ? `/${selector}` : ""}`}
         title={`${name} · ${dateLabel}`}
         labels={{

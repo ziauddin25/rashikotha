@@ -10,21 +10,25 @@ import { db } from "@/src/lib/db";
 loadEnvConfig(process.cwd());
 
 async function main() {
+  const args = process.argv.slice(2);
+  const force = args.includes("--force");
   const date =
-    process.argv[2] ?? getPeriodStartDate(HoroscopePeriod.daily, new Date());
+    args.find((arg) => !arg.startsWith("--")) ??
+    getPeriodStartDate(HoroscopePeriod.daily, new Date());
   const parsedDate = z.iso.date().safeParse(date);
   if (!parsedDate.success) {
     throw new Error(
-      "Usage: pnpm exec tsx scripts/generate-daily.ts [YYYY-MM-DD]",
+      "Usage: pnpm exec tsx scripts/generate-daily.ts [YYYY-MM-DD] [--force]",
     );
   }
 
   const result = await generateHoroscopesForDate(
     HoroscopePeriod.daily,
     parsedDate.data,
+    { force },
   );
   console.log(
-    `Generated ${result.generated} localized daily horoscopes for ${result.startDate}.`,
+    `Generated ${result.generated} localized daily horoscopes for ${result.startDate}; skipped ${result.skipped} existing.`,
   );
 }
 

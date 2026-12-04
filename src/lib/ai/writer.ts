@@ -57,7 +57,10 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Unknown AI generation error";
 }
 
-function retryDelayMs(attempt: number): number {
+function retryDelayMs(attempt: number, status?: number): number {
+  if (status && status >= 500) {
+    return Math.min(4000 * 2 ** attempt, 16_000);
+  }
   return Math.min(1000 * 2 ** attempt, 8000);
 }
 
@@ -109,7 +112,13 @@ async function requestReviewedContent(input: {
       if (error instanceof StructuredAiError && !error.retryable) break;
       if (attempt < maxRetries) {
         await new Promise((resolve) =>
-          setTimeout(resolve, retryDelayMs(attempt)),
+          setTimeout(
+            resolve,
+            retryDelayMs(
+              attempt,
+              error instanceof StructuredAiError ? error.status : undefined,
+            ),
+          ),
         );
       }
       feedback = `The previous attempt failed: ${lastError}. Return a complete valid structured response.`;
@@ -251,8 +260,8 @@ export async function translateHoroscope(
       if (translated.luckyNumber !== source.luckyNumber) {
         issues.push("translation changed the source lucky number");
       }
-      if (translated.luckyColor !== source.luckyColor) {
-        issues.push("translation changed the source lucky color");
+      if (!translated.luckyColor.trim()) {
+        issues.push("translation has an empty lucky color");
       }
       if (translated.luckyColorHex !== source.luckyColorHex) {
         issues.push("translation changed the source lucky color hex value");

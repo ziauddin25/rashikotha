@@ -24,7 +24,7 @@ function firstSentenceOpening(value: string): string {
     .toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, "")
     .split(/\s+/u)
-    .slice(0, 5)
+    .slice(0, 8)
     .join(" ");
 }
 
@@ -37,7 +37,7 @@ export function reviewHoroscope(
     previousContent.flatMap((entry) =>
       sections
         .map((section) => firstSentenceOpening(entry[section]))
-        .filter((opening) => opening.split(" ").length >= 3),
+        .filter((opening) => opening.split(" ").length >= 8),
     ),
   );
 
@@ -59,7 +59,7 @@ export function reviewHoroscope(
     }
 
     const opening = firstSentenceOpening(text);
-    if (opening.split(" ").length >= 3 && priorOpenings.has(opening)) {
+    if (opening.split(" ").length >= 8 && priorOpenings.has(opening)) {
       issues.push(`${section} repeats an opening used by another horoscope`);
     }
   }

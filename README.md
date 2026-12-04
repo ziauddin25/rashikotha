@@ -67,7 +67,7 @@ The pure functions in `src/lib/astro` calculate geocentric planetary longitudes,
 
 ## Horoscope generation
 
-Set `GEMINI_API_KEY` and `DATABASE_URL` before using horoscope generation. The writer uses Google's official GenAI SDK and `AI_MODEL_WRITER` (defaults to `gemini-2.5-flash-lite`), returns schema-constrained JSON, validates content, reviews safety and repeated openings, and retries rejected drafts at most twice. Rate limits, timeouts, and temporary Gemini service/network failures receive up to two delayed retries; authentication, permission, and other non-retryable API errors stop immediately. English and Hindi are adapted from the reviewed Bangla source while preserving its ratings and lucky details. Planet positions and other sky facts continue to come only from the local astronomy engine; Gemini receives those facts as input and does not calculate them. Google currently requires prior Gemini 2.5 model usage for access to `gemini-2.5-flash-lite`; if it is unavailable to your API project, set `AI_MODEL_WRITER` to a model enabled for that project. `ANTHROPIC_API_KEY` remains required only for signed-in Jyotishi chat.
+Set `GEMINI_API_KEY` and `DATABASE_URL` before using horoscope generation. The writer uses Google's official GenAI SDK and `AI_MODEL_WRITER` (defaults to `gemini-3.1-flash-lite`), returns schema-constrained JSON, validates content, reviews safety and repeated openings, and retries rejected drafts at most twice. Rate limits, timeouts, and temporary Gemini service/network failures receive up to two delayed retries; authentication, permission, and other non-retryable API errors stop immediately. English and Hindi are adapted from the reviewed Bangla source while preserving its ratings and lucky details. Planet positions and other sky facts continue to come only from the local astronomy engine; Gemini receives those facts as input and does not calculate them. Google no longer serves the Gemini 2.5 Flash-Lite model to new API projects (HTTP 404). The default `gemini-3.1-flash-lite` supports structured JSON output on the free tier; requests are paced to stay within the free-tier limit. If your project cannot access it, set `AI_MODEL_WRITER` to another model enabled for that project. `ANTHROPIC_API_KEY` remains required only for signed-in Jyotishi chat.
 
 Run a single daily generation or a bounded date backfill manually:
 
@@ -76,7 +76,11 @@ corepack pnpm generate:daily [YYYY-MM-DD]
 corepack pnpm generate:backfill <start YYYY-MM-DD> <end YYYY-MM-DD>
 ```
 
-Backfills are limited to 31 days. Vercel cron routes use UTC schedules corresponding to 00:30 Asia/Dhaka and require `Authorization: Bearer $CRON_SECRET`. Weekly runs on Monday; monthly on the first; yearly on January 1 and Pohela Boishakh (April 14).
+Both scripts are idempotent: they skip already-published `sign:locale` records and generate only missing ones, so a failed run can be safely retried. A successful run of all 12 signs produces 36 localized records (Bangla, English, Hindi) and reports how many were generated versus skipped. Add `--force` to overwrite existing records for the requested dates, for example `corepack pnpm generate:daily 2026-12-04 --force`. Requests are paced at one Gemini call every 4 seconds to stay within the free-tier rate limit; 429, timeout, network, and 5xx responses are retried with backoff, while non-retryable API errors stop immediately.
+
+Vercel cron routes use UTC schedules corresponding to 00:30 Asia/Dhaka and require `Authorization: Bearer $CRON_SECRET`. The daily cron generates only the current Dhaka date at each run; weekly runs on Monday, monthly on the first, and yearly on January 1 and Pohela Boishakh (April 14). Manual backfills are limited to 31 days.
+
+On a self-hosted Node server, daily PNG cards are saved to `public/daily-cards/YYYY-MM-DD` (12 sign cards plus `overview.png`). The app creates them shortly after startup and at 00:45 Asia/Dhaka; the homepage also ensures the current set after a request. After a successful refresh, older date folders are removed. To generate or refresh a set manually while the app is running, use `corepack pnpm generate:cards [YYYY-MM-DD] [--force]`. This local-folder job is disabled on Vercel because serverless filesystem writes are not persistent.
 
 ## Deployment
 

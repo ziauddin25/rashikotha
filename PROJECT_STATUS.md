@@ -1,6 +1,6 @@
 # Rashikotha — Original Project Prompt and Current Status
 
-Status snapshot: 2026-12-03
+Status snapshot: 2026-12-04
 Current branch: `feat/saved-kundli-charts`
 Latest commit: `e2b6a20`
 
@@ -283,7 +283,7 @@ Output a typed `SkyFacts` object per sign per date. All functions pure and teste
 ---
 
 ## 9. AI PIPELINE (`lib/ai`)
-Model: configurable via env (`AI_MODEL_WRITER`, `AI_MODEL_CHAT`). Use the Anthropic SDK.
+Models: configurable via env (`AI_MODEL_WRITER` defaults to `gemini-3.1-flash-lite` via the Google GenAI SDK; `AI_MODEL_CHAT` uses the Anthropic SDK).
 
 Agents:
 1. **Astro Analyst** (code): produces `SkyFacts` JSON.
@@ -337,8 +337,8 @@ DATABASE_URL=
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
 ANTHROPIC_API_KEY=
-AI_MODEL_WRITER=
-AI_MODEL_CHAT=
+AI_MODEL_WRITER=gemini-3.1-flash-lite
+AI_MODEL_CHAT=claude-sonnet-4-5-20250929
 AUTH_SECRET=
 NEXT_PUBLIC_SITE_URL=
 CRON_SECRET=
@@ -377,7 +377,15 @@ Start with Phase 1 now. Show me the plan and file list first, then implement.
 
 ### Overall
 
-The core multilingual application, database/seed layer, astronomy calculations, AI horoscope pipeline, REST API, developer docs, and many major product pages are implemented. The current checked-out branch contains the saved-Kundli milestone, but that branch has not been merged into `main`. Production readiness is not yet demonstrated because PostgreSQL, Redis, and Anthropic credentials/services were not configured for live integration testing.
+The core multilingual application, database/seed layer, astronomy calculations, AI horoscope pipeline, REST API, developer docs, and many major product pages are implemented. The current checked-out branch contains the saved-Kundli milestone, but that branch has not been merged into `main`. PostgreSQL is configured locally: migrations were applied, 12 signs were seeded, and a full 12-sign daily generation for 2026-12-04 produced 36 localized records with idempotent reruns and service-backed reads. Redis and Anthropic chat credentials/services are still not configured here, so production caching/rate limiting and Jyotishi chat remain unverified.
+
+### Daily horoscope generation verification (2026-12-04)
+
+- Model: `gemini-3.1-flash-lite` via the Google GenAI SDK with structured JSON output. `gemini-2.5-flash-lite` is no longer served to this project (HTTP 404), and `gemini-3.5-flash-lite` returned HTTP 503 on full horoscope prompts from this environment, so the default moved to the working free-tier Flash-Lite model.
+- Generation is idempotent: existing published `sign:locale` rows are reused, missing locales are generated, and a final `generate-daily` run reported `Generated 0 localized daily horoscopes for 2026-12-04; skipped 36 existing.`
+- Database verification: 36 rows, 36 unique `sign:locale` pairs, zero duplicates/missing/invalid rows, all 12 service-backed Bangla reads succeeded.
+- Mixed model provenance is expected for this date: 21 records were created with `gemini-3.5-flash-lite` before the switch, and the remaining 15 with `gemini-3.1-flash-lite`.
+- Known limit: temporary Gemini HTTP 503 responses still occur under load. Generation now retries them with longer backoff, and failed signs can be completed by rerunning the same command.
 
 ### Phase-by-phase status
 
@@ -386,8 +394,8 @@ The core multilingual application, database/seed layer, astronomy calculations, 
 | 1. App foundation and design | Complete | Next.js App Router, Bangla-default `bn/en/hi` localization, theme/layout, home page, and responsive design are in place. The repository currently uses Next.js 16.4.6 rather than the prompt's Next.js 15. |
 | 2. Database and seed data | Implemented; live setup pending | Prisma schema, initial migration, saved-chart migration, and multilingual seed data exist. Migrations and seeding have not been run against a configured PostgreSQL database here. |
 | 3. Astronomy layer | Implemented and unit-tested | Planet positions, Lahiri sidereal conversion, tithi, nakshatra, moon phase, houses, Dhaka sunrise/sunset, Rahu Kal, Bangla dates, and Kundli calculations are implemented. |
-| 4. AI generation pipeline | Implemented; live integration pending | Structured horoscope generation, review/translation, generation logs, cron routes, and manual generation/backfill scripts exist. Anthropic-backed generation has not been exercised with live credentials. |
-| 5. REST API | Implemented; live integration pending | Public and authenticated API handlers, Zod validation, rate limiting, Redis caching, API keys, health route, OpenAPI, and developer docs exist. Live PostgreSQL/Redis behavior remains unverified. |
+| 4. AI generation pipeline | Implemented; live daily generation verified | Structured horoscope generation, review/translation, generation logs, cron routes, and manual generation/backfill scripts exist. A full 12-sign daily generation is verified against PostgreSQL with Gemini; Anthropic-backed chat is still pending live configuration. |
+| 5. REST API | Implemented; PostgreSQL reads verified, Redis pending | Public and authenticated API handlers, Zod validation, rate limiting, Redis caching, API keys, health route, OpenAPI, and developer docs exist. Database-backed horoscope service reads are verified; Redis caching/rate limiting remains unverified without configuration. |
 | 6. Main product pages | Partially complete | Home, zodiac, daily horoscope, compatibility, Kundli form, panjika, moon, dreams, glossary, FAQ, legal pages, and developer docs exist. Weekly/monthly/yearly horoscope pages, standalone lucky/planets pages, and an about page are not present in the current route tree. |
 | 7. Kundli and accounts | Partially complete | Kundli calculation, account registration/sign-in, profile settings, account deletion, and personal-horoscope API support exist. Saved-chart creation/list/delete is on the current unmerged branch. A North Indian SVG Kundli chart and place autocomplete are still missing; the current form takes latitude/longitude/timezone directly. |
 | 8. AI chat and content | Mostly implemented | Streaming Jyotishi chat, dreams, glossary, and FAQ are present. Chat requires live Anthropic configuration; saved-chart and chat flows still need service-backed verification. |
@@ -401,12 +409,13 @@ The core multilingual application, database/seed layer, astronomy calculations, 
 - `feat/api-key-management` (`1856741`) and `feat/profile-settings` (`a217b7b`) are merged into `origin/main` (currently `230f32f`, including PRs #1 and #2).
 - Current branch `feat/saved-kundli-charts` (`e2b6a20`) has been pushed. It adds authenticated saved-chart API/UI and encrypts saved birth details; no PR has been created or merged.
 - `feat/notification-preferences` (`6301d53`) has also been pushed but is not merged into `main`; its UI/API store notification preferences, but notification delivery is not active.
+- Daily horoscope generation is now verified end-to-end with Gemini and PostgreSQL: 36 localized records for 2026-12-04, no duplicates, and idempotent reruns.
 
 ### Verification and known limits
 
-- The saved-chart branch passed typecheck, lint, 42 unit tests, formatting checks, Prisma schema validation, and production build.
+- The current workspace passed typecheck, lint, and 56 unit tests after the daily-generation reliability changes.
 - The saved-chart migration and actual save/list/delete behavior have not been exercised against PostgreSQL.
-- Redis is not configured in this environment; the production Kundli API smoke request returned HTTP 500 for that reason.
+- Daily horoscope generation, upserts, skip-on-existing behavior, and service-backed reads are verified against PostgreSQL; Redis is not configured in this environment, and the production Kundli API smoke request previously returned HTTP 500 for that reason.
 - Prisma client generation encountered a Windows `EPERM` lock while renaming the query-engine DLL. Typecheck and production build passed afterward.
 - The existing local `main` checkout is behind `origin/main`; this workspace is currently on the pushed saved-chart branch and clean.
 
@@ -426,7 +435,7 @@ The core multilingual application, database/seed layer, astronomy calculations, 
 
 1. Review and merge the saved-chart branch and notification-preferences branch through the user's preferred manual PR workflow. Neither was merged by this session.
 2. Configure PostgreSQL, run Prisma generation/migrations/seeding, and verify database-backed pages, auth, account settings, notification preferences, and saved-chart CRUD.
-3. Configure Upstash Redis and verify production rate limits/caching; configure Anthropic and verify horoscope generation, cron authorization, and streaming chat.
+3. Configure Upstash Redis and verify production rate limits/caching; configure Anthropic and verify Jyotishi chat. Gemini horoscope generation is already verified locally, but cron authorization still needs a configured-service smoke test.
 4. Add Playwright end-to-end coverage and a GitHub Actions CI workflow; test locale routes, account flows, API envelopes, and key user journeys.
 5. Run mobile/desktop and accessibility checks, including the requested Lighthouse targets (performance 90+, accessibility 95+, SEO 100). Record results rather than assuming they pass.
 6. Reconcile OpenAPI with every live endpoint, finish Vercel environment/setup documentation, and perform a deployment smoke test.

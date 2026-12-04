@@ -56,7 +56,7 @@ export function horoscopeTranslatorPrompt(input: {
   return [
     `Translate and culturally adapt this Bangla horoscope into ${targetName}.`,
     localeInstructions[input.targetLocale],
-    "Translate the reading, category text, advice, caution, and every period-specific text into the requested locale. Preserve all dates, lucky number, lucky color and its exact hex value, luckyDirection, the number and order of weekly/monthly/yearly items, all mood values, all dates, all key-month numbers, and every rating. Keep luckyDirection and luckyColorHex exactly as supplied. Do not add, remove, or infer facts or predictions. Keep the result original and idiomatic, not word-for-word.",
+    "Translate the reading, category text, advice, caution, lucky color name, and every period-specific text into the requested locale. Preserve all dates, lucky number, the lucky color meaning, luckyDirection, the number and order of weekly/monthly/yearly items, all mood values, all dates, all key-month numbers, and every rating. Keep luckyColorHex and luckyDirection exactly as supplied. Do not add, remove, or infer facts or predictions. Keep the result original and idiomatic, not word-for-word.",
     "Do not introduce medical, legal, or financial advice, certainty, diagnosis, guaranteed outcomes, fear, death, disease, or misfortune.",
     `Bangla source: ${JSON.stringify(input.source)}`,
     input.feedback ? `Revision feedback: ${input.feedback}` : "",

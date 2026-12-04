@@ -23,6 +23,7 @@ export function ShareCardBlock({
   const [copied, setCopied] = useState(false);
   const encodedUrl = encodeURIComponent(pageUrl);
   const encodedTitle = encodeURIComponent(title);
+
   async function share() {
     if (navigator.share) {
       await navigator.share({ title, text: title, url: pageUrl });
@@ -41,10 +42,10 @@ export function ShareCardBlock({
       <Image
         src={imageUrl}
         alt={title}
-        width={324}
-        height={405}
+        width={1080}
+        height={1800}
         unoptimized
-        className="mt-4 aspect-[4/5] w-full max-w-xs rounded-xl border border-border object-cover"
+        className="mt-4 h-auto w-full max-w-xl rounded-xl border border-border object-cover"
       />
       <div className="mt-4 flex flex-wrap gap-2">
         <a

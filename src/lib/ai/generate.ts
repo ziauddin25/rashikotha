@@ -1,4 +1,9 @@
-import { HoroscopePeriod, HoroscopeStatus, Prisma } from "@prisma/client";
+import {
+  HoroscopePeriod,
+  HoroscopeStatus,
+  Prisma,
+  type Horoscope,
+} from "@prisma/client";
 import { zodiacSigns } from "@/src/constants/signs";
 import {
   calculateSkyFactsBySign,
@@ -10,7 +15,11 @@ import { db } from "@/src/lib/db";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import { generateHoroscope, translateHoroscope } from "./writer";
 import { getWriterModel } from "./client";
-import type { HoroscopeContent } from "./schemas";
+import {
+  horoscopeSchema,
+  storedPeriodContentSchema,
+  type HoroscopeContent,
+} from "./schemas";
 import { calculateHoroscopeRatings } from "@/src/lib/horoscope/ratings";
 
 const localeOrder = ["bn", "en", "hi"] as const satisfies readonly AppLocale[];
@@ -28,6 +37,72 @@ const zodiacNameBySlug: Record<string, ZodiacSignName> = {
   aquarius: "Aquarius",
   pisces: "Pisces",
 };
+
+export interface GenerateHoroscopesOptions {
+  force?: boolean;
+}
+
+export interface GenerateHoroscopesResult {
+  period: HoroscopePeriod;
+  startDate: string;
+  generated: number;
+  skipped: number;
+  failed: number;
+}
+
+interface ExistingContent {
+  signId: string;
+  content: HoroscopeContent;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error
+    ? error.message
+    : "Unknown horoscope generation error";
+}
+
+function contentFromRecord(
+  record: Pick<
+    Horoscope,
+    | "summary"
+    | "love"
+    | "career"
+    | "money"
+    | "health"
+    | "family"
+    | "luckyNumber"
+    | "luckyColor"
+    | "luckyColorHex"
+    | "luckyDirection"
+    | "advice"
+    | "caution"
+    | "ratings"
+    | "content"
+  >,
+): HoroscopeContent | null {
+  const periodContent = storedPeriodContentSchema.safeParse(record.content);
+  if (!periodContent.success) return null;
+  const { weekly, monthly, yearly } = periodContent.data;
+  const parsed = horoscopeSchema.safeParse({
+    summary: record.summary,
+    love: record.love,
+    career: record.career,
+    money: record.money,
+    health: record.health,
+    family: record.family,
+    luckyNumber: record.luckyNumber,
+    luckyColor: record.luckyColor,
+    luckyColorHex: record.luckyColorHex,
+    luckyDirection: record.luckyDirection,
+    advice: record.advice,
+    caution: record.caution,
+    ratings: record.ratings,
+    ...(weekly ? { weekly } : {}),
+    ...(monthly ? { monthly } : {}),
+    ...(yearly ? { yearly } : {}),
+  });
+  return parsed.success ? parsed.data : null;
+}
 
 function buildStoredContent(
   signGem: string,
@@ -83,11 +158,11 @@ function isDateString(value: string): boolean {
 export async function generateHoroscopesForDate(
   period: HoroscopePeriod,
   startDate: string,
-): Promise<{ period: HoroscopePeriod; startDate: string; generated: number }> {
+  options: GenerateHoroscopesOptions = {},
+): Promise<GenerateHoroscopesResult> {
   if (!isDateString(startDate)) {
     throw new RangeError("startDate must be a valid YYYY-MM-DD date");
   }
-  const writerModel = getWriterModel();
 
   const signs = await db.sign.findMany({ orderBy: { slug: "asc" } });
   if (
@@ -99,104 +174,191 @@ export async function generateHoroscopesForDate(
     );
   }
 
+  const start = new Date(`${startDate}T00:00:00.000Z`);
+  const existingRows = await db.horoscope.findMany({
+    where: { period, startDate: start },
+    orderBy: { createdAt: "asc" },
+  });
+  const reusable = new Map<string, HoroscopeContent>();
+  const priorByLocale: Record<AppLocale, ExistingContent[]> = {
+    bn: [],
+    en: [],
+    hi: [],
+  };
+
+  for (const row of existingRows) {
+    if (row.status !== HoroscopeStatus.published) continue;
+    const content = contentFromRecord(row);
+    if (!content) continue;
+    const locale = row.locale as AppLocale;
+    reusable.set(`${row.signId}:${locale}`, content);
+    priorByLocale[locale].push({ signId: row.signId, content });
+  }
+
+  const expected = signs.length * localeOrder.length;
+  if (!options.force && reusable.size === expected) {
+    return { period, startDate, generated: 0, skipped: expected, failed: 0 };
+  }
+
+  const writerModel = getWriterModel();
   const astronomyDate = new Date(`${startDate}T06:00:00.000Z`);
   const factsBySign = calculateSkyFactsBySign(astronomyDate, DHAKA_OBSERVER);
-  const previousByLocale: Record<AppLocale, HoroscopeContent[]> = {
+  const generatedByLocale: Record<AppLocale, HoroscopeContent[]> = {
     bn: [],
     en: [],
     hi: [],
   };
   let generated = 0;
+  let skipped = 0;
+  const failures: string[] = [];
+
+  const previousFor = (locale: AppLocale, signId: string) => [
+    ...priorByLocale[locale]
+      .filter((entry) => entry.signId !== signId)
+      .map((entry) => entry.content),
+    ...generatedByLocale[locale],
+  ];
 
   for (let offset = 0; offset < signs.length; offset += 3) {
     const batch = signs.slice(offset, offset + 3);
-    const results = await Promise.all(
+    const results = await Promise.allSettled(
       batch.map(async (sign) => {
-        const zodiacName = zodiacNameBySlug[sign.slug];
-        const facts: SkyFacts = factsBySign[zodiacName];
-        const bangla = await generateHoroscope(
-          {
-            sign: zodiacName,
-            period,
-            date: startDate,
-            locale: "bn",
-            facts,
-          },
-          { previousContent: previousByLocale.bn },
-        );
-        const english = await translateHoroscope(bangla, "en", {
-          previousContent: previousByLocale.en,
-        });
-        const hindi = await translateHoroscope(bangla, "hi", {
-          previousContent: previousByLocale.hi,
-        });
+        try {
+          const zodiacName = zodiacNameBySlug[sign.slug];
+          const facts: SkyFacts = factsBySign[zodiacName];
+          const missing: AppLocale[] = options.force
+            ? [...localeOrder]
+            : localeOrder.filter(
+                (locale) => !reusable.has(`${sign.id}:${locale}`),
+              );
 
-        return { sign, contents: { bn: bangla, en: english, hi: hindi } };
+          if (missing.length === 0) {
+            return { sign, facts, writes: [] as AppLocale[], contents: {} };
+          }
+
+          const storedBangla = reusable.get(`${sign.id}:bn`);
+          const bangla =
+            storedBangla && !missing.includes("bn")
+              ? storedBangla
+              : await generateHoroscope(
+                  {
+                    sign: zodiacName,
+                    period,
+                    date: startDate,
+                    locale: "bn",
+                    facts,
+                  },
+                  { previousContent: previousFor("bn", sign.id) },
+                );
+          const contents: Partial<Record<AppLocale, HoroscopeContent>> = {};
+          if (missing.includes("bn")) contents.bn = bangla;
+          for (const locale of ["en", "hi"] as const) {
+            if (!missing.includes(locale)) continue;
+            contents[locale] = await translateHoroscope(bangla, locale, {
+              previousContent: previousFor(locale, sign.id),
+            });
+          }
+
+          return { sign, facts, writes: missing, contents };
+        } catch (error) {
+          throw new Error(`${sign.slug}: ${errorMessage(error)}`);
+        }
       }),
     );
 
-    for (const result of results) {
-      const facts = factsBySign[zodiacNameBySlug[result.sign.slug]];
-      const ratings = calculateHoroscopeRatings(facts, period);
-      for (const locale of localeOrder) {
-        const content = result.contents[locale];
-        previousByLocale[locale].push(content);
-        await db.horoscope.upsert({
-          where: {
-            signId_period_startDate_locale: {
-              signId: result.sign.id,
-              period,
-              startDate: new Date(`${startDate}T00:00:00.000Z`),
-              locale,
-            },
-          },
-          update: {
-            summary: content.summary,
-            love: content.love,
-            career: content.career,
-            money: content.money,
-            health: content.health,
-            family: content.family,
-            luckyNumber: content.luckyNumber,
-            luckyColor: content.luckyColor,
-            luckyColorHex: content.luckyColorHex,
-            luckyDirection: content.luckyDirection,
-            advice: content.advice,
-            caution: content.caution,
-            ratings: { ...ratings },
-            content: buildStoredContent(result.sign.gem, content, ratings),
-            status: HoroscopeStatus.published,
-            model: writerModel,
-          },
-          create: {
-            signId: result.sign.id,
-            period,
-            startDate: new Date(`${startDate}T00:00:00.000Z`),
-            locale,
-            summary: content.summary,
-            love: content.love,
-            career: content.career,
-            money: content.money,
-            health: content.health,
-            family: content.family,
-            luckyNumber: content.luckyNumber,
-            luckyColor: content.luckyColor,
-            luckyColorHex: content.luckyColorHex,
-            luckyDirection: content.luckyDirection,
-            advice: content.advice,
-            caution: content.caution,
-            ratings: { ...ratings },
-            content: buildStoredContent(result.sign.gem, content, ratings),
-            status: HoroscopeStatus.published,
-            model: writerModel,
-          },
-        });
-        generated++;
+    for (const settled of results) {
+      if (settled.status === "rejected") {
+        failures.push(errorMessage(settled.reason));
+        continue;
       }
+
+      const { sign, facts, writes, contents } = settled.value;
+      if (writes.length === 0) {
+        skipped += localeOrder.length;
+        continue;
+      }
+
+      const ratings = calculateHoroscopeRatings(facts, period);
+      try {
+        await db.$transaction(
+          writes.map((locale) => {
+            const content = contents[locale];
+            if (!content) {
+              throw new Error(`Missing ${locale} content for ${sign.slug}`);
+            }
+            return db.horoscope.upsert({
+              where: {
+                signId_period_startDate_locale: {
+                  signId: sign.id,
+                  period,
+                  startDate: start,
+                  locale,
+                },
+              },
+              update: {
+                summary: content.summary,
+                love: content.love,
+                career: content.career,
+                money: content.money,
+                health: content.health,
+                family: content.family,
+                luckyNumber: content.luckyNumber,
+                luckyColor: content.luckyColor,
+                luckyColorHex: content.luckyColorHex,
+                luckyDirection: content.luckyDirection,
+                advice: content.advice,
+                caution: content.caution,
+                ratings: { ...ratings },
+                content: buildStoredContent(sign.gem, content, ratings),
+                status: HoroscopeStatus.published,
+                model: writerModel,
+              },
+              create: {
+                signId: sign.id,
+                period,
+                startDate: start,
+                locale,
+                summary: content.summary,
+                love: content.love,
+                career: content.career,
+                money: content.money,
+                health: content.health,
+                family: content.family,
+                luckyNumber: content.luckyNumber,
+                luckyColor: content.luckyColor,
+                luckyColorHex: content.luckyColorHex,
+                luckyDirection: content.luckyDirection,
+                advice: content.advice,
+                caution: content.caution,
+                ratings: { ...ratings },
+                content: buildStoredContent(sign.gem, content, ratings),
+                status: HoroscopeStatus.published,
+                model: writerModel,
+              },
+            });
+          }),
+        );
+      } catch (error) {
+        failures.push(`${sign.slug}: ${errorMessage(error)}`);
+        continue;
+      }
+
+      for (const locale of writes) {
+        const content = contents[locale];
+        if (content) generatedByLocale[locale].push(content);
+      }
+      generated += writes.length;
+      skipped += localeOrder.length - writes.length;
     }
   }
 
-  return { period, startDate, generated };
+  if (failures.length > 0) {
+    throw new Error(
+      `Horoscope generation incomplete: ${generated} localized records saved; ${failures.length} sign(s) failed: ${failures.join("; ")}`,
+    );
+  }
+
+  return { period, startDate, generated, skipped, failed: 0 };
 }
 
 export function getPeriodStartDate(
