@@ -319,14 +319,14 @@ export async function SignHoroscopePage({
           </Link>
         </nav>
       ) : null}
-      
+
       <div className="mx-auto w-full max-w-md lg:max-w-none">
         <ZodiacImage
-            slug={slug}
-            alt={artworkAlt}
-            caption={`${name} · ${datesLabel}`}
-            preload
-        />
+          slug={slug}
+          alt={artworkAlt}
+          caption={`${name} · ${datesLabel}`}
+          preload
+      />
       </div>
 
       <DailyHoroscope

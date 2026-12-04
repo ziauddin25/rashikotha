@@ -40,8 +40,8 @@ export function ShareCardBlock({
 
   return (
     <section className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-card md:p-8">
-      <div className="grid items-center gap-6 md:grid-cols-[260px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl border border-border bg-secondary/30">
+      <div className="grid items-center gap-6 md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[250px_minmax(0,1fr)]">
+        <div className="mx-auto w-full max-w-[200px] overflow-hidden rounded-2xl border border-border bg-secondary/30" style={{height:'250px'}}>
           <Image
             src={imageUrl}
             alt={title}
