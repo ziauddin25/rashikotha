@@ -257,18 +257,25 @@ export default async function HomePage({
           </aside>
         </section>
 
-        <section className="mt-12 rounded-2xl border border-border bg-card p-6 md:p-8">
-          <h2 className="text-h2 font-semibold">{t("aboutTitle")}</h2>
-          <p className="mt-4 max-w-[72ch] text-body-lg text-muted-foreground">
-            {t("aboutText")}
-          </p>
-          <p className="mt-3 max-w-[72ch] text-small text-muted-foreground">
-            {t("disclaimer")}
-          </p>
+        <section className="mt-12 text-center" aria-labelledby="home-about">
+          <h2 id="home-about" className="text-h2 font-semibold">
+            {t("aboutTitle")}
+          </h2>
+          <div className="mx-auto mt-4 max-w-[72ch] space-y-4 text-body-lg text-muted-foreground">
+            <p>{t("aboutIntro")}</p>
+            <p>{t("aboutSigns")}</p>
+            <p>{t("aboutPeriods")}</p>
+            <p>{t("aboutBenefits")}</p>
+            <p>{t("aboutFindingSign")}</p>
+            <p>{t("aboutClosing")}</p>
+          </div>
         </section>
 
-        <section className="mt-12" aria-labelledby="home-faq">
-          <h2 id="home-faq" className="text-h2 font-semibold">
+        <section
+          className="mx-auto mt-12 max-w-3xl"
+          aria-labelledby="home-faq"
+        >
+          <h2 id="home-faq" className="text-h2 font-semibold text-center">
             {t("faqTitle")}
           </h2>
           <div className="mt-5 divide-y divide-border rounded-2xl border border-border bg-card px-5">

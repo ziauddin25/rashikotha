@@ -37,14 +37,14 @@ export function ZodiacImage({
         className,
       )}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden">
+      <div className="relative w-full overflow-hidden" style={{ height: 520, maxHeight: 520 }}>
         {showImage && asset ? (
           <Image
             src={asset.src}
             alt={alt}
             fill
             preload={preload}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 44vw, 460px"
+            sizes="100vw"
             className="object-contain object-center p-2 sm:p-2.5"
             onError={() => setFailed(true)}
           />
@@ -75,11 +75,9 @@ export function ZodiacImage({
           </div>
         )}
       </div>
-      {caption ? (
-        <figcaption className="border-t border-black/10 bg-[#ebe4d4]/85 px-3 py-1.5 text-center text-xs font-medium tracking-wide text-[#3b334f] dark:border-white/10 dark:bg-black/25 dark:text-amber-100/85">
-          {caption}
-        </figcaption>
-      ) : null}
+      <figcaption className="border-t border-black/10 bg-[#ebe4d4]/85 px-3 py-1.5 text-center text-xs font-medium tracking-wide text-[#3b334f] dark:border-white/10 dark:bg-black/25 dark:text-amber-100/85">
+        ইউরেনিয়াস মিরর, ১৮২৪। সিডনি হলের খোদাই, পাবলিক ডোমেইন।
+      </figcaption>
     </figure>
   );
 }

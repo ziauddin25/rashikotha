@@ -42,6 +42,12 @@
     "allLuckyDetails": "See all lucky details",
     "aboutTitle": "What is Rashikotha?",
     "aboutText": "Rashikotha combines sky calculations with thoughtful, practical guidance in clear language. It is for reflection and entertainment, not a promise of future events.",
+    "aboutIntro": "A horoscope is an important branch of ancient astrology that offers guidance about your future, personality, and different areas of life based on the positions of the planets and stars at the time of your birth. For thousands of years, people have relied on the horoscope to understand themselves deeply and to make important life decisions.",
+    "aboutSigns": "The zodiac has 12 signs in total: Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, and Pisces. Each sign has its own basic element (fire, earth, air, or water), a specific quality, and a ruling planet. These elements, qualities, and planetary influences play an important role in shaping a person's character, emotions, and outlook on life.",
+    "aboutPeriods": "On our website you can read daily, weekly, monthly, and yearly horoscopes. Today's horoscope helps you make small and big decisions for the day, the weekly horoscope is useful for planning your week, the monthly horoscope highlights trends across the whole month, and the yearly horoscope shows the bigger picture of the entire year.",
+    "aboutBenefits": "Across love, career, health, and finances, reading your horoscope regularly helps you understand the strengths and weaknesses of your personality, learn which sign is most compatible with yours in relationships, see which path suits your career best, and gain extra awareness for health and financial decisions. Many people start their day with the horoscope because it helps set the day in a positive context.",
+    "aboutFindingSign": "To find your sign, just look at your birth date. For example, those born between March 21 and April 19 are Aries, April 20 to May 20 is Taurus, and May 21 to June 20 is Gemini. Every sign has a specific date range like this. Find your birth date in the list above and you will know your sign in a few seconds.",
+    "aboutClosing": "At Rashikotha we update horoscopes for all 12 signs every day so you always get fresh and reliable information. For each sign there are separate explanations, lucky numbers and colors, gemstones, compatible sign pairs, and an astrology glossary — all in one place. Choose your sign today and begin a mindful journey by reading the horoscope for your day, week, month, or year.",
     "faqTitle": "Frequently asked questions",
     "faq1Question": "How do I find my zodiac sign?",
     "faq1Answer": "Choose the sign whose date range includes your birthday. The sign list above shows each date range.",
@@ -247,9 +253,9 @@
     }
   },
   "panjika": {
-    "eyebrow": "Bangla almanac",
-    "title": "Today's panjika",
-    "description": "Choose a date to view tithi, nakshatra, sunrise, and Rahu Kal. Times use Dhaka local time.",
+    "eyebrow": "Bengali Panjika",
+    "title": "Bengali Panjika",
+    "description": "Traditional daily panjika for Dhaka, Bangladesh. View tithi, nakshatra, sunrise-sunset, moon times, and auspicious timings. Times use Asia/Dhaka (UTC+6).",
     "date": "Date",
     "loading": "Loading panjika…",
     "tithi": "Tithi",
@@ -258,7 +264,46 @@
     "sunrise": "Sunrise",
     "sunset": "Sunset",
     "rahuKal": "Rahu Kal",
-    "unavailable": "Unavailable"
+    "unavailable": "Unavailable",
+    "today": "Today",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "selectDate": "Select date",
+    "gregorianDate": "Gregorian date",
+    "bengaliDate": "Bengali date",
+    "bengaliMonth": "Bengali month",
+    "bengaliYear": "Bengali year",
+    "paksha": "Paksha",
+    "tithiNumber": "Tithi number",
+    "sunMoon": "Sun & Moon",
+    "moonrise": "Moonrise",
+    "moonset": "Moonset",
+    "sunSign": "Sun sign",
+    "moonSign": "Moon sign",
+    "auspicious": "Auspicious / inauspicious times",
+    "yamaganda": "Yamaganda",
+    "gulika": "Gulika Kal",
+    "abhijit": "Abhijit Muhurta",
+    "brahmaMuhurta": "Brahma Muhurta",
+    "details": "Panchang details",
+    "timings": "Timings",
+    "location": "Dhaka, Bangladesh",
+    "locationNote": "Calculated for Dhaka, Bangladesh (Asia/Dhaka).",
+    "calendar": "Bengali calendar",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "festivals": "Festivals & important dates",
+    "noFestivals": "No verified festival data source is configured for this date.",
+    "sourceNote": "Values shown are calculated from astronomy-engine (Lahiri ayanamsa) for the configured location/timezone. Festival dates require a verified calendar data source.",
+    "share": "Share",
+    "copy": "Copy",
+    "copied": "Copied",
+    "print": "Print",
+    "monthly": "Monthly view",
+    "daily": "Daily view",
+    "day": "Day",
+    "pakshaShukla": "Shukla Paksha",
+    "pakshaKrishna": "Krishna Paksha"
   },
   "moon": {
     "eyebrow": "Lunar observatory",
@@ -562,5 +607,105 @@
     "title": "Page not found",
     "body": "The page you are looking for may have moved.",
     "back": "Back home"
+  },
+  "about": {
+    "eyebrow": "Astrology",
+    "title": "About astrology",
+    "subtitle": "Dive deep into horoscopes, the zodiac, and astrology.",
+    "whatTitle": "What is astrology?",
+    "whatP1": "Astrology is an ancient science and art that studies the positions and movements of planets, stars, and other celestial bodies to analyze their influence on human life.",
+    "whatP2": "The core idea of astrology is that the positions and movements of celestial bodies influence a person's personality, behavior, and life events.",
+    "historyTitle": "History of astrology",
+    "historyP1": "The history of astrology is nearly 4,000 years old. It developed in ancient Babylon, Mesopotamia, Egypt, Greece, India, and China.",
+    "historyP2": "The concept of the 12 signs of the zodiac was established in ancient Greece. Indian astrology, known as \"Jyotish\", has evolved over thousands of years and places special emphasis on the birth chart, planetary periods, and the influence of different planets.",
+    "zodiacTitle": "The zodiac and its 12 signs",
+    "zodiacIntro": "The zodiac is the Sun's path across the sky, divided into 12 equal parts. Each part is known as a sign. Every sign has its own traits, strengths, weaknesses, and personality, and the signs are grouped into four elements: fire, earth, air, and water.",
+    "elementsTitle": "The elements of the signs",
+    "elements": {
+      "fire": {
+        "name": "Fire",
+        "text": "Energetic, courageous, and enthusiastic. They usually enjoy taking the lead and love accepting new challenges."
+      },
+      "earth": {
+        "name": "Earth",
+        "text": "Stable, realistic, and reliable. They prefer working in a planned way and value permanence."
+      },
+      "air": {
+        "name": "Air",
+        "text": "Intelligent, social, and skilled communicators. They enjoy working with new ideas."
+      },
+      "water": {
+        "name": "Water",
+        "text": "Sensitive, empathetic, and emotional. They feel deeply and are drawn to creative work."
+      }
+    },
+    "rulersTitle": "Planets and their influence",
+    "rulersIntro": "Every sign has a ruling planet that shapes that sign's characteristics:",
+    "planet": "Planet",
+    "rulerSigns": "Signs",
+    "planets": {
+      "mars": "Mars",
+      "venus": "Venus",
+      "mercury": "Mercury",
+      "moon": "Moon",
+      "sun": "Sun",
+      "jupiter": "Jupiter",
+      "saturn": "Saturn",
+      "uranus": "Uranus",
+      "neptune": "Neptune"
+    },
+    "howTitle": "How does a horoscope work?",
+    "howP1": "Astrologers create your birth chart using your birth date, time, and place. The positions of the planets in the birth chart and their relationships are then analyzed.",
+    "howP2": "Daily, weekly, monthly, and yearly horoscopes are prepared by analyzing planetary movements and influences for different time periods.",
+    "typesTitle": "Types of astrology",
+    "types": {
+      "western": {
+        "title": "Western astrology",
+        "text": "Based on Greek and Roman traditions. It uses the Sun-based zodiac and focuses on personality analysis."
+      },
+      "indian": {
+        "title": "Indian astrology (Jyotish)",
+        "text": "Thousands of years old. It places special emphasis on the birth chart, planetary periods, and the influence of planets."
+      },
+      "chinese": {
+        "title": "Chinese astrology",
+        "text": "Uses a cycle of 12 animals. Each year is linked to a specific animal. Personality is analyzed according to the birth year."
+      }
+    },
+    "editorialTitle": "About our editorial team",
+    "editorialP1": "Our editorial team creates and reviews Rashikotha's content. Following the established principles of Western Sun-sign astrology, daily, weekly, monthly, and yearly horoscopes are prepared by analyzing the elements of the signs, ruling planets, and planetary positions.",
+    "editorialP2": "Horoscopes are updated every day so readers always receive the latest forecasts.",
+    "ctaTitle": "Read your horoscope",
+    "ctaText": "Choose your sign now and read your daily, weekly, monthly, or yearly horoscope",
+    "ctaRashifal": "Read horoscope",
+    "ctaZodiac": "Explore the zodiac",
+    "ctaFaq": "FAQ"
+  },
+  "lucky": {
+    "eyebrow": "Lucky elements",
+    "title": "Daily lucky elements",
+    "subtitle": "Today's lucky number, color, time, and gemstone — different for every sign.",
+    "gridTitle": "Lucky elements for all 12 signs",
+    "number": "Number",
+    "color": "Color",
+    "time": "Time",
+    "gem": "Gemstone",
+    "viewDaily": "Read today's horoscope",
+    "loading": "Loading lucky details…",
+    "unavailable": "Today's lucky details are not available right now.",
+    "whyTitle": "Why lucky elements matter",
+    "whyP1": "Lucky elements are calculated by matching each sign's planetary strength with the day's energy. The number, color, time, and gemstone are each a gentle prompt that helps you notice which direction to lean in at important moments.",
+    "whyP2": "Check them regularly and you will see which color or time works for you — for an interview, a conversation, or a big decision.",
+    "exploreTitle": "More to explore",
+    "timeSlots": [
+      "6–8 AM",
+      "8–10 AM",
+      "10 AM–12 PM",
+      "12–2 PM",
+      "2–4 PM",
+      "4–6 PM",
+      "6–8 PM",
+      "8 PM–12 AM"
+    ]
   }
 }

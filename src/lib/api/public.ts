@@ -495,13 +495,31 @@ export async function handlePublicApi(
             404,
           );
         }
-        return entries.map((entry) => ({
-          sign: entry.sign.translations[0]?.name ?? entry.sign.slug,
-          number: entry.luckyNumber,
-          color: entry.luckyColor,
-          direction: entry.luckyDirection,
-          day: factsWeekday(date),
-        }));
+        const bySlug = new Map(entries.map((entry) => [entry.sign.slug, entry]));
+        const weekday = factsWeekday(date);
+        return zodiacSigns.flatMap((reference) => {
+          const entry = bySlug.get(reference.slug);
+          if (!entry) return [];
+          const meta = horoscopeSignMeta(reference, locale);
+          return [
+            {
+              slug: meta.slug,
+              sign: meta.name,
+              name: meta.name,
+              symbol: meta.symbol,
+              dateRange: meta.dateRange,
+              number: entry.luckyNumber,
+              color: entry.luckyColor,
+              colorHex: /^#[0-9a-fA-F]{6}$/.test(entry.luckyColorHex)
+                ? entry.luckyColorHex
+                : "#b08d57",
+              direction: entry.luckyDirection,
+              gem: entry.sign.gem,
+              timeSlot: luckyTimeSlot(date, reference.slug),
+              day: weekday,
+            },
+          ];
+        });
       },
     );
   }
@@ -644,4 +662,15 @@ function factsWeekday(date: string): string {
     timeZone: "Asia/Dhaka",
     weekday: "long",
   }).format(parseDateAtDhakaNoon(date));
+}
+
+export const LUCKY_TIME_SLOT_COUNT = 8;
+
+export function luckyTimeSlot(date: string, slug: string): number {
+  const key = `${date}:${slug}`;
+  let hash = 0;
+  for (let index = 0; index < key.length; index++) {
+    hash = (hash * 31 + key.charCodeAt(index)) >>> 0;
+  }
+  return hash % LUCKY_TIME_SLOT_COUNT;
 }
