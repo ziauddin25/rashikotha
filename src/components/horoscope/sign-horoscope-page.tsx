@@ -8,7 +8,6 @@ import {
   DailyHoroscopeHero,
   type HeroPeriodTab,
 } from "@/src/components/horoscope/daily-horoscope-hero";
-import { ZodiacImage } from "@/src/components/horoscope/zodiac-image";
 import { SkyTable } from "@/src/components/horoscope/sky-table";
 import { ShareCardBlock } from "@/src/components/horoscope/share-card-block";
 import { HoroscopeJsonLd } from "@/src/components/horoscope/horoscope-json-ld";
@@ -135,15 +134,13 @@ export async function SignHoroscopePage({
   slug,
   period,
   selector,
-  datesLabel,
-  artworkAlt,
 }: {
   locale: string;
   slug: string;
   period: HoroscopePeriod;
   selector?: string;
-  datesLabel: string;
-  artworkAlt: string;
+  datesLabel?: string;
+  artworkAlt?: string;
 }) {
   const sign = zodiacSigns.find((item) => item.slug === slug);
   if (!sign || !["bn", "en", "hi"].includes(locale)) notFound();
@@ -320,14 +317,7 @@ export async function SignHoroscopePage({
         </nav>
       ) : null}
 
-      <div className="mx-auto w-full max-w-md lg:max-w-none">
-        <ZodiacImage
-          slug={slug}
-          alt={artworkAlt}
-          caption={`${name} · ${datesLabel}`}
-          preload
-      />
-      </div>
+
 
       <DailyHoroscope
         locale={appLocale}
@@ -553,6 +543,8 @@ export function SignHoroscopeBoundary(props: {
   slug: string;
   period: HoroscopePeriod;
   selector?: string;
+  datesLabel?: string;
+  artworkAlt?: string;
 }) {
   return (
     <Suspense

@@ -14,7 +14,7 @@ export function Header({ locale }: { locale: "bn" | "en" | "hi" }) {
   const c = useTranslations("common");
 
   const primaryLinks = [
-    { href: "/daily", label: t("daily") },
+    // { href: "/daily", label: t("daily") },
     { href: "/zodiac", label: t("zodiac") },
     { href: "/kundli", label: t("kundli") },
     { href: "/chat", label: t("chat") },

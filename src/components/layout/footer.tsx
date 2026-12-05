@@ -58,7 +58,6 @@ export function Footer({ locale }: { locale: "bn" | "en" | "hi" }) {
   const utilityLinks: FooterLink[] = [
     { href: "/account", label: t("account") },
     { href: "/settings", label: t("settings") },
-    { href: "/developers", label: t("developers") },
     { href: "/privacy", label: t("privacy") },
     { href: "/terms", label: t("terms") },
   ];

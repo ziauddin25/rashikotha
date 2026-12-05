@@ -1,6 +1,17 @@
+import { connection } from "next/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LuckyHighlights } from "@/src/components/horoscope/lucky-highlights";
+import { ArrowRight } from "lucide-react";
+import { Badge } from "@/src/components/ui/badge";
+import { LuckyGrid } from "@/src/components/horoscope/lucky-grid";
+import { Link } from "@/src/i18n/navigation";
 import type { AppLocale } from "@/src/lib/i18n-format";
+
+const localeTags: Record<AppLocale, string> = {
+  bn: "bn-BD",
+  en: "en-US",
+  hi: "hi-IN",
+};
+
 export default async function LuckyPage({
   params,
 }: {
@@ -8,28 +19,96 @@ export default async function LuckyPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("home");
+  await connection();
+
+  const appLocale = locale as AppLocale;
+  const t = await getTranslations("lucky");
+  const daily = await getTranslations("daily");
+  const footer = await getTranslations("footer");
+  const nav = await getTranslations("nav");
+
+  const todayKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const dateLabel = new Intl.DateTimeFormat(localeTags[appLocale], {
+    timeZone: "Asia/Dhaka",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${todayKey}T12:00:00.000Z`));
+
+  const timeSlots = t.raw("timeSlots") as string[];
+  const gemNames = daily.raw("gemNames") as Record<string, string>;
+
+  const exploreLinks = [
+    { href: "/zodiac", label: nav("zodiac") },
+    { href: "/moon", label: footer("moon") },
+    { href: "/planets", label: footer("planets") },
+    { href: "/glossary", label: footer("glossary") },
+  ];
+
   return (
-    <article className="mx-auto max-w-4xl px-4 py-12 md:px-6 md:py-16">
-      <header className="mb-8">
-        <p className="text-small font-semibold text-primary">
-          {t("luckyTitle")}
+    <article className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
+      <header className="text-center">
+        <Badge variant="gold">{t("eyebrow")}</Badge>
+        <h1 className="mt-4 text-display font-bold">{t("title")}</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-body-lg text-muted-foreground">
+          {t("subtitle")}
         </p>
-        <h1 className="mt-2 text-display font-bold">{t("luckyTitle")}</h1>
-        <p className="mt-4 max-w-2xl text-body-lg text-muted-foreground">
-          {t("aboutText")}
-        </p>
+        <p className="mt-3 text-small font-medium text-primary">{dateLabel}</p>
       </header>
-      <section className="rounded-2xl border border-border bg-card p-6 md:p-8">
-        <h2 className="text-h2 font-semibold">{t("todaySigns")}</h2>
-        <LuckyHighlights
-          locale={locale as AppLocale}
-          limit={12}
+
+      <section className="mt-10" aria-labelledby="lucky-grid-title">
+        <h2 id="lucky-grid-title" className="text-center text-h2 font-semibold">
+          {t("gridTitle")}
+        </h2>
+        <LuckyGrid
+          locale={appLocale}
           labels={{
-            loading: t("luckyLoading"),
-            unavailable: t("luckyUnavailable"),
+            loading: t("loading"),
+            unavailable: t("unavailable"),
+            number: t("number"),
+            color: t("color"),
+            time: t("time"),
+            gem: t("gem"),
+            viewDaily: t("viewDaily"),
+            timeSlots,
+            gemNames,
           }}
         />
+      </section>
+
+      <section className="mx-auto py-8 max-w-3xl text-center" aria-labelledby="lucky-why">
+        <h2 id="lucky-why" className="text-h2 font-semibold">
+          {t("whyTitle")}
+        </h2>
+        <div className="mt-4 space-y-4 text-body-lg text-muted-foreground">
+          <p>{t("whyP1")}</p>
+          <p>{t("whyP2")}</p>
+        </div>
+      </section>
+
+      <section className="py-6" aria-labelledby="lucky-explore">
+        <h2 id="lucky-explore" className="text-center text-h2 font-semibold">
+          {t("exploreTitle")}
+        </h2>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {exploreLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              locale={appLocale}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-small font-semibold transition hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {link.label}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
       </section>
     </article>
   );
