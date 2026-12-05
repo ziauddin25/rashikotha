@@ -1,4 +1,4 @@
-const CACHE_NAME = "rashikotha-shell-v2";
+const CACHE_NAME = "rashikotha-shell-v3";
 const APP_SHELL = [
   "/offline.html",
   "/manifest.webmanifest",
