@@ -422,7 +422,7 @@ export async function SignHoroscopePage({
       </section>
 
       <ShareCardBlock
-        imageUrl={`/api/v1/card/${period}/${appLocale}/${range.start}/${slug}?v=3`}
+        imageUrl={`/api/v1/card/${period}/${appLocale}/${range.start}/${slug}?v=5`}
         pageUrl={absolutePageUrl}
         title={`${name} · ${dateLabel}`}
         labels={{

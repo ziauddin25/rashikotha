@@ -2,34 +2,9 @@ import { ImageResponse } from "next/og";
 import messages from "@/messages/bn.json";
 import { zodiacSigns } from "@/src/constants/signs";
 import { zodiacPaths } from "@/src/constants/zodiac-paths";
+import { getDailyCardDesign } from "@/src/lib/daily-cards/design";
 import { formatDate } from "@/src/lib/i18n-format";
 import { posterText } from "@/src/lib/horoscope/poster-text";
-
-const designs = [
-  {
-    background: "#17110f",
-    panel: "linear-gradient(145deg, #713116 0%, #401a1b 100%)",
-    accent: "#f0bf61",
-  },
-  {
-    background: "#11101c",
-    panel: "linear-gradient(145deg, #25204f 0%, #563d70 100%)",
-    accent: "#e5c777",
-  },
-  {
-    background: "#151016",
-    panel: "linear-gradient(145deg, #30205f 0%, #4d2586 100%)",
-    accent: "#f5d06a",
-  },
-] as const;
-
-function designForDate(value: string) {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  const dayOfYear = Math.floor(
-    (date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 0)) / 86_400_000,
-  );
-  return designs[dayOfYear % designs.length];
-}
 
 export async function GET(
   _request: Request,
@@ -45,7 +20,7 @@ export async function GET(
     return new Response("Invalid date.", { status: 400 });
   }
 
-  const design = designForDate(date);
+  const design = getDailyCardDesign(date);
   const dateLabel = formatDate(parsedDate, "bn", {
     weekday: "long",
     day: "numeric",
@@ -63,8 +38,8 @@ export async function GET(
         flexDirection: "column",
         padding: 58,
         backgroundColor: design.background,
-        backgroundImage: `radial-gradient(circle at 50% 0%, rgba(245,208,106,.18), transparent 34%), linear-gradient(160deg, ${design.background} 0%, #211321 100%)`,
-        color: "#fff",
+        backgroundImage: `linear-gradient(160deg, ${design.background} 0%, ${design.backgroundEnd} 100%)`,
+        color: design.body,
         fontFamily: "sans-serif",
       }}
     >
@@ -74,8 +49,8 @@ export async function GET(
           justifyContent: "space-between",
           alignItems: "center",
           paddingBottom: 20,
-          borderBottom: "1px solid rgba(255,255,255,.28)",
-          color: "#f3d9a8",
+          borderBottom: `1px solid ${design.line}`,
+          color: design.muted,
           fontSize: 24,
           fontWeight: 700,
         }}
@@ -85,7 +60,7 @@ export async function GET(
           {posterText(dateLabel, {
             fontSize: 24,
             fontWeight: 700,
-            color: "#f3d9a8",
+            color: design.muted,
             maxWidth: 430,
             align: "right",
             lineHeight: 1.2,
@@ -104,7 +79,7 @@ export async function GET(
         {posterText(copy.todaySigns, {
           fontSize: 80,
           fontWeight: 700,
-          color: "#fff",
+          color: design.heroText,
           maxWidth: 920,
           align: "center",
           lineHeight: 1.2,
@@ -112,7 +87,7 @@ export async function GET(
         <div style={{ display: "flex", marginTop: 10 }}>
           {posterText(copy.bannerPrompt, {
             fontSize: 30,
-            color: "#e8dfea",
+            color: design.heroMuted,
             maxWidth: 920,
             align: "center",
             lineHeight: 1.3,
@@ -141,8 +116,8 @@ export async function GET(
               justifyContent: "center",
               gap: 16,
               borderRadius: 22,
-              border: "1px solid rgba(255,255,255,.18)",
-              background: design.panel,
+              border: `1px solid ${design.line}`,
+              background: design.hero,
             }}
           >
             <div
@@ -154,7 +129,7 @@ export async function GET(
                 justifyContent: "center",
                 borderRadius: 999,
                 border: `1px solid ${design.accent}`,
-                background: "rgba(255,255,255,.08)",
+                background: design.symbolFill,
               }}
             >
               <svg
@@ -162,7 +137,7 @@ export async function GET(
                 height="64"
                 viewBox="0 0 100 100"
                 fill="none"
-                stroke={design.accent}
+                stroke={design.heroSymbol}
                 strokeWidth="5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -173,7 +148,7 @@ export async function GET(
             {posterText(sign.bn, {
               fontSize: 28,
               fontWeight: 700,
-              color: "#fff",
+              color: design.heroText,
               maxWidth: 130,
               align: "center",
             })}
@@ -187,7 +162,7 @@ export async function GET(
           justifyContent: "center",
           marginTop: "auto",
           paddingTop: 22,
-          borderTop: "1px solid rgba(255,255,255,.2)",
+          borderTop: `1px solid ${design.line}`,
           color: design.accent,
           fontSize: 22,
           fontWeight: 700,

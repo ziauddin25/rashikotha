@@ -121,11 +121,11 @@ async function generateDailyCardFiles(
     const requests = [
       ...zodiacSigns.map((sign) => ({
         name: `${sign.slug}.png`,
-        url: new URL(`/api/v1/card/daily/bn/${date}/${sign.slug}?v=3`, base),
+        url: new URL(`/api/v1/card/daily/bn/${date}/${sign.slug}?v=5`, base),
       })),
       {
         name: "overview.png",
-        url: new URL(`/api/v1/card/overview/${date}`, base),
+        url: new URL(`/api/v1/card/overview/${date}?v=2`, base),
       },
     ];
     const images = await Promise.all(

@@ -3,6 +3,7 @@ import { zodiacSigns } from "@/src/constants/signs";
 import { zodiacPaths } from "@/src/constants/zodiac-paths";
 import { posterText } from "@/src/lib/horoscope/poster-text";
 import { getHoroscopeData } from "@/src/lib/horoscope/service";
+import { getDailyCardDesign } from "@/src/lib/daily-cards/design";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import type { HoroscopePeriod } from "@/src/lib/horoscope/dates";
 
@@ -75,42 +76,12 @@ const cardCopy = {
   },
 } as const;
 
-const designs = [
-  {
-    background: "#151016",
-    hero: "linear-gradient(135deg, #713116 0%, #401a1b 100%)",
-    accent: "#e7ae50",
-    heroDirection: "row",
-    heroAlignment: "flex-start",
-    symbolFill: "rgba(255,255,255,.08)",
-  },
-  {
-    background: "#11101c",
-    hero: "linear-gradient(145deg, #25204f 0%, #563d70 100%)",
-    accent: "#d9b76e",
-    heroDirection: "column",
-    heroAlignment: "center",
-    symbolFill: "rgba(255,255,255,.12)",
-  },
-  {
-    background: "#17110f",
-    hero: "linear-gradient(135deg, #59291d 0%, #251523 100%)",
-    accent: "#f0bf61",
-    heroDirection: "row-reverse",
-    heroAlignment: "flex-end",
-    symbolFill: "rgba(255,255,255,.06)",
-  },
-] as const;
-
-function designForDate(value: string) {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  const dayOfYear = Math.floor(
-    (date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 0)) / 86_400_000,
-  );
-  return designs[dayOfYear % designs.length];
-}
-
-function rating(value: number, label: string, accent: string) {
+function rating(
+  value: number,
+  label: string,
+  accent: string,
+  line: string,
+) {
   return (
     <div
       style={{
@@ -119,14 +90,14 @@ function rating(value: number, label: string, accent: string) {
         flex: 1,
         minWidth: 0,
         padding: "14px 12px",
-        borderRight: "1px solid rgba(255,255,255,.12)",
+        borderRight: `1px solid ${line}`,
       }}
     >
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          color: "#f3ca79",
+          color: accent,
           fontSize: 20,
           fontWeight: 700,
           overflow: "hidden",
@@ -137,7 +108,7 @@ function rating(value: number, label: string, accent: string) {
         {posterText(label, {
           fontSize: 20,
           fontWeight: 700,
-          color: "#f3ca79",
+          color: accent,
           maxWidth: 180,
           lineHeight: 1.2,
         })}
@@ -213,7 +184,7 @@ export async function GET(
   }
 
   const copy = cardCopy[selectedLocale];
-  const design = designForDate(horoscope.startDate);
+  const design = getDailyCardDesign(horoscope.startDate);
   const name = horoscope.sign.name;
   const adviceLength =
     horoscope.advice.join(" ").length + horoscope.caution.length;
@@ -245,9 +216,9 @@ export async function GET(
         display: "flex",
         flexDirection: "column",
         padding: 58,
-        color: "#fff",
+        color: design.body,
         backgroundColor: design.background,
-        backgroundImage: `linear-gradient(160deg, ${design.background} 0%, #211321 100%)`,
+        backgroundImage: `linear-gradient(160deg, ${design.background} 0%, ${design.backgroundEnd} 100%)`,
         fontFamily: "sans-serif",
       }}
     >
@@ -257,8 +228,8 @@ export async function GET(
           justifyContent: "space-between",
           alignItems: "center",
           paddingBottom: 20,
-          borderBottom: "1px solid rgba(255,255,255,.35)",
-          color: "#f3d9a8",
+          borderBottom: `1px solid ${design.line}`,
+          color: design.muted,
           fontSize: 24,
           fontWeight: 700,
         }}
@@ -268,7 +239,7 @@ export async function GET(
           {posterText(horoscope.range.label, {
             fontSize: 24,
             fontWeight: 700,
-            color: "#f3d9a8",
+            color: design.muted,
             maxWidth: 400,
             align: "right",
             lineHeight: 1.2,
@@ -296,14 +267,15 @@ export async function GET(
             display: "flex",
             flexDirection: "column",
             alignItems: design.heroAlignment,
-            flex: 1,
+            flex: design.heroDirection === "column" ? "0 0 auto" : 1,
+            ...(design.heroDirection === "column" ? { width: "100%" } : {}),
           }}
         >
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              color: "#f3d9a8",
+              color: design.heroAccent,
               fontSize: 23,
               fontWeight: 600,
               letterSpacing: 2,
@@ -312,7 +284,7 @@ export async function GET(
             {posterText(copy.period[selectedPeriod], {
               fontSize: 23,
               fontWeight: 600,
-              color: "#f3d9a8",
+              color: design.heroAccent,
               maxWidth: 680,
               align:
                 design.heroAlignment === "center"
@@ -336,7 +308,7 @@ export async function GET(
             {posterText(name, {
               fontSize: 78,
               fontWeight: 700,
-              color: "#fff",
+              color: design.heroText,
               maxWidth: 680,
               align:
                 design.heroAlignment === "center"
@@ -352,13 +324,13 @@ export async function GET(
               display: "flex",
               flexDirection: "column",
               marginTop: 8,
-              color: "rgba(255,255,255,.82)",
+              color: design.heroMuted,
               fontSize: 24,
             }}
           >
             {posterText(`${horoscope.sign.nameEn} · ${horoscope.sign.dates}`, {
               fontSize: 24,
-              color: "rgba(255,255,255,.82)",
+              color: design.heroMuted,
               maxWidth: 680,
               align:
                 design.heroAlignment === "center"
@@ -381,7 +353,7 @@ export async function GET(
             borderRadius: 999,
             border: `2px solid ${design.accent}`,
             background: design.symbolFill,
-            color: "#fff",
+            color: design.heroSymbol,
           }}
         >
           <svg
@@ -389,7 +361,7 @@ export async function GET(
             height="116"
             viewBox="0 0 100 100"
             fill="none"
-            stroke="#fff"
+            stroke={design.heroSymbol}
             strokeWidth="5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -438,12 +410,12 @@ export async function GET(
             flexDirection: "column",
             fontSize: 25,
             lineHeight: 1.55,
-            color: "#f1edf3",
+            color: design.body,
           }}
         >
           {posterText(horoscope.reading, {
             fontSize: 25,
-            color: "#f1edf3",
+            color: design.body,
             maxWidth: 964,
             lineHeight: 1.55,
           })}
@@ -472,14 +444,34 @@ export async function GET(
         <div
           style={{
             display: "flex",
-            borderTop: "1px solid rgba(255,255,255,.16)",
-            borderBottom: "1px solid rgba(255,255,255,.16)",
+            borderTop: `1px solid ${design.line}`,
+            borderBottom: `1px solid ${design.line}`,
           }}
         >
-          {rating(horoscope.ratings.love, copy.relationship, design.accent)}
-          {rating(horoscope.ratings.career, copy.career, design.accent)}
-          {rating(horoscope.ratings.money, copy.money, design.accent)}
-          {rating(horoscope.ratings.family, copy.family, design.accent)}
+          {rating(
+            horoscope.ratings.love,
+            copy.relationship,
+            design.accent,
+            design.line,
+          )}
+          {rating(
+            horoscope.ratings.career,
+            copy.career,
+            design.accent,
+            design.line,
+          )}
+          {rating(
+            horoscope.ratings.money,
+            copy.money,
+            design.accent,
+            design.line,
+          )}
+          {rating(
+            horoscope.ratings.family,
+            copy.family,
+            design.accent,
+            design.line,
+          )}
         </div>
       </div>
 
@@ -515,7 +507,7 @@ export async function GET(
               style={{
                 display: "flex",
                 gap: 12,
-                color: "#eee8f0",
+                color: design.body,
                 fontSize: 22,
                 lineHeight: 1.4,
               }}
@@ -524,7 +516,7 @@ export async function GET(
               <span>
                 {posterText(item, {
                   fontSize: 22,
-                  color: "#eee8f0",
+                  color: design.body,
                   maxWidth: 918,
                   lineHeight: 1.4,
                 })}
@@ -539,8 +531,8 @@ export async function GET(
             gap: 5,
             padding: "14px 18px",
             borderRadius: 14,
-            border: "1px solid rgba(231,174,80,.35)",
-            background: "rgba(255,255,255,.04)",
+            border: `1px solid ${design.cautionBorder}`,
+            background: design.surface,
           }}
         >
           <div
@@ -564,14 +556,14 @@ export async function GET(
             style={{
               display: "flex",
               flexDirection: "column",
-              color: "#eee8f0",
+              color: design.body,
               fontSize: 21,
               lineHeight: 1.4,
             }}
           >
             {posterText(horoscope.caution, {
               fontSize: 21,
-              color: "#eee8f0",
+              color: design.body,
               maxWidth: 928,
               lineHeight: 1.4,
             })}
@@ -617,20 +609,20 @@ export async function GET(
                 gap: 5,
                 padding: "12px 14px",
                 borderTop: `1px solid ${design.accent}`,
-                background: "rgba(255,255,255,.04)",
+                background: design.surface,
               }}
             >
               <div
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  color: "#d7c8d6",
+                  color: design.muted,
                   fontSize: 17,
                 }}
               >
                 {posterText(fact.label, {
                   fontSize: 17,
-                  color: "#d7c8d6",
+                  color: design.muted,
                   maxWidth: 185,
                   lineHeight: 1.2,
                 })}
@@ -640,7 +632,7 @@ export async function GET(
                   display: "flex",
                   alignItems: "center",
                   gap: 8,
-                  color: "#fff",
+                  color: design.body,
                   fontSize: 20,
                   fontWeight: 700,
                 }}
@@ -659,7 +651,7 @@ export async function GET(
                   {posterText(fact.value, {
                     fontSize: 20,
                     fontWeight: 700,
-                    color: "#fff",
+                    color: design.body,
                     maxWidth: 150,
                     lineHeight: 1.2,
                   })}
@@ -673,7 +665,7 @@ export async function GET(
             display: "flex",
             flexDirection: "column",
             marginTop: 18,
-            color: "rgba(255,255,255,.55)",
+            color: design.muted,
             fontSize: 16,
             textAlign: "center",
           }}
