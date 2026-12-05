@@ -32,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   };
   const today = getDhakaDateKey(now);
-  for (const period of ["daily", "weekly", "monthly", "yearly"] as const) {
+  for (const period of ["weekly", "monthly", "yearly"] as const) {
     add(`/${period}`, "daily");
   }
   for (const sign of zodiacSigns) {

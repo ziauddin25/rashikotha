@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "@/src/i18n/navigation";
 import {
   ApiClientError,
   getApi,
@@ -417,14 +416,7 @@ export function AccountPanel({
             labels={labels.notifications}
           />
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-            <Link
-              href="/developers"
-              locale={locale}
-              className="text-small font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              {labels.apiLink}
-            </Link>
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-border pt-5">
             <button
               type="button"
               onClick={() => setDeletePrompt(true)}
