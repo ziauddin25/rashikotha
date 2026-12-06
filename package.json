@@ -25,6 +25,7 @@
     "@anthropic-ai/sdk": "^1.16.0",
     "@google/genai": "^3.6.1",
     "@napi-rs/canvas": "^1.2.1",
+    "@next/env": "16.4.6",
     "@prisma/client": "6.19.0",
     "@radix-ui/react-dropdown-menu": "^2.2.1",
     "@radix-ui/react-slot": "^1.5.0",
@@ -59,6 +60,8 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
+    "vite": "^8.0.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "packageManager": "pnpm@7.33.7+sha512.7afe2410642b39c698df46da4ce5c7231a5cce360698d69f8cf8f42257d40b3e43f231053b07b8de849fd4ffbf4a71ff57b835137777a352388f3d3da747200e"
 }
