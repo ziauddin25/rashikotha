@@ -58,8 +58,15 @@
     "disclaimer": "For guidance and entertainment only"
   },
   "zodiac": {
-    "title": "The zodiac signs",
-    "description": "Explore each sign's traits and read its daily horoscope."
+    "eyebrow": "12 signs",
+    "title": "Traits and personality of all zodiac signs",
+    "description": "Curious what each sign is like? Explore complete information and analysis for all 12 zodiac signs — personality, traits, compatibility, and lucky elements.",
+    "whatTitle": "What is the zodiac?",
+    "whatP1": "The zodiac is an important part of astrology that divides the sun's path across the sky into 12 equal parts. Each part is known as a sign: Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, and Pisces.",
+    "whatP2": "Each sign has its own traits, strengths, weaknesses, and personality. The signs are divided into four elements: fire, earth, air, and water. Each element has its own characteristics that influence a sign's personality.",
+    "whatP3": "Your sign is determined by your birth date. Each sign has a specific date range. Knowing your sign gives you valuable insight into your personality, relationships, career, and other areas of life.",
+    "elementsTitle": "The four elements",
+    "exploreTitle": "More to explore"
   },
   "zodiacProfile": {
     "title": "{sign} traits and personality",
