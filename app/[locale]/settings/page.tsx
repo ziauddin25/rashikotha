@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProfileSettings } from "@/src/components/account/profile-settings";
 import type { AppLocale } from "@/src/lib/i18n-format";
+import { Badge } from "@/src/components/ui/badge";
 
 export default async function ProfileSettingsPage({
   params,
@@ -13,8 +14,8 @@ export default async function ProfileSettingsPage({
 
   return (
     <article className="mx-auto max-w-2xl px-4 py-12 md:px-6 md:py-16">
-      <header className="mb-8">
-        <p className="text-small font-semibold text-primary">{t("eyebrow")}</p>
+      <header className="mb-8 text-center">
+        <Badge variant="gold">{t("eyebrow")}</Badge>
         <h1 className="mt-2 text-display font-bold">{t("title")}</h1>
         <p className="mt-3 text-body-lg text-muted-foreground">
           {t("description")}
