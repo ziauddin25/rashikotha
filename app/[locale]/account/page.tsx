@@ -2,6 +2,22 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountPanel } from "@/src/components/account/account-panel";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import { Badge } from "@/src/components/ui/badge";
+import { translatedPageMetadata } from "@/src/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/account",
+    namespace: "account",
+    noindex: true,
+  });
+}
 
 export default async function AccountPage({
   params,
@@ -27,13 +43,27 @@ export default async function AccountPage({
           name: t("name"),
           email: t("email"),
           password: t("password"),
+          confirmPassword: t("confirmPassword"),
+          passwordMismatch: t("passwordMismatch"),
           register: t("register"),
           login: t("login"),
           switchToLogin: t("switchToLogin"),
           switchToRegister: t("switchToRegister"),
           loading: t("loading"),
           unavailable: t("unavailable"),
+          errorEmailInUse: t("errorEmailInUse"),
+          errorInvalidCredentials: t("errorInvalidCredentials"),
+          errorAuthNotConfigured: t("errorAuthNotConfigured"),
+          errorRateLimited: t("errorRateLimited"),
           signedIn: t("signedIn"),
+          verifyEmailTitle: t("verifyEmailTitle"),
+          verifyEmailBody: t("verifyEmailBody"),
+          resendVerification: t("resendVerification"),
+          resendingVerification: t("resendingVerification"),
+          verificationSent: t("verificationSent"),
+          verificationNotSent: t("verificationNotSent"),
+          emailVerified: t("emailVerified"),
+          forgotPassword: t("forgotPassword"),
           signOut: t("signOut"),
           createKey: t("createKey"),
           apiKeys: t("apiKeys"),

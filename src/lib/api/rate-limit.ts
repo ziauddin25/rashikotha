@@ -57,6 +57,78 @@ function getLimiter(
   return limiter;
 }
 
+const authLimits = {
+  register: 5,
+  login: 10,
+  forgotPassword: 5,
+  resetPassword: 10,
+  verifyEmail: 10,
+  resendVerification: 3,
+  changePassword: 5,
+  changeEmail: 3,
+} as const;
+
+export type AuthRateLimitAction = keyof typeof authLimits;
+
+async function enforceBucket(
+  name: string,
+  key: string,
+  limit: number,
+  window: `${number} m` | `${number} d`,
+  windowMs: number,
+): Promise<void> {
+  const limiter = getLimiter(name, limit, window);
+  if (!limiter) {
+    if (!consumeLocal(key, limit, windowMs)) {
+      throw new ApiError(
+        "Too many attempts. Please wait a moment and try again.",
+        "RATE_LIMITED",
+        429,
+      );
+    }
+    return;
+  }
+
+  const result = await limiter.limit(key);
+  if (!result.success) {
+    const retryAfter = Math.max(
+      1,
+      Math.ceil((result.reset - Date.now()) / 1000),
+    );
+    throw new ApiError(
+      "Too many attempts. Please wait a moment and try again.",
+      "RATE_LIMITED",
+      429,
+      { "Retry-After": String(retryAfter) },
+    );
+  }
+}
+
+export async function enforceAuthRateLimit(
+  request: NextRequest,
+  action: AuthRateLimitAction,
+  identifier?: string,
+): Promise<void> {
+  const ip = clientIp(request);
+  const limit = authLimits[action];
+  await enforceBucket(
+    `auth-ip:${action}`,
+    `auth:${action}:ip:${ip}`,
+    Math.max(limit * 4, 20),
+    "15 m",
+    900_000,
+  );
+  if (identifier) {
+    await enforceBucket(
+      `auth-id:${action}`,
+      `auth:${action}:id:${identifier.toLowerCase()}`,
+      limit,
+      "15 m",
+      900_000,
+    );
+  }
+}
+
 export async function enforceRequestLimit(
   request: NextRequest,
   apiKeyRecord?: {

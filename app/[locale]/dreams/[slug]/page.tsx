@@ -1,9 +1,34 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Locale } from "@prisma/client";
 import { DreamDetail } from "@/src/components/content/content-browser";
 import { Link } from "@/src/i18n/navigation";
 import type { AppLocale } from "@/src/lib/i18n-format";
+import { db } from "@/src/lib/db";
+import { makeStaticMetadata } from "@/src/lib/seo";
 
 export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  if (!["bn", "en", "hi"].includes(locale)) return {};
+  const appLocale = locale as AppLocale;
+  const dream = await db.dream.findUnique({
+    where: { slug },
+    include: { translations: { where: { locale: appLocale as Locale } } },
+  });
+  const translation = dream?.translations[0];
+  if (!dream || !translation) return {};
+  return makeStaticMetadata({
+    locale: appLocale,
+    path: `/dreams/${slug}`,
+    title: translation.title,
+    description: translation.meaning.slice(0, 160),
+  });
+}
 
 export default async function DreamDetailPage({
   params,

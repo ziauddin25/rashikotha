@@ -1,5 +1,10 @@
 import { randomBytes } from "node:crypto";
-import { ApiPlan, Locale, SubscriptionType } from "@prisma/client";
+import {
+  AccountTokenType,
+  ApiPlan,
+  Locale,
+  SubscriptionType,
+} from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/src/lib/db";
@@ -11,8 +16,13 @@ import {
   getAuthenticatedUser,
   setSessionCookie,
 } from "./auth";
+import {
+  consumeAccountToken,
+  createAccountToken,
+} from "./account-tokens";
+import { sendAccountEmail } from "./account-emails";
 import { ApiError, readJsonBody, successResponse } from "./http";
-import { hashApiKey } from "./rate-limit";
+import { enforceAuthRateLimit, hashApiKey } from "./rate-limit";
 import type { NextRequest } from "next/server";
 
 const emailSchema = z
@@ -28,6 +38,7 @@ const passwordSchema = z
   .refine((value) => new TextEncoder().encode(value).length <= 72, {
     message: "Password must not exceed 72 UTF-8 bytes.",
   });
+const tokenSchema = z.string().trim().min(20).max(256);
 
 const registerSchema = z
   .object({
@@ -39,6 +50,21 @@ const registerSchema = z
   .strict();
 
 const loginSchema = z
+  .object({ email: emailSchema, password: z.string().min(1).max(72) })
+  .strict();
+
+const verifyEmailSchema = z.object({ token: tokenSchema }).strict();
+const forgotPasswordSchema = z.object({ email: emailSchema }).strict();
+const resetPasswordSchema = z
+  .object({ token: tokenSchema, password: passwordSchema })
+  .strict();
+const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(72),
+    newPassword: passwordSchema,
+  })
+  .strict();
+const changeEmailSchema = z
   .object({ email: emailSchema, password: z.string().min(1).max(72) })
   .strict();
 
@@ -70,9 +96,37 @@ const notificationSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("email"), email: emailSchema }).strict(),
 ]);
 
+type PublicUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  locale: Locale;
+  emailVerifiedAt: Date | null;
+};
+
+function publicUser(user: PublicUser) {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    locale: user.locale,
+    emailVerifiedAt: user.emailVerifiedAt,
+  };
+}
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2002"
+  );
+}
+
 export async function registerAccount(request: NextRequest, locale: AppLocale) {
   assertAuthConfigured();
   const input = await readJsonBody(request, registerSchema);
+  await enforceAuthRateLimit(request, "register", input.email);
   const existing = await db.user.findUnique({ where: { email: input.email } });
   if (existing) {
     throw new ApiError(
@@ -88,6 +142,7 @@ export async function registerAccount(request: NextRequest, locale: AppLocale) {
     email: string;
     name: string | null;
     locale: Locale;
+    emailVerifiedAt: Date | null;
   };
   try {
     user = await db.user.create({
@@ -97,15 +152,16 @@ export async function registerAccount(request: NextRequest, locale: AppLocale) {
         name: input.name,
         locale: input.locale,
       },
-      select: { id: true, email: true, name: true, locale: true },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        locale: true,
+        emailVerifiedAt: true,
+      },
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2002"
-    ) {
+    if (isUniqueConstraintError(error)) {
       throw new ApiError(
         "An account with this email already exists.",
         "EMAIL_IN_USE",
@@ -115,13 +171,35 @@ export async function registerAccount(request: NextRequest, locale: AppLocale) {
     throw error;
   }
 
-  const response = successResponse({ user }, locale, { status: 201 });
+  let verificationSent = false;
+  try {
+    const token = await createAccountToken(
+      user.id,
+      AccountTokenType.email_verification,
+    );
+    verificationSent = await sendAccountEmail(
+      "email_verification",
+      user.email,
+      token,
+      input.locale,
+    );
+  } catch (error) {
+    console.error("Unable to create the account verification email:", error);
+  }
+
+  const response = successResponse(
+    { user: publicUser(user), verificationSent },
+    locale,
+    { status: 201 },
+  );
   setSessionCookie(response, await createSessionToken(user.id));
   return response;
 }
 
 export async function loginAccount(request: NextRequest, locale: AppLocale) {
+  assertAuthConfigured();
   const input = await readJsonBody(request, loginSchema);
+  await enforceAuthRateLimit(request, "login", input.email);
   const user = await db.user.findUnique({
     where: { email: input.email },
   });
@@ -138,17 +216,13 @@ export async function loginAccount(request: NextRequest, locale: AppLocale) {
   }
 
   const response = successResponse(
-    {
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        locale: user.locale,
-      },
-    },
+    { user: publicUser(user) },
     locale,
   );
-  setSessionCookie(response, await createSessionToken(user.id));
+  setSessionCookie(
+    response,
+    await createSessionToken(user.id, user.sessionVersion),
+  );
   return response;
 }
 
@@ -160,7 +234,7 @@ export function logoutAccount(locale: AppLocale) {
 
 export async function getProfile(request: NextRequest, locale: AppLocale) {
   const user = await getAuthenticatedUser(request);
-  return successResponse({ user }, locale);
+  return successResponse({ user: publicUser(user) }, locale);
 }
 
 export async function updateProfile(request: NextRequest, locale: AppLocale) {
@@ -172,9 +246,278 @@ export async function updateProfile(request: NextRequest, locale: AppLocale) {
       ...(input.name !== undefined ? { name: input.name } : {}),
       ...(input.locale ? { locale: input.locale } : {}),
     },
-    select: { id: true, email: true, name: true, locale: true },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      locale: true,
+      emailVerifiedAt: true,
+    },
   });
-  return successResponse({ user: updated }, locale);
+  return successResponse({ user: publicUser(updated) }, locale);
+}
+
+export async function verifyEmail(request: NextRequest, locale: AppLocale) {
+  await enforceAuthRateLimit(request, "verifyEmail");
+  const input = await readJsonBody(request, verifyEmailSchema);
+  const record = await consumeAccountToken(input.token, [
+    AccountTokenType.email_verification,
+    AccountTokenType.email_change,
+  ]);
+
+  if (record.type === AccountTokenType.email_verification) {
+    const result = await db.user.updateMany({
+      where: { id: record.userId, deletedAt: null },
+      data: { emailVerifiedAt: new Date() },
+    });
+    if (result.count === 0) {
+      throw new ApiError(
+        "This link is invalid or has expired.",
+        "INVALID_TOKEN",
+        400,
+      );
+    }
+    return successResponse(
+      { verified: true, emailChanged: false },
+      locale,
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const newEmail = record.newEmail;
+  if (!newEmail) {
+    throw new ApiError(
+      "This link is invalid or has expired.",
+      "INVALID_TOKEN",
+      400,
+    );
+  }
+  const existing = await db.user.findFirst({
+    where: { email: newEmail, id: { not: record.userId } },
+    select: { id: true },
+  });
+  if (existing) {
+    throw new ApiError(
+      "That email address is already in use.",
+      "EMAIL_IN_USE",
+      409,
+    );
+  }
+
+  let result;
+  try {
+    result = await db.user.updateMany({
+      where: { id: record.userId, deletedAt: null },
+      data: {
+        email: newEmail,
+        emailVerifiedAt: new Date(),
+        sessionVersion: { increment: 1 },
+      },
+    });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      throw new ApiError(
+        "That email address is already in use.",
+        "EMAIL_IN_USE",
+        409,
+      );
+    }
+    throw error;
+  }
+  if (result.count === 0) {
+    throw new ApiError(
+      "This link is invalid or has expired.",
+      "INVALID_TOKEN",
+      400,
+    );
+  }
+
+  const response = successResponse(
+    { verified: true, emailChanged: true, email: newEmail },
+    locale,
+    { headers: { "Cache-Control": "no-store" } },
+  );
+  clearSessionCookie(response);
+  return response;
+}
+
+export async function resendVerification(
+  request: NextRequest,
+  locale: AppLocale,
+) {
+  const user = await getAuthenticatedUser(request);
+  await enforceAuthRateLimit(request, "resendVerification", user.id);
+  if (user.emailVerifiedAt) {
+    return successResponse(
+      { sent: false, alreadyVerified: true },
+      locale,
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const token = await createAccountToken(
+    user.id,
+    AccountTokenType.email_verification,
+  );
+  const sent = await sendAccountEmail(
+    "email_verification",
+    user.email,
+    token,
+    locale,
+  );
+  return successResponse(
+    { sent, alreadyVerified: false },
+    locale,
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+export async function requestPasswordReset(
+  request: NextRequest,
+  locale: AppLocale,
+) {
+  const input = await readJsonBody(request, forgotPasswordSchema);
+  await enforceAuthRateLimit(request, "forgotPassword", input.email);
+  const response = successResponse(
+    { requested: true },
+    locale,
+    { headers: { "Cache-Control": "no-store" } },
+  );
+
+  try {
+    const user = await db.user.findUnique({ where: { email: input.email } });
+    if (!user || user.deletedAt) return response;
+    const token = await createAccountToken(
+      user.id,
+      AccountTokenType.password_reset,
+    );
+    await sendAccountEmail("password_reset", user.email, token, locale);
+  } catch (error) {
+    console.error("Unable to create the password reset email:", error);
+  }
+
+  return response;
+}
+
+export async function resetPassword(request: NextRequest, locale: AppLocale) {
+  await enforceAuthRateLimit(request, "resetPassword");
+  const input = await readJsonBody(request, resetPasswordSchema);
+  const record = await consumeAccountToken(input.token, [
+    AccountTokenType.password_reset,
+  ]);
+  const passwordHash = await bcrypt.hash(input.password, 12);
+  const result = await db.user.updateMany({
+    where: { id: record.userId, deletedAt: null },
+    data: { passwordHash, sessionVersion: { increment: 1 } },
+  });
+  if (result.count === 0) {
+    throw new ApiError(
+      "This link is invalid or has expired.",
+      "INVALID_TOKEN",
+      400,
+    );
+  }
+
+  const response = successResponse(
+    { reset: true },
+    locale,
+    { headers: { "Cache-Control": "no-store" } },
+  );
+  clearSessionCookie(response);
+  return response;
+}
+
+export async function changePassword(request: NextRequest, locale: AppLocale) {
+  const user = await getAuthenticatedUser(request);
+  await enforceAuthRateLimit(request, "changePassword", user.id);
+  const input = await readJsonBody(request, changePasswordSchema);
+  const account = await db.user.findUnique({
+    where: { id: user.id },
+    select: { passwordHash: true },
+  });
+  if (
+    !account ||
+    !(await bcrypt.compare(input.currentPassword, account.passwordHash))
+  ) {
+    throw new ApiError(
+      "Current password is incorrect.",
+      "INVALID_CREDENTIALS",
+      401,
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(input.newPassword, 12);
+  const updated = await db.user.update({
+    where: { id: user.id },
+    data: { passwordHash, sessionVersion: { increment: 1 } },
+    select: { sessionVersion: true },
+  });
+  const response = successResponse({ changed: true }, locale, {
+    headers: { "Cache-Control": "no-store" },
+  });
+  setSessionCookie(
+    response,
+    await createSessionToken(user.id, updated.sessionVersion),
+  );
+  return response;
+}
+
+export async function requestEmailChange(
+  request: NextRequest,
+  locale: AppLocale,
+) {
+  const user = await getAuthenticatedUser(request);
+  await enforceAuthRateLimit(request, "changeEmail", user.id);
+  const input = await readJsonBody(request, changeEmailSchema);
+  const account = await db.user.findUnique({
+    where: { id: user.id },
+    select: { email: true, passwordHash: true },
+  });
+  if (
+    !account ||
+    !(await bcrypt.compare(input.password, account.passwordHash))
+  ) {
+    throw new ApiError(
+      "Current password is incorrect.",
+      "INVALID_CREDENTIALS",
+      401,
+    );
+  }
+  if (input.email === account.email) {
+    throw new ApiError(
+      "This is already the email address on your account.",
+      "EMAIL_UNCHANGED",
+      400,
+    );
+  }
+  const existing = await db.user.findFirst({
+    where: { email: input.email, id: { not: user.id } },
+    select: { id: true },
+  });
+  if (existing) {
+    throw new ApiError(
+      "That email address is already in use.",
+      "EMAIL_IN_USE",
+      409,
+    );
+  }
+
+  const token = await createAccountToken(
+    user.id,
+    AccountTokenType.email_change,
+    input.email,
+  );
+  const sent = await sendAccountEmail(
+    "email_change",
+    input.email,
+    token,
+    locale,
+  );
+  return successResponse(
+    { sent },
+    locale,
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function deleteAccount(request: NextRequest, locale: AppLocale) {

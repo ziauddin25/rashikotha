@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import {
+  changePassword,
   createApiKey,
   deleteAccount,
   getProfile,
@@ -8,10 +9,15 @@ import {
   loginAccount,
   logoutAccount,
   registerAccount,
+  requestEmailChange,
+  requestPasswordReset,
+  resendVerification,
+  resetPassword,
   revokeApiKey,
   subscribeNotifications,
   unsubscribeNotification,
   updateProfile,
+  verifyEmail,
 } from "@/src/lib/api/account";
 import { getApiLocale, handleApiError } from "@/src/lib/api/http";
 import { handlePublicApi } from "@/src/lib/api/public";
@@ -47,6 +53,24 @@ async function dispatch(request: NextRequest, path: string[]) {
     }
     if (path[1] === "logout" && request.method === "POST") {
       return logoutAccount(locale);
+    }
+    if (path[1] === "verify-email" && request.method === "POST") {
+      return verifyEmail(request, locale);
+    }
+    if (path[1] === "resend-verification" && request.method === "POST") {
+      return resendVerification(request, locale);
+    }
+    if (path[1] === "forgot-password" && request.method === "POST") {
+      return requestPasswordReset(request, locale);
+    }
+    if (path[1] === "reset-password" && request.method === "POST") {
+      return resetPassword(request, locale);
+    }
+    if (path[1] === "change-password" && request.method === "POST") {
+      return changePassword(request, locale);
+    }
+    if (path[1] === "change-email" && request.method === "POST") {
+      return requestEmailChange(request, locale);
     }
   }
 

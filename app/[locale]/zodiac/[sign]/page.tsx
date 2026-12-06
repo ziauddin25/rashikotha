@@ -14,6 +14,11 @@ import { zodiacSigns } from "@/src/constants/signs";
 import { getSign } from "@/src/lib/api/public";
 import { db } from "@/src/lib/db";
 import type { AppLocale } from "@/src/lib/i18n-format";
+import {
+  getMessage,
+  interpolateMessage,
+  makeStaticMetadata,
+} from "@/src/lib/seo";
 import { Link } from "@/src/i18n/navigation";
 
 export const instant = false;
@@ -47,6 +52,37 @@ const planetNames: Record<AppLocale, Record<string, string>> = {
     Neptune: "नेपच्यून",
   },
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; sign: string }>;
+}) {
+  const { locale, sign: slug } = await params;
+  const sign = zodiacSigns.find((item) => item.slug === slug);
+  if (!sign || !["bn", "en", "hi"].includes(locale)) return {};
+  const appLocale = locale as AppLocale;
+  await connection();
+  const profile = await getSign(appLocale, slug).catch(() => null);
+  if (!profile) return {};
+  const signName =
+    appLocale === "bn" ? sign.bn : appLocale === "hi" ? sign.hi : sign.en;
+  const element = elementNames[appLocale][profile.element] ?? profile.element;
+  const ruler = planetNames[appLocale][profile.ruler] ?? profile.ruler;
+  const values = { sign: signName, element, ruler, dates: profile.dates };
+  return makeStaticMetadata({
+    locale: appLocale,
+    path: `/zodiac/${slug}`,
+    title: interpolateMessage(
+      getMessage(appLocale, "zodiacProfile", "title"),
+      values,
+    ),
+    description: interpolateMessage(
+      getMessage(appLocale, "zodiacProfile", "intro"),
+      values,
+    ),
+  });
+}
 
 export default async function ZodiacSignPage({
   params,

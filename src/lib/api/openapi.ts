@@ -280,6 +280,84 @@ export const openApiDocument = {
         security: [{ SessionCookie: [] }],
       },
     },
+    "/account/verify-email": {
+      post: {
+        ...apiOperation("Verify an email address or confirm an email change"),
+        tags: ["Account"],
+        requestBody: jsonRequest,
+        responses: {
+          "200": successResponse,
+          "400": errorResponse,
+          "409": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
+    "/account/resend-verification": {
+      post: {
+        ...apiOperation("Resend the signed-in user's verification email"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": successResponse,
+          "401": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
+    "/account/forgot-password": {
+      post: {
+        ...apiOperation("Request a password reset email"),
+        tags: ["Account"],
+        requestBody: jsonRequest,
+        responses: {
+          "200": successResponse,
+          "400": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
+    "/account/reset-password": {
+      post: {
+        ...apiOperation("Reset a password using an emailed token"),
+        tags: ["Account"],
+        requestBody: jsonRequest,
+        responses: {
+          "200": successResponse,
+          "400": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
+    "/account/change-password": {
+      post: {
+        ...apiOperation("Change the signed-in user's password"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+        requestBody: jsonRequest,
+        responses: {
+          "200": successResponse,
+          "400": errorResponse,
+          "401": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
+    "/account/change-email": {
+      post: {
+        ...apiOperation("Request an email address change"),
+        tags: ["Account"],
+        security: [{ SessionCookie: [] }],
+        requestBody: jsonRequest,
+        responses: {
+          "200": successResponse,
+          "400": errorResponse,
+          "401": errorResponse,
+          "409": errorResponse,
+          "429": errorResponse,
+        },
+      },
+    },
     "/account/me": {
       get: {
         ...apiOperation("Get the current profile"),

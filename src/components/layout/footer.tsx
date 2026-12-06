@@ -37,9 +37,14 @@ function FooterColumn({
   );
 }
 
-export function Footer({ locale }: { locale: "bn" | "en" | "hi" }) {
+export function Footer({
+  locale,
+  year,
+}: {
+  locale: "bn" | "en" | "hi";
+  year: number;
+}) {
   const t = useTranslations("footer");
-  const year = new Date().getFullYear();
 
   const toolLinks: FooterLink[] = [
     { href: "/compatibility", label: t("compatibility") },

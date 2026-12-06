@@ -11,12 +11,14 @@ import {
 import { type AppLocale } from "@/src/lib/i18n-format";
 import { ApiFeedback } from "@/src/components/astrology/api-feedback";
 import { NotificationSettings } from "@/src/components/account/notification-settings";
+import { Link } from "@/src/i18n/navigation";
 
 const userSchema = z.object({
   id: z.string(),
   email: z.string(),
   name: z.string().nullable(),
   locale: z.enum(["bn", "en", "hi"]),
+  emailVerifiedAt: z.string().nullable(),
 });
 const profileSchema = z.object({ user: userSchema });
 const keySchema = z.object({
@@ -36,6 +38,10 @@ const apiKeysSchema = z.object({ apiKeys: z.array(apiKeySummarySchema) });
 const logoutSchema = z.object({ loggedOut: z.boolean() });
 const deletedSchema = z.object({ deleted: z.boolean() });
 const revokedSchema = z.object({ revoked: z.literal(true) });
+const verificationSchema = z.object({
+  sent: z.boolean(),
+  alreadyVerified: z.boolean(),
+});
 
 type User = z.output<typeof userSchema>;
 
@@ -48,13 +54,27 @@ export function AccountPanel({
     name: string;
     email: string;
     password: string;
+    confirmPassword: string;
+    passwordMismatch: string;
     register: string;
     login: string;
     switchToLogin: string;
     switchToRegister: string;
     loading: string;
     unavailable: string;
+    errorEmailInUse: string;
+    errorInvalidCredentials: string;
+    errorAuthNotConfigured: string;
+    errorRateLimited: string;
     signedIn: string;
+    verifyEmailTitle: string;
+    verifyEmailBody: string;
+    resendVerification: string;
+    resendingVerification: string;
+    verificationSent: string;
+    verificationNotSent: string;
+    emailVerified: string;
+    forgotPassword: string;
     signOut: string;
     createKey: string;
     apiKeys: string;
@@ -107,6 +127,8 @@ export function AccountPanel({
   const [deletePrompt, setDeletePrompt] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [copied, setCopied] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -150,6 +172,14 @@ export function AccountPanel({
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
+    const password = String(values.get("password") ?? "");
+    if (registerMode) {
+      const confirmPassword = String(values.get("confirmPassword") ?? "");
+      if (password !== confirmPassword) {
+        setError(labels.passwordMismatch);
+        return;
+      }
+    }
     setBusy(true);
     setError(null);
     setKeyResult(null);
@@ -162,14 +192,15 @@ export function AccountPanel({
       const result = await postApi(path, profileSchema, locale, {
         ...(registerMode && name ? { name } : {}),
         email: String(values.get("email") ?? ""),
-        password: String(values.get("password") ?? ""),
+        password,
         ...(registerMode ? { locale } : {}),
       });
       setUser(result.user);
       setApiKeysError(false);
+      setVerifyMessage(null);
       form.reset();
-    } catch {
-      setError(labels.unavailable);
+    } catch (cause) {
+      setError(authErrorMessage(cause, labels));
     } finally {
       setBusy(false);
     }
@@ -178,6 +209,7 @@ export function AccountPanel({
   async function handleLogout() {
     setBusy(true);
     setError(null);
+    setVerifyMessage(null);
     try {
       await postApi("/api/v1/account/logout", logoutSchema, locale, {});
       setUser(null);
@@ -187,11 +219,39 @@ export function AccountPanel({
       setApiKeysError(false);
       setRevokePromptId(null);
     } catch (cause) {
-      setError(
-        cause instanceof ApiClientError ? cause.message : labels.unavailable,
-      );
+      setError(authErrorMessage(cause, labels));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    setVerifyBusy(true);
+    setError(null);
+    setVerifyMessage(null);
+    try {
+      const result = await postApi(
+        "/api/v1/account/resend-verification",
+        verificationSchema,
+        locale,
+        {},
+      );
+      if (result.alreadyVerified) {
+        setUser((current) =>
+          current
+            ? { ...current, emailVerifiedAt: new Date().toISOString() }
+            : current,
+        );
+        setVerifyMessage(labels.emailVerified);
+        return;
+      }
+      setVerifyMessage(
+        result.sent ? labels.verificationSent : labels.verificationNotSent,
+      );
+    } catch (cause) {
+      setError(authErrorMessage(cause, labels));
+    } finally {
+      setVerifyBusy(false);
     }
   }
 
@@ -264,9 +324,7 @@ export function AccountPanel({
       setRevokePromptId(null);
       setDeletePrompt(false);
     } catch (cause) {
-      setError(
-        cause instanceof ApiClientError ? cause.message : labels.unavailable,
-      );
+      setError(authErrorMessage(cause, labels));
     } finally {
       setBusy(false);
     }
@@ -314,6 +372,36 @@ export function AccountPanel({
               {labels.signOut}
             </button>
           </div>
+
+          {!user.emailVerifiedAt ? (
+            <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
+              <p className="text-small font-semibold">
+                {labels.verifyEmailTitle}
+              </p>
+              <p className="mt-1 text-small text-muted-foreground">
+                {labels.verifyEmailBody}
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleResendVerification()}
+                disabled={verifyBusy}
+                style={{ background: "#010736", cursor: "pointer" }}
+                className="mt-3 min-h-10 rounded-lg bg-primary px-4 text-small font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              >
+                {verifyBusy
+                  ? labels.resendingVerification
+                  : labels.resendVerification}
+              </button>
+              {verifyMessage ? (
+                <p
+                  role="status"
+                  className="mt-3 text-small font-medium text-primary"
+                >
+                  {verifyMessage}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className="mt-7 border-t border-border pt-6">
             <h3 className="text-h3 font-semibold">{labels.apiKeys}</h3>
@@ -514,6 +602,18 @@ export function AccountPanel({
             minLength={registerMode ? 12 : 1}
             maxLength={72}
           />
+          {registerMode ? (
+            <FormField
+              id="account-confirm-password"
+              name="confirmPassword"
+              label={labels.confirmPassword}
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              maxLength={72}
+            />
+          ) : null}
           <button
             type="submit"
             disabled={busy}
@@ -526,11 +626,22 @@ export function AccountPanel({
                 ? labels.register
                 : labels.login}
           </button>
+          {!registerMode ? (
+            <Link
+              href="/account/forgot-password"
+              locale={locale}
+              style={{ color: "#010736" }}
+              className="mt-4 block text-center text-small font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {labels.forgotPassword}
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={() => {
               setRegisterMode((current) => !current);
               setError(null);
+              setVerifyMessage(null);
             }}
             style={{ color: "#010736", cursor: "pointer" }}
             className="mt-4 w-full text-center text-small font-semibold text-primary underline-offset-4 hover:underline"
@@ -542,6 +653,31 @@ export function AccountPanel({
       <ApiFeedback error={error} />
     </div>
   );
+}
+
+function authErrorMessage(
+  cause: unknown,
+  labels: {
+    errorEmailInUse: string;
+    errorInvalidCredentials: string;
+    errorAuthNotConfigured: string;
+    errorRateLimited: string;
+    unavailable: string;
+  },
+): string {
+  if (cause instanceof ApiClientError) {
+    switch (cause.code) {
+      case "EMAIL_IN_USE":
+        return labels.errorEmailInUse;
+      case "INVALID_CREDENTIALS":
+        return labels.errorInvalidCredentials;
+      case "AUTH_NOT_CONFIGURED":
+        return labels.errorAuthNotConfigured;
+      case "RATE_LIMITED":
+        return labels.errorRateLimited;
+    }
+  }
+  return labels.unavailable;
 }
 
 function FormField({
