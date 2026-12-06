@@ -14,7 +14,7 @@ export function LegalDocument({
 }) {
   return (
     <article className="mx-auto max-w-4xl px-4 py-12 md:px-6 md:py-16">
-      <header className="max-w-3xl">
+      <header className="max-w-3xl text-center">
         <h1 className="text-display font-bold">{title}</h1>
         <p className="mt-4 text-body-lg text-muted-foreground">
           {introduction}

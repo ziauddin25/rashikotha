@@ -14,7 +14,7 @@ export function LogoMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[38%] shadow-sm ring-1 ring-primary/15",
+        "relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full shadow-sm ring-1 ring-primary/15",
         className,
       )}
     >
