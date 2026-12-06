@@ -6,7 +6,8 @@ const locales = ["bn", "en", "hi"] as const;
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://rashikotha.com";
 
 function localizedPath(locale: (typeof locales)[number], path: string) {
-  return `${locale === "bn" ? "" : `/${locale}`}${path}`;
+  const suffix = path === "/" ? "" : path;
+  return `${locale === "bn" ? "" : `/${locale}`}${suffix}` || "/";
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -34,6 +35,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const today = getDhakaDateKey(now);
   for (const period of ["weekly", "monthly", "yearly"] as const) {
     add(`/${period}`, "daily");
+  }
+  for (const path of [
+    "/",
+    "/zodiac",
+    "/moon",
+    "/planets",
+    "/panjika",
+    "/kundli",
+    "/compatibility",
+    "/lucky",
+    "/dreams",
+    "/glossary",
+    "/faq",
+    "/chat",
+    "/about",
+    "/privacy",
+    "/terms",
+  ] as const) {
+    add(path, path === "/" ? "daily" : "weekly");
   }
   for (const sign of zodiacSigns) {
     add(`/daily/${sign.slug}`);

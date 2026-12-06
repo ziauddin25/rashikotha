@@ -23,8 +23,11 @@ export function assertAuthConfigured(): void {
   authKey();
 }
 
-export async function createSessionToken(userId: string): Promise<string> {
-  return new SignJWT({ sub: userId })
+export async function createSessionToken(
+  userId: string,
+  sessionVersion = 0,
+): Promise<string> {
+  return new SignJWT({ sub: userId, ver: sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${sessionDurationSeconds}s`)
@@ -59,6 +62,7 @@ export async function getAuthenticatedUser(request: NextRequest) {
 
   const key = authKey();
   let userId: string;
+  let sessionVersion: number;
   try {
     const verified = await jwtVerify(token, key, {
       algorithms: ["HS256"],
@@ -67,15 +71,24 @@ export async function getAuthenticatedUser(request: NextRequest) {
       throw new Error("Session subject missing");
     }
     userId = verified.payload.sub;
+    sessionVersion =
+      typeof verified.payload.ver === "number" ? verified.payload.ver : 0;
   } catch {
     throw new ApiError("The session is invalid or expired.", "UNAUTHORIZED", 401);
   }
 
   const user = await db.user.findFirst({
     where: { id: userId, deletedAt: null },
-    select: { id: true, email: true, name: true, locale: true },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      locale: true,
+      emailVerifiedAt: true,
+      sessionVersion: true,
+    },
   });
-  if (!user) {
+  if (!user || user.sessionVersion !== sessionVersion) {
     throw new ApiError("The session is invalid or expired.", "UNAUTHORIZED", 401);
   }
   return user;

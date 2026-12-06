@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/src/i18n/navigation";
 import { zodiacSigns } from "@/src/constants/signs";
 import type { AppLocale } from "@/src/lib/i18n-format";
+import { translatedPageMetadata } from "@/src/lib/seo";
 import { ArrowRight } from "lucide-react";
 
 const elementOrder = ["fire", "earth", "air", "water"] as const;
@@ -131,6 +132,20 @@ const pageStyle = {
   "--accent-gold": "#c69b3c",
   "--accent-teal": "#5b9aa0",
 } as CSSProperties;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/zodiac",
+    namespace: "zodiac",
+  });
+}
 
 export default async function ZodiacPage({
   params,

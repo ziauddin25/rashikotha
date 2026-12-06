@@ -4,6 +4,21 @@ import { GlossaryList } from "@/src/components/content/content-browser";
 import { Link } from "@/src/i18n/navigation";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import { Badge } from "@/src/components/ui/badge";
+import { translatedPageMetadata } from "@/src/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/glossary",
+    namespace: "glossary",
+  });
+}
 
 export default async function GlossaryPage({
   params,

@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "@/src/i18n/navigation";
 import { Badge } from "@/src/components/ui/badge";
 import { zodiacSigns } from "@/src/constants/signs";
+import { translatedPageMetadata } from "@/src/lib/seo";
 
 const ELEMENTS = [
   { key: "fire", signs: ["aries", "leo", "sagittarius"] },
@@ -24,6 +25,21 @@ const RULERS = [
 ] as const;
 
 const TYPES = ["western", "indian", "chinese"] as const;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/about",
+    namespace: "about",
+    descriptionKey: "subtitle",
+  });
+}
 
 export default async function AboutPage({
   params,
@@ -52,16 +68,14 @@ export default async function AboutPage({
 
       <section className="mt-10">
         <h2 className="text-h2 text-center font-semibold">{t("whatTitle")}</h2>
-        <p className="mt-4 text-body-lg text-muted-foreground">
-          {t("whatP1")}
-        </p>
-        <p className="mt-4 text-body-lg text-muted-foreground">
-          {t("whatP2")}
-        </p>
+        <p className="mt-4 text-body-lg text-muted-foreground">{t("whatP1")}</p>
+        <p className="mt-4 text-body-lg text-muted-foreground">{t("whatP2")}</p>
       </section>
 
       <section className="mt-10">
-        <h2 className="text-h2 text-center font-semibold">{t("historyTitle")}</h2>
+        <h2 className="text-h2 text-center font-semibold">
+          {t("historyTitle")}
+        </h2>
         <p className="mt-4 text-body-lg text-muted-foreground">
           {t("historyP1")}
         </p>
@@ -71,7 +85,9 @@ export default async function AboutPage({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-h2 text-center font-semibold">{t("zodiacTitle")}</h2>
+        <h2 className="text-h2 text-center font-semibold">
+          {t("zodiacTitle")}
+        </h2>
         <p className="mt-4 text-body-lg text-muted-foreground">
           {t("zodiacIntro")}
         </p>
@@ -96,7 +112,9 @@ export default async function AboutPage({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-h2 text-center font-semibold">{t("elementsTitle")}</h2>
+        <h2 className="text-h2 text-center font-semibold">
+          {t("elementsTitle")}
+        </h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {ELEMENTS.map((element) => (
             <div
@@ -118,7 +136,9 @@ export default async function AboutPage({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-h2 text-center font-semibold">{t("rulersTitle")}</h2>
+        <h2 className="text-h2 text-center font-semibold">
+          {t("rulersTitle")}
+        </h2>
         <p className="mt-4 text-body-lg text-muted-foreground">
           {t("rulersIntro")}
         </p>
@@ -148,12 +168,8 @@ export default async function AboutPage({
 
       <section className="mt-10">
         <h2 className="text-h2 text-center font-semibold">{t("howTitle")}</h2>
-        <p className="mt-4 text-body-lg text-muted-foreground">
-          {t("howP1")}
-        </p>
-        <p className="mt-4 text-body-lg text-muted-foreground">
-          {t("howP2")}
-        </p>
+        <p className="mt-4 text-body-lg text-muted-foreground">{t("howP1")}</p>
+        <p className="mt-4 text-body-lg text-muted-foreground">{t("howP2")}</p>
       </section>
 
       <section className="mt-10">
@@ -174,7 +190,9 @@ export default async function AboutPage({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-h2 text-center font-semibold">{t("editorialTitle")}</h2>
+        <h2 className="text-h2 text-center font-semibold">
+          {t("editorialTitle")}
+        </h2>
         <p className="mt-4 text-body-lg text-muted-foreground">
           {t("editorialP1")}
         </p>

@@ -2,6 +2,22 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProfileSettings } from "@/src/components/account/profile-settings";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import { Badge } from "@/src/components/ui/badge";
+import { translatedPageMetadata } from "@/src/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/settings",
+    namespace: "profileSettings",
+    noindex: true,
+  });
+}
 
 export default async function ProfileSettingsPage({
   params,
@@ -38,6 +54,27 @@ export default async function ProfileSettingsPage({
           save: t("save"),
           saving: t("saving"),
           saved: t("saved"),
+          passwordTitle: t("passwordTitle"),
+          passwordDescription: t("passwordDescription"),
+          currentPassword: t("currentPassword"),
+          newPassword: t("newPassword"),
+          confirmNewPassword: t("confirmNewPassword"),
+          passwordHint: t("passwordHint"),
+          passwordMismatch: t("passwordMismatch"),
+          passwordSubmit: t("passwordSubmit"),
+          passwordSubmitting: t("passwordSubmitting"),
+          passwordSuccess: t("passwordSuccess"),
+          passwordIncorrect: t("passwordIncorrect"),
+          emailChangeTitle: t("emailChangeTitle"),
+          emailChangeDescription: t("emailChangeDescription"),
+          newEmail: t("newEmail"),
+          emailChangePassword: t("emailChangePassword"),
+          emailChangeSubmit: t("emailChangeSubmit"),
+          emailChangeSubmitting: t("emailChangeSubmitting"),
+          emailChangeSent: t("emailChangeSent"),
+          emailChangeNotConfigured: t("emailChangeNotConfigured"),
+          emailInUse: t("emailInUse"),
+          emailUnchanged: t("emailUnchanged"),
         }}
       />
     </article>

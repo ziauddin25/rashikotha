@@ -5,12 +5,28 @@ import { Badge } from "@/src/components/ui/badge";
 import { LuckyGrid } from "@/src/components/horoscope/lucky-grid";
 import { Link } from "@/src/i18n/navigation";
 import type { AppLocale } from "@/src/lib/i18n-format";
+import { translatedPageMetadata } from "@/src/lib/seo";
 
 const localeTags: Record<AppLocale, string> = {
   bn: "bn-BD",
   en: "en-US",
   hi: "hi-IN",
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/lucky",
+    namespace: "lucky",
+    descriptionKey: "subtitle",
+  });
+}
 
 export default async function LuckyPage({
   params,

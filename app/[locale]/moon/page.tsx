@@ -10,6 +10,7 @@ import {
   type AppLocale,
 } from "@/src/lib/i18n-format";
 import { ArrowRight, Dot } from "lucide-react";
+import { translatedPageMetadata } from "@/src/lib/seo";
 
 const PHASE_SLUGS = [
   "new-moon",
@@ -480,6 +481,20 @@ function MoonDisc({
       {art.path ? <path d={art.path} fill="var(--accent-gold-soft)" /> : null}
     </svg>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/moon",
+    namespace: "moon",
+  });
 }
 
 export default async function MoonPage({

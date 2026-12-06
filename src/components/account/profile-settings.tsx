@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiFeedback } from "@/src/components/astrology/api-feedback";
+import { EmailChangeForm } from "@/src/components/account/email-change-form";
+import { PasswordChangeForm } from "@/src/components/account/password-change-form";
 import { Link } from "@/src/i18n/navigation";
 import type { AppLocale } from "@/src/lib/i18n-format";
 import { ApiClientError, getApi, requestApi } from "@/src/lib/api/client";
@@ -38,6 +40,27 @@ export function ProfileSettings({
     save: string;
     saving: string;
     saved: string;
+    passwordTitle: string;
+    passwordDescription: string;
+    currentPassword: string;
+    newPassword: string;
+    confirmNewPassword: string;
+    passwordHint: string;
+    passwordMismatch: string;
+    passwordSubmit: string;
+    passwordSubmitting: string;
+    passwordSuccess: string;
+    passwordIncorrect: string;
+    emailChangeTitle: string;
+    emailChangeDescription: string;
+    newEmail: string;
+    emailChangePassword: string;
+    emailChangeSubmit: string;
+    emailChangeSubmitting: string;
+    emailChangeSent: string;
+    emailChangeNotConfigured: string;
+    emailInUse: string;
+    emailUnchanged: string;
   };
 }) {
   const [user, setUser] = useState<User | null>(null);
@@ -130,7 +153,8 @@ export function ProfileSettings({
       {status === "error" ? (
         <ApiFeedback error={error} />
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <>
+          <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <p className="text-small text-muted-foreground">{labels.email}</p>
             <p className="mt-1 text-body font-semibold">{user?.email}</p>
@@ -195,7 +219,43 @@ export function ProfileSettings({
             </p>
           ) : null}
           <ApiFeedback error={error} />
-        </form>
+          </form>
+          <PasswordChangeForm
+            locale={locale}
+            labels={{
+              title: labels.passwordTitle,
+              description: labels.passwordDescription,
+              currentPassword: labels.currentPassword,
+              newPassword: labels.newPassword,
+              confirmPassword: labels.confirmNewPassword,
+              passwordHint: labels.passwordHint,
+              mismatch: labels.passwordMismatch,
+              submit: labels.passwordSubmit,
+              submitting: labels.passwordSubmitting,
+              success: labels.passwordSuccess,
+              incorrectPassword: labels.passwordIncorrect,
+              unavailable: labels.unavailable,
+            }}
+          />
+          <EmailChangeForm
+            locale={locale}
+            currentEmail={user?.email ?? ""}
+            labels={{
+              title: labels.emailChangeTitle,
+              description: labels.emailChangeDescription,
+              newEmail: labels.newEmail,
+              password: labels.emailChangePassword,
+              submit: labels.emailChangeSubmit,
+              submitting: labels.emailChangeSubmitting,
+              sent: labels.emailChangeSent,
+              notConfigured: labels.emailChangeNotConfigured,
+              emailInUse: labels.emailInUse,
+              unchanged: labels.emailUnchanged,
+              incorrectPassword: labels.passwordIncorrect,
+              unavailable: labels.unavailable,
+            }}
+          />
+        </>
       )}
     </div>
   );

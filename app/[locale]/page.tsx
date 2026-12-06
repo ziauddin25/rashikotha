@@ -12,14 +12,27 @@ import { SignCard } from "@/src/components/horoscope/sign-card";
 import { CurrentDate } from "@/src/components/home/current-date";
 import { LuckyHighlights } from "@/src/components/horoscope/lucky-highlights";
 import { zodiacSigns } from "@/src/constants/signs";
-import {
-  getDhakaDate,
-  type AppLocale,
-} from "@/src/lib/i18n-format";
+import { getDhakaDate, type AppLocale } from "@/src/lib/i18n-format";
 import { getTodayHoroscopes } from "@/src/lib/api/public";
+import { translatedPageMetadata } from "@/src/lib/seo";
 import { Link } from "@/src/i18n/navigation";
 
 export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  return translatedPageMetadata({
+    locale,
+    path: "/",
+    namespace: "home",
+    descriptionKey: "subtitle",
+  });
+}
 
 const SIGN_COLORS: Record<string, { bg: string; glyph: string }> = {
   aries: { bg: "#f5d4cc", glyph: "#c95a4b" },
@@ -47,8 +60,8 @@ export default async function HomePage({
 
   const t = await getTranslations("home");
   const nav = await getTranslations("nav");
-  const today = getDhakaDate();
   await connection();
+  const today = getDhakaDate();
 
   let dailyHoroscopes: Awaited<ReturnType<typeof getTodayHoroscopes>> = [];
   try {
@@ -271,10 +284,7 @@ export default async function HomePage({
           </div>
         </section>
 
-        <section
-          className="mx-auto mt-12 max-w-3xl"
-          aria-labelledby="home-faq"
-        >
+        <section className="mx-auto mt-12 max-w-3xl" aria-labelledby="home-faq">
           <h2 id="home-faq" className="text-h2 font-semibold text-center">
             {t("faqTitle")}
           </h2>

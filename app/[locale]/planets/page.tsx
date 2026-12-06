@@ -14,6 +14,7 @@ import { Link } from "@/src/i18n/navigation";
 import { normalizeDegrees, zodiacSign } from "@/src/lib/astro/zodiac";
 import { localizeZodiacSign, type AppLocale } from "@/src/lib/i18n-format";
 import { ArrowRight } from "lucide-react";
+import { makeStaticMetadata } from "@/src/lib/seo";
 
 const PLANET_SLUGS = [
   "sun",
@@ -454,6 +455,24 @@ function isRetrograde(body: Body, date: Date): boolean {
   );
   const difference = ((after - before + 540) % 360) - 180;
   return difference < -0.0001;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  "use cache";
+  const { locale } = await params;
+  const appLocale = locale as AppLocale;
+  const c = copy[appLocale];
+  if (!c) return {};
+  return makeStaticMetadata({
+    locale: appLocale,
+    path: "/planets",
+    title: c.title,
+    description: c.description,
+  });
 }
 
 export default async function PlanetsPage({

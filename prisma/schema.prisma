@@ -36,6 +36,12 @@ enum SubscriptionType {
   email
 }
 
+enum AccountTokenType {
+  email_verification
+  password_reset
+  email_change
+}
+
 model Sign {
   id             String              @id @default(cuid())
   slug           String              @unique
@@ -122,17 +128,34 @@ model Horoscope {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  passwordHash  String
-  name          String?
-  locale        Locale         @default(bn)
-  deletedAt     DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  charts        Chart[]
-  subscriptions Subscription[]
-  apiKeys       ApiKey[]
+  id              String         @id @default(cuid())
+  email           String         @unique
+  passwordHash    String
+  name            String?
+  locale          Locale         @default(bn)
+  emailVerifiedAt DateTime?
+  sessionVersion  Int            @default(0)
+  deletedAt       DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  charts          Chart[]
+  subscriptions   Subscription[]
+  apiKeys         ApiKey[]
+  accountTokens   AccountToken[]
+}
+
+model AccountToken {
+  id        String           @id @default(cuid())
+  userId    String
+  type      AccountTokenType
+  tokenHash String           @unique
+  newEmail  String?
+  expiresAt DateTime
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
 }
 
 model Chart {
