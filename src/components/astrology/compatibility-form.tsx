@@ -84,9 +84,10 @@ export function CompatibilityForm({
           onChange={setSignB}
         />
         <button
-          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-button font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl cursor-pointer px-5 text-button font-semibold text-primary-foreground disabled:opacity-50"
           type="submit"
           disabled={loading}
+          style={{background: '#010736'}}
         >
           {loading ? labels.loading : labels.compare}
         </button>
@@ -102,7 +103,9 @@ export function CompatibilityForm({
           aria-live="polite"
         >
           <h2 className="text-h2 font-semibold">{labels.result}</h2>
-          <p className="mt-3 text-display font-bold text-primary">
+          <p className="mt-3 text-display font-bold"
+           style={{color:'#010736'}}
+          >
             {result.score}%
           </p>
           <div className="mt-5 grid gap-4 md:grid-cols-3">

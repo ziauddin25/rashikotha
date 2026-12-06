@@ -103,7 +103,8 @@ export function DreamSearch({
         />
         <button
           type="submit"
-          className="min-h-11 rounded-xl bg-primary px-5 text-button font-semibold text-primary-foreground hover:bg-primary/90"
+           style={{background: '#010736', paddingInline: '40px'}}
+          className="min-h-11 rounded-xl text-button font-semibold text-primary-foreground cursor-pointer"
         >
           {labels.submit}
         </button>

@@ -52,18 +52,18 @@ export default async function LuckyPage({
   ];
 
   return (
-    <article className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
+    <article className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-14">
       <header className="text-center">
         <Badge variant="gold">{t("eyebrow")}</Badge>
-        <h1 className="mt-4 text-display font-bold">{t("title")}</h1>
+        <h1 className="mt-4 text-5xl font-bold">{t("title")}</h1>
         <p className="mx-auto mt-4 max-w-2xl text-body-lg text-muted-foreground">
           {t("subtitle")}
         </p>
         <p className="mt-3 text-small font-medium text-primary">{dateLabel}</p>
       </header>
 
-      <section className="mt-10" aria-labelledby="lucky-grid-title">
-        <h2 id="lucky-grid-title" className="text-center text-h2 font-semibold">
+      <section className="py-8" aria-labelledby="lucky-grid-title">
+        <h2 id="lucky-grid-title" className="text-center text-3xl" style={{marginBottom: '35px'}}>
           {t("gridTitle")}
         </h2>
         <LuckyGrid
@@ -83,7 +83,7 @@ export default async function LuckyPage({
       </section>
 
       <section className="mx-auto py-8 max-w-3xl text-center" aria-labelledby="lucky-why">
-        <h2 id="lucky-why" className="text-h2 font-semibold">
+        <h2 id="lucky-why" className="text-3xl">
           {t("whyTitle")}
         </h2>
         <div className="mt-4 space-y-4 text-body-lg text-muted-foreground">
@@ -93,21 +93,23 @@ export default async function LuckyPage({
       </section>
 
       <section className="py-6" aria-labelledby="lucky-explore">
-        <h2 id="lucky-explore" className="text-center text-h2 font-semibold">
-          {t("exploreTitle")}
-        </h2>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          {exploreLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              locale={appLocale}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-small font-semibold transition hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              {link.label}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          ))}
+        <div className="max-w-3xl m-auto rounded-2xl border border-border bg-card px-6 py-8 text-center">
+          <h2 className="text-center text-3xl tracking-tight text-[var(--ink)]">
+            {t("exploreTitle")}
+          </h2>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+            {exploreLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                locale={appLocale}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-small font-semibold text-primary-foreground transition-colors"
+                style={{background:'#010736'}}
+              >
+                {link.label}{" "} <ArrowRight size={14} />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </article>

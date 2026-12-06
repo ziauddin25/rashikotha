@@ -309,7 +309,16 @@
     "daily": "Daily view",
     "day": "Day",
     "pakshaShukla": "Shukla Paksha",
-    "pakshaKrishna": "Krishna Paksha"
+    "pakshaKrishna": "Krishna Paksha",
+    "aboutTitle": "About the Panjika",
+    "aboutP1": "The panjika is the traditional Bengali calendar, offering daily details such as tithi, nakshatra, weekday, sunrise and sunset, and Rahu Kal. It plays a central role in determining festivals and auspicious timings.",
+    "aboutP2": "All times shown here are calculated for Dhaka local time (Asia/Dhaka). Tithi and nakshatra details come from real astronomical calculations.",
+    "exploreTitle": "Explore more",
+    "linkZodiac": "Zodiac signs",
+    "linkMoon": "Moon position",
+    "linkPlanets": "Planet positions",
+    "linkLucky": "Lucky elements",
+    "linkGlossary": "Glossary"
   },
   "moon": {
     "eyebrow": "Lunar observatory",
@@ -335,7 +344,13 @@
     "friendship": "Friendship",
     "work": "Work",
     "unavailable": "Compatibility details could not be loaded.",
-    "disclaimer": "This is general entertainment content; communication and mutual understanding matter most in relationships."
+    "disclaimer": "This is general entertainment content; communication and mutual understanding matter most in relationships.",
+    "aboutTitle": "About zodiac compatibility",
+    "aboutP1": "Zodiac compatibility measures the quality of a relationship between two signs. Some signs work well together, while others may face challenges. It depends on element, modality, and ruling planet.",
+    "aboutP2": "Remember, zodiac compatibility is only a guideline. Relationship success depends on many factors such as communication, respect, trust, and mutual understanding.",
+    "exploreTitle": "Explore more",
+    "linkZodiac": "Zodiac signs",
+    "linkGlossary": "Glossary"
   },
   "kundli": {
     "eyebrow": "Birth chart calculator",
@@ -377,7 +392,16 @@
     "rahu": "Rahu",
     "ketu": "Ketu",
     "sign": "Sign",
-    "house": "House"
+    "house": "House",
+    "aboutTitle": "About the Kundli",
+    "aboutP1": "A kundli, or birth chart, is a map of the sky at the moment of your birth. It shows the ascendant, planetary positions, tithi, nakshatra, and whole-sign houses.",
+    "aboutP2": "It is a traditional astrological tool for self-reflection. All details shown are computed from real astronomical positions for the birth details you enter.",
+    "exploreTitle": "Explore more",
+    "linkZodiac": "Zodiac signs",
+    "linkMoon": "Moon position",
+    "linkPlanets": "Planet positions",
+    "linkPanjika": "Panjika",
+    "linkGlossary": "Glossary"
   },
   "account": {
     "eyebrow": "Rashikotha account",
@@ -440,7 +464,16 @@
     "emptyTitle": "What would you like to explore?",
     "emptyBody": "Write a question. Treat the response as general guidance, not a certain prediction.",
     "you": "You",
-    "jyotishi": "Jyotishi"
+    "jyotishi": "Jyotishi",
+    "aboutTitle": "About the Jyotishi chat",
+    "aboutP1": "Jyotishi is an AI assistant that answers questions about general astrology and self-reflection. Responses are shared as guidance, not certain predictions.",
+    "aboutP2": "Sign-in is required to use the chat. For privacy, your conversation stays within your own account.",
+    "exploreTitle": "Explore more",
+    "linkKundli": "Kundli",
+    "linkMoon": "Moon position",
+    "linkPlanets": "Planet positions",
+    "linkZodiac": "Zodiac signs",
+    "linkGlossary": "Glossary"
   },
   "common": {
     "home": "Home",
@@ -492,7 +525,61 @@
     "readMore": "Read interpretation",
     "back": "Back to dreams",
     "detailTitle": "Dream interpretation",
-    "disclaimer": "These are general cultural and reflective interpretations, not certain predictions."
+    "disclaimer": "These are general cultural and reflective interpretations, not certain predictions.",
+    "aboutTitle": "About dream interpretations",
+    "exploreTitle": "Explore more",
+    "linkZodiac": "Zodiac signs",
+    "linkMoon": "Moon position",
+    "linkPlanets": "Planet positions",
+    "linkPanjika": "Panjika",
+    "linkGlossary": "Glossary",
+    "aboutInfo": {
+      "intro": "Dreams are a mysterious experience of the human mind. In sleep we may see familiar people, unfamiliar places, or events that seem closely tied to real life. Since ancient times, different cultures and societies have regarded dreams as reflections of a person's thoughts, feelings, beliefs, and life experiences. Dream interpretation is a common practice for understanding the possible meanings of events, symbols, people, and situations seen in dreams—for example, cultural and traditional explanations for seeing water, snakes, the sky, rain, a house, travel, or someone you know. The meaning of the same dream can vary from person to person.",
+      "sections": [
+        {
+          "heading": "Why do we dream?",
+          "body": "Memories, daily experiences, thoughts, emotions, and the brain's various activities during sleep can all play a role in what we dream. Something from the day, an old memory, joy, fear, worry, or an unfulfilled wish can influence the content of a dream."
+        },
+        {
+          "heading": "Dream symbols and their common meanings",
+          "intro": "Different cultures and traditions interpret dream symbols in their own way. For example:",
+          "bullets": [
+            {
+              "term": "Water",
+              "text": "Emotions, change, and mental state."
+            },
+            {
+              "term": "Snake",
+              "text": "Fear, caution, change, and personal experience."
+            },
+            {
+              "term": "Rain",
+              "text": "New beginnings, emotions, and mental peace."
+            },
+            {
+              "term": "Flying",
+              "text": "Freedom, aspiration, and release from limitations."
+            },
+            {
+              "term": "Seeing a deceased person",
+              "text": "Memories, grief, love, and past experiences."
+            }
+          ]
+        },
+        {
+          "heading": "What matters when understanding a dream?",
+          "body": "The same symbol does not carry the same meaning for everyone. When reflecting on a dream, it is important to consider your feelings at the time, the dream's setting, your current life situation, and your personal experience. Judging a dream's full meaning from a single symbol alone is not right."
+        },
+        {
+          "heading": "Dream interpretation on Rashikotha",
+          "body": "Rashikotha presents common cultural and traditional interpretations of various dreams and familiar dream symbols in simple language. Our aim is to give readers an idea of a dream's possible meaning and to encourage them to reflect on their own thoughts and feelings."
+        },
+        {
+          "heading": "An important note",
+          "body": "Dream interpretation is not a scientifically certain prediction. The information here is presented on the basis of general cultural and traditional beliefs. Do not treat any dream as proof of a certain future event, misfortune, or good fortune. Give weight to your own feelings, experience, and real-life circumstances."
+        }
+      ]
+    }
   },
   "glossary": {
     "eyebrow": "Astrology basics",
@@ -500,7 +587,17 @@
     "description": "Explore plain-language explanations of common astrology and panjika terms.",
     "loading": "Loading glossary…",
     "error": "The glossary is unavailable. Please try again later.",
-    "empty": "No glossary terms have been added yet."
+    "empty": "No glossary terms have been added yet.",
+    "aboutTitle": "About the astrology glossary",
+    "aboutP1": "This glossary lists common astrology and panjika terms in plain language. New terms will be added over time.",
+    "aboutP2": "If a term is unclear, come back here or ask the Jyotishi in the chat.",
+    "exploreTitle": "Explore more",
+    "linkZodiac": "Zodiac signs",
+    "linkMoon": "Moon position",
+    "linkPlanets": "Planet positions",
+    "linkPanjika": "Panjika",
+    "linkKundli": "Kundli",
+    "linkGlossary": "Glossary"
   },
   "faq": {
     "eyebrow": "Help",
@@ -508,7 +605,16 @@
     "description": "Answers to common questions about Rashikotha, its information, and calculations.",
     "loading": "Loading answers…",
     "error": "The FAQ could not be loaded. Please try again later.",
-    "empty": "No questions have been added yet."
+    "empty": "No questions have been added yet.",
+    "aboutTitle": "About these questions",
+    "aboutP1": "This list gathers the most frequently asked questions about Rashikotha, its data, and its calculations.",
+    "aboutP2": "If your question is not answered here, you can ask the Jyotishi in the chat.",
+    "exploreTitle": "Explore more",
+    "linkZodiac": "Zodiac signs",
+    "linkMoon": "Moon position",
+    "linkPlanets": "Planet positions",
+    "linkKundli": "Kundli",
+    "linkGlossary": "Glossary"
   },
   "privacy": {
     "title": "Privacy policy",

@@ -211,9 +211,10 @@ export function KundliForm({
           required
         />
         <button
-          className="inline-flex min-h-11 items-center justify-center self-end rounded-xl bg-primary px-5 text-button font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="inline-flex min-h-11 items-center justify-center cursor-pointer self-end rounded-xl px-5 text-button font-semibold text-primary-foreground disabled:opacity-50"
           type="submit"
           disabled={loading}
+          style={{background: '#010736'}}
         >
           {loading ? labels.loading : labels.calculate}
         </button>

@@ -308,6 +308,7 @@ export function AccountPanel({
               type="button"
               onClick={handleLogout}
               disabled={busy}
+              style={{ background: "#010736" }}
               className="min-h-11 rounded-xl border border-border px-4 text-small font-semibold hover:bg-muted disabled:opacity-50"
             >
               {labels.signOut}
@@ -320,6 +321,7 @@ export function AccountPanel({
               type="button"
               onClick={handleCreateKey}
               disabled={busy}
+              style={{ background: "#010736", cursor: "pointer" }}
               className="mt-4 min-h-11 rounded-xl bg-primary px-5 text-button font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {labels.createKey}
@@ -333,6 +335,7 @@ export function AccountPanel({
                 <button
                   type="button"
                   className="mt-3 min-h-10 rounded-lg border border-border px-4 text-small font-semibold hover:bg-muted"
+                  style={{ background: "#010736", cursor: "pointer" }}
                   onClick={copyKey}
                 >
                   {copied ? labels.copied : labels.copyKey}
@@ -371,6 +374,7 @@ export function AccountPanel({
                           onClick={() => setRevokePromptId(apiKey.id)}
                           disabled={busy}
                           aria-label={`${labels.revokeKey} ${apiKey.id.slice(-6)}`}
+                          style={{ background: "#010736", cursor: "pointer" }}
                           className="min-h-10 rounded-lg border border-border px-3 text-small font-semibold text-destructive hover:bg-destructive/5 disabled:opacity-50"
                         >
                           {labels.revokeKey}
@@ -384,6 +388,10 @@ export function AccountPanel({
                               type="button"
                               onClick={() => void handleRevokeApiKey(apiKey.id)}
                               disabled={busy}
+                              style={{
+                                background: "#010736",
+                                cursor: "pointer",
+                              }}
                               className="min-h-10 rounded-lg bg-destructive px-4 text-small font-semibold text-white disabled:opacity-50"
                             >
                               {labels.revoke}
@@ -392,6 +400,10 @@ export function AccountPanel({
                               type="button"
                               onClick={() => setRevokePromptId(null)}
                               disabled={busy}
+                              style={{
+                                background: "#010736",
+                                cursor: "pointer",
+                              }}
                               className="min-h-10 rounded-lg border border-border px-4 text-small font-semibold disabled:opacity-50"
                             >
                               {labels.cancel}
@@ -420,6 +432,7 @@ export function AccountPanel({
             <button
               type="button"
               onClick={() => setDeletePrompt(true)}
+              style={{ cursor: "pointer" }}
               className="min-h-10 rounded-lg px-3 text-small text-destructive hover:bg-destructive/5"
             >
               {labels.deleteAccount}
@@ -435,6 +448,7 @@ export function AccountPanel({
                 id="delete-confirm"
                 value={deleteConfirmation}
                 onChange={(event) => setDeleteConfirmation(event.target.value)}
+                style={{ outlineColor: "#010736" }}
                 className="mt-2 h-11 w-full rounded-lg border border-input bg-background px-3"
                 autoComplete="off"
               />
@@ -443,6 +457,7 @@ export function AccountPanel({
                   type="button"
                   onClick={() => void handleDelete()}
                   disabled={busy || deleteConfirmation !== user.email}
+                  style={{ background: "#010736", cursor: "pointer" }}
                   className="min-h-10 rounded-lg bg-destructive px-4 text-small font-semibold text-white disabled:opacity-50"
                 >
                   {labels.delete}
@@ -453,6 +468,7 @@ export function AccountPanel({
                     setDeletePrompt(false);
                     setDeleteConfirmation("");
                   }}
+                  style={{ background: "#010736", cursor: "pointer" }}
                   className="min-h-10 rounded-lg border border-border px-4 text-small font-semibold"
                 >
                   {labels.cancel}
@@ -501,6 +517,7 @@ export function AccountPanel({
           <button
             type="submit"
             disabled={busy}
+            style={{ background: "#010736", cursor: "pointer" }}
             className="mt-5 min-h-11 w-full rounded-xl bg-primary px-5 text-button font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             {busy
@@ -515,6 +532,7 @@ export function AccountPanel({
               setRegisterMode((current) => !current);
               setError(null);
             }}
+            style={{ color: "#010736", cursor: "pointer" }}
             className="mt-4 w-full text-center text-small font-semibold text-primary underline-offset-4 hover:underline"
           >
             {registerMode ? labels.switchToLogin : labels.switchToRegister}
@@ -545,6 +563,7 @@ function FormField({
         id={id}
         name={name}
         type={type}
+        style={{ outlineColor: "#010736" }}
         className="mt-2 h-11 w-full rounded-xl border border-input bg-background px-3 text-body"
         {...props}
       />

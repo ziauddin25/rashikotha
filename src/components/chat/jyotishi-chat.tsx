@@ -175,9 +175,10 @@ export function JyotishiChat({
           disabled={streaming}
         />
         <button
-          className="min-h-11 shrink-0 rounded-xl bg-primary px-4 text-small font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          className="min-h-11 shrink-0 rounded-xl cursor-pointer px-4 text-small font-semibold text-primary-foreground disabled:opacity-50"
           type="submit"
           disabled={streaming || !prompt.trim()}
+          style={{background: '#010736'}}
         >
           {streaming ? labels.sending : labels.send}
         </button>

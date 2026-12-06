@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/src/i18n/navigation";
 import { zodiacSigns } from "@/src/constants/signs";
 import type { AppLocale } from "@/src/lib/i18n-format";
+import { ArrowRight } from "lucide-react";
 
 const elementOrder = ["fire", "earth", "air", "water"] as const;
 
@@ -276,7 +277,7 @@ export default async function ZodiacPage({
       </section>
 
       <section className="py-8">
-        <h2 className="text-center text-3xl font-semibold tracking-tight text-[var(--ink)]">
+        <h2 className="text-center text-3xl tracking-tight text-[var(--ink)]">
           {t("whatTitle")}
         </h2>
         <div className="mx-auto mt-6 max-w-3xl space-y-4 text-[15px] leading-[1.75] text-[var(--body)] sm:text-[16px]">
@@ -290,7 +291,7 @@ export default async function ZodiacPage({
       </section>
 
       <section className="py-8">
-        <h2 className="text-center text-3xl font-semibold tracking-tight text-[var(--ink)]">
+        <h2 className="text-center text-3xl tracking-tight text-[var(--ink)]">
           {t("elementsTitle")}
         </h2>
         <div className="mx-auto  mt-10 grid max-w-4xl grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
@@ -323,25 +324,23 @@ export default async function ZodiacPage({
       </section>
 
       <section className="py-8">
-        <h2 className="text-center text-3xl font-semibold tracking-tight text-[var(--ink)]">
-          {t("exploreTitle")}
-        </h2>
-        <div className="mx-auto mt-8 grid justify-center max-w-3xl grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {exploreLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              locale={appLocale}
-              className="group block text-center"
-            >
-              <div className="text-base tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--primary)]">
-                {link.label}{" "}
-                <span className="text-[var(--muted-soft)] group-hover:text-[var(--primary)]">
-                  →
-                </span>
-              </div>
-            </Link>
-          ))}
+        <div className="max-w-3xl m-auto rounded-2xl border border-border bg-card px-6 py-8 text-center">
+          <h2 className="text-center text-3xl tracking-tight text-[var(--ink)]">
+            {t("exploreTitle")}
+          </h2>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+            {exploreLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                locale={appLocale}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-small font-semibold text-primary-foreground transition-colors"
+                style={{background:'#010736'}}
+              >
+                {link.label}{" "} <ArrowRight size={14} />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </article>
