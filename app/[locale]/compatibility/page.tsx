@@ -13,7 +13,7 @@ export default async function CompatibilityPage({
 
   return (
     <article className="mx-auto max-w-5xl px-4 py-12 md:px-6 md:py-16">
-      <header className="mb-8 max-w-3xl">
+      <header className="mb-8 text-center">
         <p className="text-small font-semibold text-primary">{t("eyebrow")}</p>
         <h1 className="mt-2 text-display font-bold">{t("title")}</h1>
         <p className="mt-4 text-body-lg text-muted-foreground">

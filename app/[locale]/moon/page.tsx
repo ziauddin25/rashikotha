@@ -528,7 +528,7 @@ export default async function MoonPage({
 
   return (
     <article
-      className="max-w-5xl m-auto"
+      className="mx-auto max-w-5xl px-4"
       style={pageStyle}
     >
       <section className="mx-auto max-w-3xl py-6 text-center">
@@ -644,14 +644,14 @@ export default async function MoonPage({
                 "linear-gradient(90deg, transparent, var(--hairline) 8%, var(--hairline) 92%, transparent)",
             }}
           />
-          <div className="flex itmes-cneter gap-6">
+          <div className="inline-flex itmes-cneter gap-6">
             {copy.phases.map((phase, index) => {
               const active = index === phaseIndex;
               return (
                 <a
                   key={PHASE_SLUGS[index]}
                   href={`#phase-${PHASE_SLUGS[index]}`}
-                  className="group relative flex flex-col items-center text-center"
+                  className="group relative flex min-w-0 flex-col items-center text-center"
                 >
                   <div
                     className={`relative z-10 rounded-full p-2 transition-all ${
@@ -695,7 +695,7 @@ export default async function MoonPage({
       </section>
 
       <section className="">
-        <div className="flex gap-6 items-center max-w-3xl py-10 !border-[#d9cfbe] m-auto border-b border-t bg-[var(--surface-soft)]">
+        <div className="mx-auto flex max-w-3xl flex-col gap-6 !border-[#d9cfbe] border-y bg-[var(--surface-soft)] px-4 py-10 sm:flex-row sm:items-center sm:px-6">
           <div className="flex justify-center sm:justify-start">
             <div className="relative">
               <div
