@@ -13,7 +13,11 @@ import {
 } from "@/src/lib/astro";
 import { db } from "@/src/lib/db";
 import type { AppLocale } from "@/src/lib/i18n-format";
-import { generateHoroscope, translateHoroscope } from "./writer";
+import {
+  generateHoroscope,
+  translateHoroscope,
+  type GenerationLogger,
+} from "./writer";
 import { getWriterModel } from "./client";
 import {
   horoscopeSchema,
@@ -180,6 +184,7 @@ export async function generateHoroscopesForDate(
     orderBy: { createdAt: "asc" },
   });
   const reusable = new Map<string, HoroscopeContent>();
+  const heldKeys = new Set<string>();
   const priorByLocale: Record<AppLocale, ExistingContent[]> = {
     bn: [],
     en: [],
@@ -187,6 +192,10 @@ export async function generateHoroscopesForDate(
   };
 
   for (const row of existingRows) {
+    if (row.heldAt) {
+      heldKeys.add(`${row.signId}:${row.locale}`);
+      continue;
+    }
     if (row.status !== HoroscopeStatus.published) continue;
     const content = contentFromRecord(row);
     if (!content) continue;
@@ -201,6 +210,21 @@ export async function generateHoroscopesForDate(
   }
 
   const writerModel = getWriterModel();
+  const signLogger =
+    (signSlug: string): GenerationLogger =>
+    async (entry) => {
+      await db.generationLog.create({
+        data: {
+          ...entry,
+          details: {
+            ...(entry.details ?? {}),
+            period,
+            startDate,
+            sign: signSlug,
+          } as Prisma.InputJsonObject,
+        },
+      });
+    };
   const astronomyDate = new Date(`${startDate}T06:00:00.000Z`);
   const factsBySign = calculateSkyFactsBySign(astronomyDate, DHAKA_OBSERVER);
   const generatedByLocale: Record<AppLocale, HoroscopeContent[]> = {
@@ -226,11 +250,11 @@ export async function generateHoroscopesForDate(
         try {
           const zodiacName = zodiacNameBySlug[sign.slug];
           const facts: SkyFacts = factsBySign[zodiacName];
-          const missing: AppLocale[] = options.force
-            ? [...localeOrder]
-            : localeOrder.filter(
-                (locale) => !reusable.has(`${sign.id}:${locale}`),
-              );
+          const missing: AppLocale[] = localeOrder.filter(
+            (locale) =>
+              !heldKeys.has(`${sign.id}:${locale}`) &&
+              (options.force || !reusable.has(`${sign.id}:${locale}`)),
+          );
 
           if (missing.length === 0) {
             return { sign, facts, writes: [] as AppLocale[], contents: {} };
@@ -248,7 +272,10 @@ export async function generateHoroscopesForDate(
                     locale: "bn",
                     facts,
                   },
-                  { previousContent: previousFor("bn", sign.id) },
+                  {
+                    previousContent: previousFor("bn", sign.id),
+                    logger: signLogger(sign.slug),
+                  },
                 );
           const contents: Partial<Record<AppLocale, HoroscopeContent>> = {};
           if (missing.includes("bn")) contents.bn = bangla;
@@ -256,6 +283,7 @@ export async function generateHoroscopesForDate(
             if (!missing.includes(locale)) continue;
             contents[locale] = await translateHoroscope(bangla, locale, {
               previousContent: previousFor(locale, sign.id),
+              logger: signLogger(sign.slug),
             });
           }
 
@@ -311,6 +339,7 @@ export async function generateHoroscopesForDate(
                 ratings: { ...ratings },
                 content: buildStoredContent(sign.gem, content, ratings),
                 status: HoroscopeStatus.published,
+                heldAt: null,
                 model: writerModel,
               },
               create: {
@@ -333,6 +362,7 @@ export async function generateHoroscopesForDate(
                 ratings: { ...ratings },
                 content: buildStoredContent(sign.gem, content, ratings),
                 status: HoroscopeStatus.published,
+                heldAt: null,
                 model: writerModel,
               },
             });

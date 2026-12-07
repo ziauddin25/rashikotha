@@ -215,6 +215,11 @@ export async function loginAccount(request: NextRequest, locale: AppLocale) {
     );
   }
 
+  await db.user.update({
+    where: { id: user.id },
+    data: { lastLoginAt: new Date() },
+  });
+
   const response = successResponse(
     { user: publicUser(user) },
     locale,
