@@ -3,9 +3,11 @@ import { clearSessionCookie } from "@/src/lib/api/auth";
 import {
   ApiError,
   handleApiError,
+  parseDateQuery,
   readJsonBody,
   successResponse,
 } from "@/src/lib/api/http";
+import { createDailyCardArchive } from "@/src/lib/daily-cards/archive";
 import { adminLogin } from "@/src/lib/admin/login";
 import { requireAdminApi } from "@/src/lib/admin/auth";
 import { getAdminOverview } from "@/src/lib/admin/overview";
@@ -71,6 +73,29 @@ async function dispatch(request: NextRequest, path: string[]) {
   }
 
   const admin = await requireAdminApi(request);
+
+  if (
+    method === "GET" &&
+    path.length === 2 &&
+    path[0] === "cards" &&
+    path[1] === "download"
+  ) {
+    const date = parseDateQuery(request);
+    const baseUrl =
+      process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : `http://127.0.0.1:${process.env.PORT ?? "3000"}`);
+    const archive = await createDailyCardArchive(date, baseUrl);
+    return new Response(archive, {
+      headers: {
+        "Cache-Control": "no-store",
+        "Content-Disposition": `attachment; filename="rashikotha-daily-cards-${date}.zip"`,
+        "Content-Length": String(archive.byteLength),
+        "Content-Type": "application/zip",
+      },
+    });
+  }
 
   if (method === "POST" && path.length === 1 && path[0] === "logout") {
     const response = ok({ loggedOut: true });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { requireAdminPage } from "@/src/lib/admin/auth";
 import { AdminShell } from "@/src/components/admin/admin-shell";
 
@@ -15,5 +16,10 @@ export default async function AdminPanelLayout({
 }) {
   await connection();
   const user = await requireAdminPage();
-  return <AdminShell user={user}>{children}</AdminShell>;
+  const t = await getTranslations({ locale: "en", namespace: "adminCards" });
+  return (
+    <AdminShell user={user} cardsLabel={t("navLabel")}>
+      {children}
+    </AdminShell>
+  );
 }

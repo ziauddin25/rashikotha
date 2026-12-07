@@ -15,6 +15,15 @@
     "glossary": "Glossary",
     "faq": "FAQ"
   },
+  "adminCards": {
+    "navLabel": "Cards",
+    "title": "Download daily cards",
+    "description": "Download the generated card images for a selected date.",
+    "downloadDescription": "The ZIP is created on request and downloaded directly to your device. Images are not saved to the project's public folder.",
+    "archiveContents": "The ZIP contains 12 zodiac cards and one overview image.",
+    "dateLabel": "Card date",
+    "downloadButton": "Download all cards"
+  },
   "home": {
     "eyebrow": "Your daily horoscope",
     "title": "See your horoscope",
