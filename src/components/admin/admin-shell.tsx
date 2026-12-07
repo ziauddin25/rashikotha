@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   Activity,
   BarChart3,
   ExternalLink,
   HeartPulse,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -22,6 +23,9 @@ import { z } from "zod";
 import { cn } from "@/src/lib/utils";
 
 const logoutSchema = z.object({ loggedOut: z.boolean() });
+const subscribeToHydration = () => () => {};
+const getHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -34,15 +38,32 @@ const navItems = [
   { href: "/admin/activity", label: "Activity Logs", icon: Activity },
 ] as const;
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({
+  onNavigate,
+  cardsLabel,
+}: {
+  onNavigate?: () => void;
+  cardsLabel: string;
+}) {
   const pathname = usePathname();
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getHydrationSnapshot,
+    getServerHydrationSnapshot,
+  );
+  const items = [
+    ...navItems,
+    { href: "/admin/cards", label: cardsLabel, icon: Images },
+  ];
+
   return (
     <nav className="flex flex-col gap-1" aria-label="Admin navigation">
-      {navItems.map((item) => {
+      {items.map((item) => {
         const active =
-          item.href === "/admin"
+          hydrated &&
+          (item.href === "/admin"
             ? pathname === "/admin"
-            : pathname.startsWith(item.href);
+            : pathname.startsWith(item.href));
         const Icon = item.icon;
         return (
           <Link
@@ -111,9 +132,11 @@ function SidebarFooter({ email }: { email: string }) {
 
 export function AdminShell({
   user,
+  cardsLabel,
   children,
 }: {
   user: { email: string; name: string | null };
+  cardsLabel: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -129,7 +152,7 @@ export function AdminShell({
             Admin Console
           </p>
         </div>
-        <NavList />
+        <NavList cardsLabel={cardsLabel} />
         <SidebarFooter email={user.email} />
       </aside>
 
@@ -144,9 +167,7 @@ export function AdminShell({
           <aside className="absolute inset-y-0 left-0 flex w-64 flex-col border-r border-border bg-card px-4 py-6">
             <div className="mb-6 flex items-center justify-between px-2">
               <div>
-                <p className="text-lg font-bold text-foreground">
-                  RashiKotha
-                </p>
+                <p className="text-lg font-bold text-foreground">RashiKotha</p>
                 <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
                   Admin Console
                 </p>
@@ -160,7 +181,10 @@ export function AdminShell({
                 <X size={18} />
               </Button>
             </div>
-            <NavList onNavigate={() => setOpen(false)} />
+            <NavList
+              cardsLabel={cardsLabel}
+              onNavigate={() => setOpen(false)}
+            />
             <SidebarFooter email={user.email} />
           </aside>
         </div>

@@ -89,6 +89,33 @@ async function fetchPng(url: URL, name: string) {
   return image;
 }
 
+export async function generateDailyCardImages(date: string, baseUrl: string) {
+  if (!isValidDate(date)) {
+    throw new Error(`Invalid daily card date: ${date}`);
+  }
+  const base = new URL(baseUrl);
+  if (base.protocol !== "http:" && base.protocol !== "https:") {
+    throw new Error("Daily card base URL must use HTTP or HTTPS.");
+  }
+
+  const requests = [
+    ...zodiacSigns.map((sign) => ({
+      name: `${sign.slug}.png`,
+      url: new URL(`/api/v1/card/daily/bn/${date}/${sign.slug}?v=5`, base),
+    })),
+    {
+      name: "overview.png",
+      url: new URL(`/api/v1/card/overview/${date}?v=2`, base),
+    },
+  ];
+
+  const images = [];
+  for (const { name, url } of requests) {
+    images.push({ name, image: await fetchPng(url, name) });
+  }
+  return images;
+}
+
 async function generateDailyCardFiles(
   date: string,
   baseUrl: string,
@@ -118,22 +145,7 @@ async function generateDailyCardFiles(
   const stagingDirectory = await mkdtemp(join(root, `.stage-${date}-`));
   let published = false;
   try {
-    const requests = [
-      ...zodiacSigns.map((sign) => ({
-        name: `${sign.slug}.png`,
-        url: new URL(`/api/v1/card/daily/bn/${date}/${sign.slug}?v=5`, base),
-      })),
-      {
-        name: "overview.png",
-        url: new URL(`/api/v1/card/overview/${date}?v=2`, base),
-      },
-    ];
-    const images = await Promise.all(
-      requests.map(async ({ name, url }) => ({
-        name,
-        image: await fetchPng(url, name),
-      })),
-    );
+    const images = await generateDailyCardImages(date, base.href);
 
     await Promise.all(
       images.map(({ name, image }) =>
