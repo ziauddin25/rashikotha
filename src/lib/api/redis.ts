@@ -8,7 +8,7 @@ const redisConfigSchema = z.object({
 
 let redis: Redis | null | undefined;
 
-export function getRedis(): Redis | null {
+function redisClient(): Redis | null {
   if (redis !== undefined) return redis;
 
   const parsed = redisConfigSchema.safeParse({
@@ -16,9 +16,6 @@ export function getRedis(): Redis | null {
     token: process.env.UPSTASH_REDIS_REST_TOKEN,
   });
   if (!parsed.success) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("Upstash Redis is required in production API configuration.");
-    }
     redis = null;
     return redis;
   }
@@ -31,18 +28,32 @@ export function getRedis(): Redis | null {
   return redis;
 }
 
+export function getRedis(): Redis | null {
+  const client = redisClient();
+  if (!client && process.env.NODE_ENV === "production") {
+    throw new Error("Upstash Redis is required in production API configuration.");
+  }
+  return client;
+}
+
 export async function getCached<T>(
   key: string,
   ttlSeconds: number,
   load: () => Promise<T>,
 ): Promise<T> {
-  const client = getRedis();
+  const client = redisClient();
   if (!client) return load();
 
-  const cached = await client.get<T>(key);
-  if (cached !== null) return cached;
+  try {
+    const cached = await client.get<T>(key);
+    if (cached !== null) return cached;
+  } catch {}
 
   const value = await load();
-  await client.set(key, value, { ex: ttlSeconds });
+
+  try {
+    await client.set(key, value, { ex: ttlSeconds });
+  } catch {}
+
   return value;
 }
