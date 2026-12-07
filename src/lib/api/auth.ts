@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { db } from "@/src/lib/db";
 import { ApiError } from "./http";
@@ -54,8 +55,18 @@ export function clearSessionCookie(response: NextResponse): void {
   });
 }
 
-export async function getAuthenticatedUser(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
+type SessionUser = {
+  id: string;
+  email: string;
+  name: string | null;
+  locale: "bn" | "en" | "hi";
+  emailVerifiedAt: Date | null;
+  sessionVersion: number;
+};
+
+async function userFromSessionToken(
+  token: string | undefined,
+): Promise<SessionUser> {
   if (!token) {
     throw new ApiError("Authentication is required.", "UNAUTHORIZED", 401);
   }
@@ -92,4 +103,15 @@ export async function getAuthenticatedUser(request: NextRequest) {
     throw new ApiError("The session is invalid or expired.", "UNAUTHORIZED", 401);
   }
   return user;
+}
+
+export async function getAuthenticatedUser(
+  request: NextRequest,
+): Promise<SessionUser> {
+  return userFromSessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+}
+
+export async function getSessionUser(): Promise<SessionUser> {
+  const store = await cookies();
+  return userFromSessionToken(store.get(SESSION_COOKIE)?.value);
 }

@@ -75,6 +75,7 @@ model Horoscope {
   luckyColor     String
   ratings        Json
   status         HoroscopeStatus @default(draft)
+  heldAt         DateTime?
   model          String?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
@@ -101,6 +102,7 @@ model User {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
   sessionVersion  Int            @default(0)
   accountTokens   AccountToken[]
   apiKeys         ApiKey[]
@@ -260,6 +262,21 @@ model CompatibilityPair {
   @@unique([signAId, signBId])
   @@index([signAId])
   @@index([signBId])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  entityType String?
+  entityId   String?
+  status     String   @default("success")
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([entityType, entityId])
 }
 
 model GenerationLog {

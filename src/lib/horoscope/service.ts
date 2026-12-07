@@ -268,7 +268,7 @@ export async function getHoroscopeData(input: {
           },
         },
       });
-      if (!horoscope || horoscope.status !== HoroscopeStatus.published) {
+      if (!horoscope) {
         await generateOnDemand(
           input.period,
           startDate,
