@@ -1,9 +1,13 @@
 import { Download } from "lucide-react";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { AdminCard, PageHeader } from "@/src/components/admin/primitives";
 import { getDhakaDate } from "@/src/lib/i18n-format";
 
+export const instant = false;
+
 export default async function AdminCardsPage() {
+  await connection();
   const t = await getTranslations({ locale: "en", namespace: "adminCards" });
   const date = getDhakaDate();
 
