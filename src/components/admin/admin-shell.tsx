@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Activity,
   BarChart3,
@@ -23,9 +23,6 @@ import { z } from "zod";
 import { cn } from "@/src/lib/utils";
 
 const logoutSchema = z.object({ loggedOut: z.boolean() });
-const subscribeToHydration = () => () => {};
-const getHydrationSnapshot = () => true;
-const getServerHydrationSnapshot = () => false;
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
@@ -46,11 +43,6 @@ function NavList({
   cardsLabel: string;
 }) {
   const pathname = usePathname();
-  const hydrated = useSyncExternalStore(
-    subscribeToHydration,
-    getHydrationSnapshot,
-    getServerHydrationSnapshot,
-  );
   const items = [
     ...navItems,
     { href: "/admin/cards", label: cardsLabel, icon: Images },
@@ -60,10 +52,9 @@ function NavList({
     <nav className="flex flex-col gap-1" aria-label="Admin navigation">
       {items.map((item) => {
         const active =
-          hydrated &&
-          (item.href === "/admin"
+          item.href === "/admin"
             ? pathname === "/admin"
-            : pathname.startsWith(item.href));
+            : pathname.startsWith(item.href);
         const Icon = item.icon;
         return (
           <Link
