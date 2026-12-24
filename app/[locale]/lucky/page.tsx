@@ -110,7 +110,7 @@ export default async function LuckyPage({
 
       <section className="py-6" aria-labelledby="lucky-explore">
         <div className="max-w-3xl m-auto rounded-2xl border border-border bg-card px-6 py-8 text-center">
-          <h2 className="text-center text-3xl tracking-tight text-[var(--ink)]">
+          <h2 className="text-center text-3xl tracking-tight text-foreground">
             {t("exploreTitle")}
           </h2>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4">

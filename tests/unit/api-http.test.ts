@@ -44,6 +44,42 @@ describe("API query validation", () => {
   });
 });
 
+describe("API error responses", () => {
+  it("maps database connection failures to 503 SERVICE_UNAVAILABLE", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = new Prisma.PrismaClientInitializationError(
+      "Can't reach database server at `db.example:5432`",
+      "P1001",
+    );
+    const response = handleApiError(error);
+    expect(response.status).toBe(503);
+    return response.json().then((body) => {
+      expect(body).toMatchObject({
+        success: false,
+        error: { code: "SERVICE_UNAVAILABLE" },
+      });
+      expect(body.error.message).not.toBe("The request could not be completed.");
+      spy.mockRestore();
+    });
+  });
+
+  it("hides details of unexpected errors behind a generic 500", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = handleApiError(new Error("secret internal detail"));
+    expect(response.status).toBe(500);
+    return response.json().then((body) => {
+      expect(body).toMatchObject({
+        success: false,
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "The request could not be completed.",
+        },
+      });
+      spy.mockRestore();
+    });
+  });
+});
+
 describe("handleApiError", () => {
   it("returns a 503 for database connection failures", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});

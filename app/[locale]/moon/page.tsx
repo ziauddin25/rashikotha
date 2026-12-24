@@ -395,25 +395,6 @@ const moonCopy: Record<AppLocale, MoonCopy> = {
   },
 };
 
-const pageStyle = {
-  "--ink": "#14110d",
-  "--body": "#2f2a25",
-  "--muted": "#57514a",
-  "--muted-soft": "#7a7468",
-  "--hairline": "#d9cfbe",
-  "--primary": "#5a3d8b",
-  "--accent-gold": "#c69b3c",
-  "--surface-soft": "#f4ede0",
-  "--surface-cream-strong": "#e3d8bf",
-  "--surface-dark": "#1a1530",
-  "--surface-dark-elevated": "#251f3f",
-  "--on-dark": "#faf7f0",
-  "--on-dark-soft": "#a09989",
-  "--accent-gold-soft": "#f3e7c7",
-  "--body-strong": "#221e19",
-  "--on-primary": "#ffffff",
-} as CSSProperties;
-
 const darkCardStyle: CSSProperties = {
   backgroundColor: "var(--surface-dark)",
   color: "var(--on-dark)",
@@ -542,10 +523,7 @@ export default async function MoonPage({
   ];
 
   return (
-    <article
-      className="mx-auto max-w-5xl px-4"
-      style={pageStyle}
-    >
+    <article className="editorial-palette mx-auto max-w-5xl px-4">
       <section className="mx-auto max-w-3xl py-6 text-center">
         <div className="mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--muted)]">
           <MoonDisc index={phaseIndex} size={18} className="block" />
@@ -710,14 +688,14 @@ export default async function MoonPage({
       </section>
 
       <section className="">
-        <div className="mx-auto flex max-w-3xl flex-col gap-6 !border-[#d9cfbe] border-y bg-[var(--surface-soft)] px-4 py-10 sm:flex-row sm:items-center sm:px-6">
+        <div className="mx-auto flex max-w-3xl flex-col gap-6 !border-[var(--hairline)] border-y bg-[var(--surface-soft)] px-4 py-10 sm:flex-row sm:items-center sm:px-6">
           <div className="flex justify-center sm:justify-start">
             <div className="relative">
               <div
                 className="absolute -inset-4 rounded-full"
                 style={{
                   background:
-                    "radial-gradient(circle, rgba(243,231,199,0.9) 0%, rgba(243,231,199,0) 70%)",
+                    "radial-gradient(circle, rgba(232,185,63,0.30) 0%, rgba(232,185,63,0) 70%)",
                 }}
               />
               <MoonDisc index={4} size={104} className="relative block" />
@@ -778,7 +756,8 @@ export default async function MoonPage({
                       }
                     : {
                         backgroundColor: CARD_BACKGROUNDS[index],
-                        boxShadow: "inset 0 0 0 1px rgba(20,17,13,0.06)",
+                        boxShadow:
+                          "inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent)",
                       }
                 }
               >
@@ -811,7 +790,7 @@ export default async function MoonPage({
                     </span>
                   </div>
                   <p className="text-md leading-relaxed text-[var(--body)]" 
-                  style={{paddingBottom: '6px', borderBottom: '1px solid #d9cfbe'}}
+                  style={{paddingBottom: '6px', borderBottom: '1px solid var(--hairline)'}}
                   >
                     {phase.subtitle}
                   </p>

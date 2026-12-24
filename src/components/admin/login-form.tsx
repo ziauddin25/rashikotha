@@ -1,7 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import {
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import { z } from "zod";
 import { ApiClientError, postApi } from "@/src/lib/api/client";
 import { Button } from "@/src/components/ui/button";
@@ -32,6 +36,11 @@ export function AdminLoginForm() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,6 +75,7 @@ export function AdminLoginForm() {
             type="email"
             required
             autoComplete="email"
+            disabled={!mounted}
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             className={inputClass}
@@ -76,6 +86,7 @@ export function AdminLoginForm() {
             type="password"
             required
             autoComplete="current-password"
+            disabled={!mounted}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             className={inputClass}
@@ -86,7 +97,11 @@ export function AdminLoginForm() {
             {error}
           </p>
         ) : null}
-        <Button type="submit" disabled={busy} className="w-full">
+        <Button
+          type="submit"
+          disabled={busy || !mounted}
+          className="w-full"
+        >
           {busy ? "Signing in…" : "Sign in"}
         </Button>
       </form>
