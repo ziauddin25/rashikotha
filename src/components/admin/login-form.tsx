@@ -22,6 +22,8 @@ const errorMessages: Record<string, string> = {
   ADMIN_NOT_CONFIGURED: "Admin access is not configured on the server.",
   RATE_LIMITED: "Too many attempts. Please wait a moment and try again.",
   AUTH_NOT_CONFIGURED: "Authentication is not configured on the server.",
+  SERVICE_UNAVAILABLE:
+    "Sign-in is temporarily unavailable. Please try again shortly.",
 };
 
 export function AdminLoginForm() {
