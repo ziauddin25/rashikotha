@@ -1,4 +1,4 @@
-const CACHE_NAME = "rashikotha-shell-v4";
+const CACHE_NAME = "rashikotha-shell-v5";
 const APP_SHELL = [
   "/offline.html",
   "/manifest.webmanifest",
@@ -7,7 +7,7 @@ const APP_SHELL = [
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
 ];
-const PRIVATE_PATHS = new Set(["account", "settings", "chat"]);
+const PRIVATE_PATHS = new Set(["account", "settings", "chat", "admin"]);
 
 const isLocalDev =
   self.location.hostname === "localhost" ||

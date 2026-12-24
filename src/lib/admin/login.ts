@@ -31,6 +31,15 @@ const NO_STORE = { "Cache-Control": "no-store" } as const;
 
 export async function adminLogin(request: NextRequest) {
   assertAuthConfigured();
+  const expected = adminUserId();
+  if (!expected) {
+    throw new ApiError(
+      "Admin access is not configured.",
+      "ADMIN_NOT_CONFIGURED",
+      503,
+    );
+  }
+
   const input = await readJsonBody(request, loginSchema);
   await enforceAuthRateLimit(request, "login", input.email);
 
@@ -47,14 +56,6 @@ export async function adminLogin(request: NextRequest) {
     );
   }
 
-  const expected = adminUserId();
-  if (!expected) {
-    throw new ApiError(
-      "Admin access is not configured.",
-      "ADMIN_NOT_CONFIGURED",
-      503,
-    );
-  }
   if (user.id !== expected) {
     throw new ApiError(
       "This account is not authorized for admin access.",

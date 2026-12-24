@@ -1,6 +1,12 @@
+import { Prisma } from "@prisma/client";
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
-import { ApiError, getApiLocale, parseDateQuery } from "@/src/lib/api/http";
+import { describe, expect, it, vi } from "vitest";
+import {
+  ApiError,
+  getApiLocale,
+  handleApiError,
+  parseDateQuery,
+} from "@/src/lib/api/http";
 
 describe("API query validation", () => {
   it("defaults the API language to Bangla and accepts supported locales", () => {
@@ -35,5 +41,52 @@ describe("API query validation", () => {
         ),
       ),
     ).toBe("2026-02-03");
+  });
+});
+
+describe("handleApiError", () => {
+  it("returns a 503 for database connection failures", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const initError = new Prisma.PrismaClientInitializationError(
+      "Can't reach database server",
+      "test",
+      "P1001",
+    );
+    const response = handleApiError(initError);
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body.error.code).toBe("SERVICE_UNAVAILABLE");
+    vi.restoreAllMocks();
+  });
+
+  it("returns a 503 for known database request error codes", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const knownError = new Prisma.PrismaClientKnownRequestError(
+      "Can't reach database server",
+      { code: "P1001", clientVersion: "test" },
+    );
+    const response = handleApiError(knownError);
+    expect(response.status).toBe(503);
+    vi.restoreAllMocks();
+  });
+
+  it("returns a generic 500 for other errors", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = handleApiError(new Error("boom"));
+    expect(response.status).toBe(500);
+    const body = await response.json();
+    expect(body.error.code).toBe("INTERNAL_ERROR");
+    vi.restoreAllMocks();
+  });
+
+  it("preserves ApiError status and code", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = handleApiError(
+      new ApiError("Nope", "FORBIDDEN", 403),
+    );
+    expect(response.status).toBe(403);
+    const body = await response.json();
+    expect(body.error.code).toBe("FORBIDDEN");
+    vi.restoreAllMocks();
   });
 });

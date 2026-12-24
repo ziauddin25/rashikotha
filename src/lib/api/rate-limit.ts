@@ -38,23 +38,28 @@ function getLimiter(
   limit: number,
   window: `${number} m` | `${number} d`,
 ): Ratelimit | null {
-  const redis = getRedis();
-  if (!redis) return null;
+  try {
+    const redis = getRedis();
+    if (!redis) return null;
 
-  const key = `${name}:${limit}:${window}`;
-  let limiter = limiters.get(key);
-  if (!limiter) {
-    limiter = new Ratelimit({
-      redis,
-      limiter: window.endsWith(" d")
-        ? Ratelimit.fixedWindow(limit, window)
-        : Ratelimit.slidingWindow(limit, window),
-      prefix: "rashikotha:api",
-      analytics: true,
-    });
-    limiters.set(key, limiter);
+    const key = `${name}:${limit}:${window}`;
+    let limiter = limiters.get(key);
+    if (!limiter) {
+      limiter = new Ratelimit({
+        redis,
+        limiter: window.endsWith(" d")
+          ? Ratelimit.fixedWindow(limit, window)
+          : Ratelimit.slidingWindow(limit, window),
+        prefix: "rashikotha:api",
+        analytics: true,
+      });
+      limiters.set(key, limiter);
+    }
+    return limiter;
+  } catch (error) {
+    console.error("Rate limiter Redis unavailable, using local buckets:", error);
+    return null;
   }
-  return limiter;
 }
 
 const authLimits = {
@@ -89,7 +94,20 @@ async function enforceBucket(
     return;
   }
 
-  const result = await limiter.limit(key);
+  let result;
+  try {
+    result = await limiter.limit(key);
+  } catch (error) {
+    console.error("Rate limiter request failed, using local bucket:", error);
+    if (!consumeLocal(`fallback:${key}`, limit, windowMs)) {
+      throw new ApiError(
+        "Too many attempts. Please wait a moment and try again.",
+        "RATE_LIMITED",
+        429,
+      );
+    }
+    return;
+  }
   if (!result.success) {
     const retryAfter = Math.max(
       1,

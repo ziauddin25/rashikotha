@@ -1,8 +1,35 @@
+import { Prisma } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { AppLocale } from "@/src/lib/i18n-format";
 
 const localeSchema = z.enum(["bn", "en", "hi"]);
+
+const databaseUnavailableCodes = new Set([
+  "P1000",
+  "P1001",
+  "P1002",
+  "P1003",
+  "P1008",
+  "P1017",
+  "P2024",
+]);
+
+function isDatabaseUnavailable(error: unknown): boolean {
+  if (error instanceof Prisma.PrismaClientInitializationError) return true;
+  if (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    databaseUnavailableCodes.has(error.code)
+  ) {
+    return true;
+  }
+  if (error instanceof Error) {
+    return /can't reach database server|database connection|connection pool/i.test(
+      error.message,
+    );
+  }
+  return false;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -61,6 +88,14 @@ export function handleApiError(error: unknown) {
       "VALIDATION_ERROR",
       error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; "),
       400,
+    );
+  }
+  if (isDatabaseUnavailable(error)) {
+    console.error("Database unavailable:", error);
+    return errorResponse(
+      "SERVICE_UNAVAILABLE",
+      "The service is temporarily unavailable. Please try again shortly.",
+      503,
     );
   }
   console.error("API request failed:", error);
