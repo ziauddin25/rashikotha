@@ -378,27 +378,6 @@ const copy: Record<AppLocale, PlanetsCopy> = {
   },
 };
 
-const pageStyle = {
-  "--ink": "#14110d",
-  "--body": "#2f2a25",
-  "--muted": "#57514a",
-  "--muted-soft": "#7a7468",
-  "--hairline": "#d9cfbe",
-  "--primary": "#5a3d8b",
-  "--accent-gold": "#c69b3c",
-  "--accent-teal": "#5b9aa0",
-  "--canvas": "#faf7f0",
-  "--surface-soft": "#f4ede0",
-  "--surface-cream-strong": "#e3d8bf",
-  "--surface-dark": "#1a1530",
-  "--surface-dark-elevated": "#251f3f",
-  "--on-dark": "#faf7f0",
-  "--on-dark-soft": "#a09989",
-  "--accent-gold-soft": "#f3e7c7",
-  "--body-strong": "#221e19",
-  "--on-primary": "#ffffff",
-} as CSSProperties;
-
 const darkCardStyle: CSSProperties = {
   backgroundColor: "var(--surface-dark)",
   color: "var(--on-dark)",
@@ -512,10 +491,7 @@ export default async function PlanetsPage({
   ];
 
   return (
-    <article
-      className="mx-auto max-w-4xl px-4 py-10 sm:py-14"
-      style={pageStyle}
-    >
+    <article className="editorial-palette mx-auto max-w-4xl px-4 py-10 sm:py-14">
       <section className="mx-auto max-w-4xl py-4 text-center">
         {/* <div className="mb-3 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--muted)]">
           <Sparkle />
@@ -653,7 +629,10 @@ export default async function PlanetsPage({
                   </div>
                   <div
                     className="flex items-center gap-1 rounded-xl bg-[var(--canvas)] px-3 py-2"
-                    style={{ border: "1px solid rgba(20,17,13,0.06)" }}
+                    style={{
+                      border:
+                        "1px solid color-mix(in srgb, var(--ink) 8%, transparent)",
+                    }}
                   >
                     <span className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--muted)]">
                       {c.currentSign}
@@ -680,7 +659,10 @@ export default async function PlanetsPage({
                     <span
                       key={keyword}
                       className="rounded-full bg-[var(--canvas)] px-3 py-1 text-[12px] text-[var(--body)]"
-                      style={{ border: "1px solid rgba(20,17,13,0.06)" }}
+                      style={{
+                        border:
+                          "1px solid color-mix(in srgb, var(--ink) 8%, transparent)",
+                      }}
                     >
                       {keyword}
                     </span>

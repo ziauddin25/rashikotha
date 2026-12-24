@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/src/i18n/navigation";
 import { zodiacSigns } from "@/src/constants/signs";
@@ -122,17 +121,6 @@ function ElementIcon({ element }: { element: string }) {
   );
 }
 
-const pageStyle = {
-  "--ink": "#14110d",
-  "--body": "#2f2a25",
-  "--muted": "#57514a",
-  "--muted-soft": "#7a7468",
-  "--hairline": "#d9cfbe",
-  "--primary": "#5a3d8b",
-  "--accent-gold": "#c69b3c",
-  "--accent-teal": "#5b9aa0",
-} as CSSProperties;
-
 export async function generateMetadata({
   params,
 }: {
@@ -191,10 +179,7 @@ export default async function ZodiacPage({
   ];
 
   return (
-    <article
-      className="mx-auto max-w-[920px] px-4 py-10 sm:py-14"
-      style={pageStyle}
-    >
+    <article className="editorial-palette mx-auto max-w-[920px] px-4 py-10 sm:py-14">
       {/* <div className="mb-8">
         <nav aria-label="Breadcrumb" className="text-sm text-[var(--muted)]">
           <ol className="flex flex-wrap items-center justify-center gap-2">

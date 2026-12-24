@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: 40 33% 97%;
   --foreground: 250 30% 14%;
@@ -45,6 +47,49 @@
   --border: 250 20% 22%;
   --input: 250 20% 22%;
   --ring: 262 80% 68%;
+}
+
+/* Editorial page palette (moon, planets, zodiac) */
+.editorial-palette {
+  --ink: #14110d;
+  --body: #2f2a25;
+  --muted: #57514a;
+  --muted-soft: #7a7468;
+  --hairline: #d9cfbe;
+  --primary: #5a3d8b;
+  --accent-gold: #c69b3c;
+  --accent-teal: #5b9aa0;
+  --canvas: #faf7f0;
+  --surface-soft: #f4ede0;
+  --surface-cream-strong: #e3d8bf;
+  --surface-dark: #1a1530;
+  --surface-dark-elevated: #251f3f;
+  --on-dark: #faf7f0;
+  --on-dark-soft: #a09989;
+  --accent-gold-soft: #f3e7c7;
+  --body-strong: #221e19;
+  --on-primary: #ffffff;
+}
+
+.dark .editorial-palette {
+  --ink: #f2ede1;
+  --body: #d9d1c0;
+  --muted: #a89e8d;
+  --muted-soft: #857c6c;
+  --hairline: #3a3350;
+  --primary: #9b7bee;
+  --accent-gold: #e8b93f;
+  --accent-teal: #6fb7bd;
+  --canvas: #221b38;
+  --surface-soft: #241d3d;
+  --surface-cream-strong: #2f2750;
+  --surface-dark: #100b1e;
+  --surface-dark-elevated: #1c1633;
+  --on-dark: #faf7f0;
+  --on-dark-soft: #a89fc0;
+  --accent-gold-soft: #3a2f14;
+  --body-strong: #f0e9d8;
+  --on-primary: #ffffff;
 }
 
 @theme inline {
