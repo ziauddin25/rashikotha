@@ -45,6 +45,33 @@ interface RuntimeOptions {
 }
 
 type AdditionalReview = (content: HoroscopeContent) => string[];
+type ContentNormalizer = (content: HoroscopeContent) => HoroscopeContent;
+
+const periodFields = ["weekly", "monthly", "yearly"] as const;
+
+function keepOnlyPeriodFields(
+  content: HoroscopeContent,
+  keep: (field: (typeof periodFields)[number]) => boolean,
+): HoroscopeContent {
+  const result = { ...content };
+  for (const field of periodFields) {
+    if (!keep(field)) delete result[field];
+  }
+  return result;
+}
+
+function periodNormalizer(period: HoroscopePeriod): ContentNormalizer {
+  return (content) =>
+    keepOnlyPeriodFields(content, (field) => field === period);
+}
+
+function sourceNormalizer(source: HoroscopeContent): ContentNormalizer {
+  return (content) =>
+    keepOnlyPeriodFields(
+      content,
+      (field) => source[field] !== undefined,
+    );
+}
 
 let defaultClient: StructuredAiClient | undefined;
 
@@ -70,6 +97,7 @@ async function requestReviewedContent(input: {
   locale: AppLocale;
   previousContent?: readonly HoroscopeContent[];
   additionalReview?: AdditionalReview;
+  normalizeContent?: ContentNormalizer;
   runtime?: RuntimeOptions;
 }): Promise<HoroscopeContent> {
   const client = input.runtime?.client ?? getDefaultClient();
@@ -145,11 +173,12 @@ async function requestReviewedContent(input: {
       continue;
     }
 
+    const normalized = input.normalizeContent?.(parsed.data) ?? parsed.data;
     const review = reviewHoroscope(
-      parsed.data,
+      normalized,
       input.runtime?.previousContent ?? [],
     );
-    const additionalIssues = input.additionalReview?.(parsed.data) ?? [];
+    const additionalIssues = input.additionalReview?.(normalized) ?? [];
     const issues = [...review.issues, ...additionalIssues];
     await logger({
       kind: input.kind,
@@ -161,7 +190,7 @@ async function requestReviewedContent(input: {
       details: { issues },
     });
 
-    if (issues.length === 0) return parsed.data;
+    if (issues.length === 0) return normalized;
 
     lastError = issues.join("; ");
     feedback = `Revise the complete response to fix these reviewer issues: ${lastError}`;
@@ -241,6 +270,7 @@ export async function generateHoroscope(
     locale: input.locale,
     previousContent: runtime?.previousContent,
     additionalReview: periodReview,
+    normalizeContent: periodNormalizer(input.period),
     runtime,
   });
 }
@@ -255,6 +285,7 @@ export async function translateHoroscope(
     kind: "translator",
     locale: targetLocale,
     previousContent: runtime?.previousContent,
+    normalizeContent: sourceNormalizer(source),
     additionalReview: (translated) => {
       const issues: string[] = [];
       if (translated.luckyNumber !== source.luckyNumber) {

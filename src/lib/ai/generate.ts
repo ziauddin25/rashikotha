@@ -44,6 +44,7 @@ const zodiacNameBySlug: Record<string, ZodiacSignName> = {
 
 export interface GenerateHoroscopesOptions {
   force?: boolean;
+  locales?: readonly AppLocale[];
 }
 
 export interface GenerateHoroscopesResult {
@@ -204,8 +205,15 @@ export async function generateHoroscopesForDate(
     priorByLocale[locale].push({ signId: row.signId, content });
   }
 
-  const expected = signs.length * localeOrder.length;
-  if (!options.force && reusable.size === expected) {
+  const requestedLocales = options.locales?.length
+    ? [...new Set(options.locales)]
+    : [...localeOrder];
+  const requestedSet = new Set<AppLocale>(requestedLocales);
+  const reusableCount = [...reusable.keys()].filter((key) =>
+    requestedSet.has(key.split(":")[1] as AppLocale),
+  ).length;
+  const expected = signs.length * requestedLocales.length;
+  if (!options.force && reusableCount === expected) {
     return { period, startDate, generated: 0, skipped: expected, failed: 0 };
   }
 
@@ -250,7 +258,7 @@ export async function generateHoroscopesForDate(
         try {
           const zodiacName = zodiacNameBySlug[sign.slug];
           const facts: SkyFacts = factsBySign[zodiacName];
-          const missing: AppLocale[] = localeOrder.filter(
+          const missing: AppLocale[] = requestedLocales.filter(
             (locale) =>
               !heldKeys.has(`${sign.id}:${locale}`) &&
               (options.force || !reusable.has(`${sign.id}:${locale}`)),
@@ -279,8 +287,8 @@ export async function generateHoroscopesForDate(
                 );
           const contents: Partial<Record<AppLocale, HoroscopeContent>> = {};
           if (missing.includes("bn")) contents.bn = bangla;
-          for (const locale of ["en", "hi"] as const) {
-            if (!missing.includes(locale)) continue;
+          for (const locale of requestedLocales) {
+            if (locale === "bn" || !missing.includes(locale)) continue;
             contents[locale] = await translateHoroscope(bangla, locale, {
               previousContent: previousFor(locale, sign.id),
               logger: signLogger(sign.slug),
@@ -302,7 +310,7 @@ export async function generateHoroscopesForDate(
 
       const { sign, facts, writes, contents } = settled.value;
       if (writes.length === 0) {
-        skipped += localeOrder.length;
+        skipped += requestedLocales.length;
         continue;
       }
 
@@ -378,7 +386,7 @@ export async function generateHoroscopesForDate(
         if (content) generatedByLocale[locale].push(content);
       }
       generated += writes.length;
-      skipped += localeOrder.length - writes.length;
+      skipped += requestedLocales.length - writes.length;
     }
   }
 

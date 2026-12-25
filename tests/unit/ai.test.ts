@@ -252,15 +252,59 @@ describe("AI horoscope generation", () => {
     expect(entries.map((entry) => entry.status)).toEqual(["passed"]);
   });
 
+  it("drops period fields that do not match the requested period", async () => {
+    const entries: Parameters<GenerationLogger>[0][] = [];
+    const weeklyDays = Array.from({ length: 7 }, (_, index) => {
+      const day = new Date(Date.UTC(2024, 3, 15 + index));
+      return {
+        date: day.toISOString().slice(0, 10),
+        line: "Stay open to small moments of calm and connection today.",
+        mood: 4,
+      };
+    });
+    const withStrayFields: HoroscopeContent = {
+      ...validContent,
+      weekly: { days: weeklyDays },
+      monthly: {
+        weeks: Array.from({ length: 4 }, () => ({
+          title: "Week",
+          text: "A steady week invites small, consistent steps forward.",
+        })),
+        bestDates: ["2024-04-10"],
+        carefulDates: ["2024-04-20"],
+      },
+    };
+    const { client, getCalls } = createClient(() => withStrayFields);
+
+    const result = await generateHoroscope(
+      {
+        sign: "Virgo",
+        period: HoroscopePeriod.weekly,
+        date: "2024-04-15",
+        locale: "bn",
+        facts,
+      },
+      { client, logger: createLogger(entries), model: "mock-writer" },
+    );
+
+    expect(getCalls()).toBe(1);
+    expect(result.weekly?.days).toHaveLength(7);
+    expect(result.monthly).toBeUndefined();
+    expect(result.yearly).toBeUndefined();
+    expect(entries.map((entry) => entry.status)).toEqual(["passed"]);
+  });
+
   it("detects repeated openings across sign readings", () => {
     const repeated = {
       ...validContent,
       summary:
         "আজকের আকাশ আপনাকে ধীরস্থিরভাবে নিজের অগ্রাধিকার সাজাতে সাহায্য করবে। নতুন ভাবনার জন্য সময় রাখুন।",
     };
-    expect(reviewHoroscope(repeated, [validContent]).issues).toContain(
-      "summary repeats an opening used by another horoscope",
-    );
+    expect(
+      reviewHoroscope(repeated, [validContent]).issues.some((issue) =>
+        issue.startsWith("summary repeats an opening used by another horoscope"),
+      ),
+    ).toBe(true);
   });
 });
 

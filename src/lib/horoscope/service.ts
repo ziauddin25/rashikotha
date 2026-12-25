@@ -42,6 +42,7 @@ async function generateOnDemand(
   startDate: string,
   signId: string,
   locale: Locale,
+  locales?: readonly AppLocale[],
 ) {
   const key = `hgen:${period}:${startDate}`;
   const active = generationLocks.get(key);
@@ -73,9 +74,9 @@ async function generateOnDemand(
   }
   const task = import("@/src/lib/ai/generate").then(
     ({ generateHoroscopesForDate }) =>
-      generateHoroscopesForDate(databasePeriod[period], startDate).then(
-        () => undefined,
-      ),
+      generateHoroscopesForDate(databasePeriod[period], startDate, {
+        locales,
+      }).then(() => undefined),
   );
   generationLocks.set(key, task);
   try {
@@ -233,6 +234,7 @@ export async function getHoroscopeData(input: {
   period: PagePeriod;
   slug: string;
   selector?: string;
+  locales?: readonly AppLocale[];
 }): Promise<HoroscopePageData | null> {
   const reference = zodiacSigns.find((item) => item.slug === input.slug);
   if (!reference) throw new ApiError("Sign not found.", "NOT_FOUND", 404);
@@ -274,6 +276,7 @@ export async function getHoroscopeData(input: {
           startDate,
           sign.id,
           input.locale as Locale,
+          input.locales,
         );
         horoscope = await db.horoscope.findUnique({
           where: {
