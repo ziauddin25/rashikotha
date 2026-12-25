@@ -60,7 +60,9 @@ export function reviewHoroscope(
 
     const opening = firstSentenceOpening(text);
     if (opening.split(" ").length >= 8 && priorOpenings.has(opening)) {
-      issues.push(`${section} repeats an opening used by another horoscope`);
+      issues.push(
+        `${section} repeats an opening used by another horoscope: "${opening}"`,
+      );
     }
   }
 

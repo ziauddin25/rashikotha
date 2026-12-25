@@ -134,6 +134,22 @@ describe("daily horoscope generation across all twelve signs", () => {
     }
   });
 
+  it("generates only the requested locales for on-demand card rendering", async () => {
+    const result = await generateHoroscopesForDate(
+      HoroscopePeriod.daily,
+      date,
+      { locales: ["bn"] },
+    );
+
+    expect(result).toMatchObject({ generated: 12, skipped: 0, failed: 0 });
+    expect(mocks.generateHoroscope).toHaveBeenCalledTimes(12);
+    expect(mocks.translateHoroscope).not.toHaveBeenCalled();
+    expect(mocks.upsertHoroscope).toHaveBeenCalledTimes(12);
+    for (const [call] of mocks.upsertHoroscope.mock.calls) {
+      expect(call.create.locale).toBe("bn");
+    }
+  });
+
   it("reuses published records and makes no Gemini calls when every sign exists", async () => {
     mocks.findHoroscopes.mockResolvedValue(existingRows(["bn", "en", "hi"]));
 

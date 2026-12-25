@@ -24,11 +24,11 @@ export function horoscopeWriterPrompt(input: {
 }): string {
   const periodGuidance =
     input.period === "weekly"
-      ? "Add exactly seven daily entries in weekly.days, one for each date from the supplied period start Monday through Sunday. Every entry needs a localized short line and a mood rating from 1 to 5."
+      ? "Add exactly seven daily entries in weekly.days, one for each date from the supplied period start Monday through Sunday. Every entry needs a localized short line and a mood rating from 1 to 5. Include the weekly field only; do not include monthly or yearly fields."
       : input.period === "monthly"
-        ? "Add exactly four weekly summaries in monthly.weeks, plus 1-5 bestDates and 1-5 carefulDates that fall inside the supplied month."
+        ? "Add exactly four weekly summaries in monthly.weeks, plus 1-5 bestDates and 1-5 carefulDates that fall inside the supplied month. Include the monthly field only; do not include weekly or yearly fields."
         : input.period === "yearly"
-          ? "Add exactly four quarterly summaries, 1-6 key months numbered 1 through 12, and exactly twelve monthRatings in calendar order."
+          ? "Add exactly four quarterly summaries, 1-6 key months numbered 1 through 12, and exactly twelve monthRatings in calendar order. Include the yearly field only; do not include weekly or monthly fields."
           : "Do not include weekly, monthly, or yearly fields.";
   return [
     `Write an original ${input.period} horoscope for ${input.sign} for ${input.date} in ${localeNames[input.locale]}.`,

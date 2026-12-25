@@ -81,12 +81,7 @@ async function dispatch(request: NextRequest, path: string[]) {
     path[1] === "download"
   ) {
     const date = parseDateQuery(request);
-    const baseUrl =
-      process.env.NEXT_PUBLIC_SITE_URL ??
-      (process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : `http://127.0.0.1:${process.env.PORT ?? "3000"}`);
-    const archive = await createDailyCardArchive(date, baseUrl);
+    const archive = await createDailyCardArchive(date);
     return new Response(archive, {
       headers: {
         "Cache-Control": "no-store",
